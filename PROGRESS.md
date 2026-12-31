@@ -35,7 +35,7 @@
 
 ## The 20-job check
 
-Claude did this check for me on 31 December 2026. The plan says to do it by hand, so I should still look at a few jobs myself. For each job, the original post was compared with the app: is it a student software job, and are the hours and the German level right? All 60 posts could be opened.
+This check was done for me on 31 December 2026. I did not do it by hand myself, as the plan says, so I should still look at a few jobs. For each job, the original post was compared with the app: is it a student software job, and are the hours and the German level right? All 60 posts could be opened.
 
 | Group | Fully right | Wrong |
 | --- | --- | --- |
