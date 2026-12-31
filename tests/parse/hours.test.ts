@@ -20,6 +20,8 @@ it.each<[string, number | null, number | null]>([
   ["20 Stunden (pro Woche)", 20, 20],
   ["maximal 20 Std./Wo.", null, 20],
   ["Wochenarbeitszeit: 20 Stunden", 20, 20],
+  ["Wochenarbeitszeit: 40 h bei Vollzeit", null, null],
+  ["Wochenarbeitszeit: 40 h bei Vollzeit\n15 bis 20h Zeit pro Woche", 15, 20],
   ["wöchentlich 15-20 Stunden", 15, 20],
   ["Weekly working hours: up to 20 hours", null, 20],
   ["38,5 Stunden pro Woche", 38, 39],

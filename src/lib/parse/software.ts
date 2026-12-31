@@ -2,13 +2,13 @@ import { wholeWord } from "./words";
 
 // These contain a software word but are other kinds of work.
 const otherWork =
-  /(geschäfts|personal|organisations|unternehmens|projekt)entwickl\p{L}*|business\s+develop\p{L}*|(civil|mechanical|electrical|quality|manufacturing|industrial|structural|aerospace|chemical|sales)\s+engineer\p{L}*/giu;
+  /(geschäfts|personal|organisations|unternehmens|projekt|hardware)entwickl\p{L}*|business\s+develop\p{L}*|(civil|mechanical|electrical|quality|manufacturing|industrial|structural|aerospace|chemical|sales)\s+engineer\p{L}*/giu;
 
 // In a job like "Sales Operations Cloud" the cloud is only the product.
 const businessWork = wholeWord(
-  "marketing|sales|business\\s+develop\\p{L}*|design(?:er)?|finance|accounting|legal|strateg\\p{L}*|vertrieb\\p{L}*|recruit\\p{L}*|content|social\\s+media|ads|account\\s+manage\\p{L}*",
+  "marketing|sales|customer\\s+success|business\\s+develop\\p{L}*|design(?:er)?|finance|accounting|legal|strateg\\p{L}*|vertrieb\\p{L}*|recruit\\p{L}*|content|social\\s+media|ads|account\\s+manage\\p{L}*",
 );
-const productWords = [/cloud/i, wholeWord("mobile"), wholeWord("ai|ki")];
+const productWords = [/cloud/i, /embedded/i, wholeWord("mobile|web"), wholeWord("ai|ki")];
 
 const clearWords = [
   /software/i,
@@ -20,10 +20,9 @@ const clearWords = [
   /dev[\s-]?ops/i,
   /machine[\s-]learning/i,
   /testautomatisierung/i,
-  wholeWord("web\\p{L}*"),
+  wholeWord("web\\p{L}+"),
   /database|datenbank/i,
   /informatik/i,
-  /embedded/i,
   wholeWord("data"),
   wholeWord("qa"),
 ];

@@ -123,7 +123,12 @@ export function readCity(location: string | null): string | null {
       name: part.replace(postcode, "").trim(),
       hasPostcode: postcode.test(part),
     }))
-    .filter(({ name }) => /\p{L}{2}/u.test(name) && !notCities.has(name.toLowerCase()));
+    .filter(
+      ({ name }) =>
+        /\p{L}{2}/u.test(name) &&
+        !notCities.has(name.toLowerCase()) &&
+        !/(?<!\p{L})(?:GmbH|AG|SE|KG)$/u.test(name),
+    );
 
   // A city we know is the safest, then the name next to a postcode. This way
   // "Hauptstraße 5, 10245 Berlin" gives Berlin and not the street.

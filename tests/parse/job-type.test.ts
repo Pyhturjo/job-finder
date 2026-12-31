@@ -53,6 +53,7 @@ describe("isSoftwareJob", () => {
     "Working Student Marketing Data",
     "Working Student | Embedded Systems & Robotics",
     "Werkstudium in der Webentwicklung",
+    "Working Student Web Development (f/m/x)",
   ])("yes: %s", (title) => expect(isSoftwareJob(title)).toBe(true));
 
   it.each([
@@ -65,6 +66,10 @@ describe("isSoftwareJob", () => {
     "Sales Engineer",
     "Werkstudent Marketing Kiel",
     "Working Student Retail",
+    "Werkstudent*in (m/w/d) Marketing – Web & Performance",
+    "Werkstudent:in Hardwareentwicklung Elektronik (w/m/d)",
+    "Werkstudent:in Technischer Vertrieb & E-Commerce - Raspberry Pi / Embedded (m/w/d)",
+    "Werkstudent (m/w/d) Customer Success & Onboarding | KI-Startup",
     "Werkstudent*in KI Business Development (all genders)",
     "Working Student - AI Product Designer (m/f/d)",
     "Working Student - Electrical Engineering (F/M/D)",

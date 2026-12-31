@@ -18,7 +18,7 @@
 ### "Done when" checks for Version 1
 - [x] Fetching twice adds no duplicates (real second run: 0 new, 741 updated)
 - [x] One broken source doesn't stop the others (tested with samples)
-- [x] At least 30 real student software jobs, or the app shows why there are fewer (10 on 31 December 2026, and the start page says why)
+- [x] At least 30 real student software jobs, or the app shows why there are fewer (more than 30 on 31 December 2026, after adding companies)
 - [ ] 20 jobs checked by hand, at least 17 right (needs a real run)
 - [x] Status and notes are still there after fetching again (tested with samples)
 - [x] All tests pass and the list works on a phone-size screen
@@ -62,6 +62,6 @@
 - Arbeitnow has few student software jobs: 5 pages (one week) had 39 student jobs, and most were in marketing, HR or finance. The company pages in tasks 8 and 9 should add more.
 - neXenio and insideM2M (Recruitee) had no open jobs on 31 December 2026. Barra Technologies (Personio) had no public job list, so it is not in the starter list.
 - "AI", "cloud" and "mobile" in a marketing or sales title no longer count as software. "Data" still does.
-- The first real run had mistakes in the job type and German level. They were found by comparing 62 student jobs with their posts, and the wordings are now tests.
+- The first real runs had mistakes in the job type, German level, hours and city. They were found by comparing student jobs with their posts, and the wordings are now tests.
 - `npm install` reports 4 moderate warnings. They come from drizzle-kit, a tool used only while developing, and are about a development server that this project does not run. Don't use `npm audit fix --force`: it installs a very old version.
 - The development server crashed once on Windows with "task is missing in memory or persistent storage". This is a bug in the cache that Turbopack (the Next.js build tool) keeps on disk ([issue 103265](https://github.com/vercel/next.js/issues/103265)). That cache is now off in `next.config.ts`. If the crash returns, stop the app and delete the `.next` folder. The saved jobs are in `data`, so they are safe.

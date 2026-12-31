@@ -11,7 +11,7 @@ const limit = `(?:(${atMost}|${atLeast})\\s*(?:of\\s+|von\\s+)?)?`;
 const between = `\\s*${unit}?\\s*(?:-|–|—|bis|to|und|and)\\s*(?:zu\\s+)?(?:(?:${atMost})\\s*)?`;
 const amount = `${limit}(?<![\\d.,])${number}(\\+)?(?:${between}${number})?`;
 const perWeek =
-  "(?:\\s*\\(?(?:\\/|pro|per|a|je|each|in\\s+der|die)\\s*(?:woche|wo\\.|week|wk)|\\s*(?:wöchentlich|weekly))(?!\\p{L})";
+  "(?:(?:\\s+zeit)?\\s*\\(?(?:\\/|pro|per|a|je|each|in\\s+der|die)\\s*(?:woche|wo\\.|week|wk)|\\s*(?:wöchentlich|weekly))(?!\\p{L})";
 
 const patterns = [
   // "15-20 Stunden pro Woche", "max. 20 hours a week"
@@ -33,6 +33,9 @@ const breakAfter = new RegExp(
   `^\\s*\\(?(?:(?:in|während|during|the|der|den|your)\\s+)*${semesterBreak}`,
   "iu",
 );
+
+// "40 h bei Vollzeit" is the full-time week of the company, not of this job.
+const fullTimeAfter = /^\s*\(?(?:bei|in|for|at)\s+(?:vollzeit|full[\s-]?time)/iu;
 
 const atMostOnly = new RegExp(`^(?:${atMost})$`, "iu");
 const atLeastOnly = new RegExp(`^(?:${atLeast})$`, "iu");
@@ -65,6 +68,7 @@ export function readWeeklyHours(text: string): WeeklyHours {
       const before = text.slice(0, match.index);
       const after = text.slice(match.index + match[0].length);
       if (breakBefore.test(before.slice(-80)) || breakAfter.test(after)) continue;
+      if (fullTimeAfter.test(after)) continue;
 
       const hours = readAmount(match);
       if (!hours) continue;

@@ -45,6 +45,7 @@ describe("readCity", () => {
     ["Stuttgart & Remote", "Stuttgart"],
     ["33100, Nordrhein-Westfalen, Deutschland", null],
     ["Headquarter", null],
+    ["engomo GmbH - Albstadt", "Albstadt"],
     ["Remote", null],
     ["Germany", null],
     [null, null],
