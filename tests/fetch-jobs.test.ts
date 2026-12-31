@@ -4,6 +4,7 @@ import { openPglite, type OpenDatabase } from "@/db/client";
 import { applications, fetchRuns, jobs } from "@/db/schema";
 import type { Http } from "@/lib/sources/http";
 import { fetchArbeitnow } from "@/server/fetch-jobs";
+import { rereadArbeitnowJobs } from "@/server/reread-jobs";
 import page from "./fixtures/arbeitnow-page.json";
 
 let database: OpenDatabase;
@@ -96,16 +97,18 @@ it("stops at a page that has no new jobs", async () => {
   expect(calls).toBe(2);
 });
 
-it("goes on when a better rule changes the facts of saved jobs", async () => {
+it("reads saved posts again, so a better rule also corrects older jobs", async () => {
   await fetchPages(async () => lastPage);
-  await database.db.update(jobs).set({ germanLevel: "A1" });
-  let calls = 0;
-  await fetchPages(async () => {
-    calls += 1;
-    return page;
-  });
+  expect(await rereadArbeitnowJobs(database.db)).toBe(0);
 
-  expect(calls).toBe(2);
+  const isExample = eq(jobs.companyName, "Beispiel Software GmbH");
+  await database.db
+    .update(jobs)
+    .set({ germanLevel: "A1", maxHours: 5, hidden: true })
+    .where(isExample);
+  expect(await rereadArbeitnowJobs(database.db)).toBe(1);
+  const [job] = await database.db.select().from(jobs).where(isExample);
+  expect(job).toMatchObject({ germanLevel: "C1", maxHours: 20, isSoftware: true, hidden: true });
 });
 
 it("explains the problem when the data has a new format", async () => {

@@ -45,7 +45,7 @@
 - **2026-12-31:** The database has one extra column, `jobs.main_job_id`. It links a copy of a job to the main one.
 - **2026-12-31:** The job type can also come from the source's own field, such as "Working Student" on Lever, when the title does not say it.
 - **2026-12-31:** Filters for hours and German level keep jobs that don't state them, because they may fit.
-- **2026-12-31:** Arbeitnow is read until a page has nothing new and nothing we read differently. So a better reading rule also corrects jobs that are already saved.
+- **2026-12-31:** After each fetch, the saved Arbeitnow posts are read again. So a better reading rule also corrects older jobs.
 - **2026-12-31:** "Sort by best score" comes with the scores in Version 2.
 
 ## Problems
