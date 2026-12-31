@@ -46,6 +46,9 @@ describe("isSoftwareJob", () => {
     "Working Student Data Engineering",
     "Werkstudent Testautomatisierung",
     "Working Student Sales Engineering Software",
+    "Working Student - Query Engine / Database Systems",
+    "Werkstudent Tech, KI & IT-Infrastruktur",
+    "Working Student Marketing Data",
   ])("yes: %s", (title) => expect(isSoftwareJob(title)).toBe(true));
 
   it.each([
@@ -58,12 +61,17 @@ describe("isSoftwareJob", () => {
     "Sales Engineer",
     "Werkstudent Marketing Kiel",
     "Working Student Retail",
+    "Working Student - Electrical Engineering (F/M/D)",
+    "Working Student - Quality Engineering (m/f/d)",
+    "Werkstudent (w/m/d) Sales Operations Cloud",
+    "Werkstudent:in Paid Growth & Content (m/w/d) – Meta Ads, Creatives & AI",
   ])("no: %s", (title) => expect(isSoftwareJob(title)).toBe(false));
 
   it("uses tags, but not to overrule a clear title", () => {
     expect(isSoftwareJob("Werkstudent IT", ["Software Development"])).toBe(true);
     expect(isSoftwareJob("Werkstudent Bau", ["Engineering"])).toBe(false);
     expect(isSoftwareJob("Sales Engineer", ["Software"])).toBe(false);
+    expect(isSoftwareJob("Werkstudent Vertrieb", ["Cloud", "Software"])).toBe(false);
   });
 });
 

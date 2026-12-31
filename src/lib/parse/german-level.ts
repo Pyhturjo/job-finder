@@ -25,14 +25,22 @@ const wordLevels: [RegExp, GermanLevel][] = [
   [/(?:nahezu|fast)\s+muttersprach|near[\s-]native/i, "C1"],
   [/muttersprach|native|mother\s+tongue/i, "C2"],
   [
-    /fließend|fliessend|verhandlungssicher|fluen(?:t|cy)|sehr\s+gut|very\s+good|excellent|ausgezeichnet/i,
+    /fließend|fliessend|verhandlungssicher|fluen(?:t|cy)|sehr\s+gut|very\s+good|excellent|ausgezeichnet|hervorragend|stilsicher|geschäftsfähig/i,
     "C1",
   ],
   [wholeWord("gut(?:e[nrsm]?)?|good"), "B2"],
 ];
 
 const notRequired =
-  /(?:a|big|strong|huge)\s+plus|is\s+plus|(?:a|considered)\s+bonus|bonus\s+points?|nice[\s-]to[\s-]have|von\s+vorteil|wünschenswert|advantage|beneficial|not\s+(?:required|necessary|needed|mandatory)|nicht\s+(?:zwingend\s+|unbedingt\s+)?(?:erforderlich|notwendig|nötig|vorausgesetzt)|(?<!\p{L})(?:no|kein[e]?)\s+(?:german|deutsch)/iu;
+  /(?:a|big|strong|huge)\s+plus|is\s+plus|(?:a|considered)\s+bonus|bonus\s+points?|nice[\s-]to[\s-]have|(?:von|ein|starker|großer|klarer)\s+vorteil|wünschenswert|advantage|beneficial|not\s+(?:required|necessary|needed|mandatory)|nicht\s+(?:zwingend\s+|unbedingt\s+)?(?:erforderlich|notwendig|nötig|vorausgesetzt)|(?<!\p{L})(?:no|kein[e]?)\s+(?:german|deutsch)/iu;
+
+// "German and Dutch skills are a plus": the end counts for the whole list.
+const listNotRequired =
+  /^[^,;]*(?<!\p{L})(?:sind|are)\s+(?:\p{L}+\s+){0,2}(?:von\s+vorteil|wünschenswert|plus|beneficial)[^\p{L}]*$/iu;
+
+// "Written and spoken" is one thing, so the "and" must not split the sentence.
+const writtenAndSpoken =
+  /(?<!\p{L})(written|spoken|verbal|oral|wort|schriftlich\p{L}*|mündlich\p{L}*)\s*(?:and|und|&)\s*(?=(?:written|spoken|verbal|oral|schrift|mündlich))/giu;
 
 const skillWords = "(?:(?:sehr|gute[nrs]?|very|good|fluent|fließend(?:e[nrs]?)?)\\s+)*";
 const either = new RegExp(
@@ -42,7 +50,7 @@ const either = new RegExp(
 
 // "Good" can describe anything, as in "good team player with German skills".
 // It only counts when nothing but these words stands between it and the language.
-const vagueWords = /sehr\s+gut|very\s+good|excellent|ausgezeichnet|(?<!\p{L})(?:gut|good)/iu;
+const vagueWords = /sehr\s+gut|very\s+good|excellent|ausgezeichnet|hervorragend|(?<!\p{L})(?:gut|good)/iu;
 const linkWords =
   /^(?:e[nrsm]?|n|written|spoken|working|knowledge|command|skills?|level|language|proficiency|communication|kenntnisse|sprachkenntnisse|sprichst|sprechen|bis|flie(?:ß|ss)ende?|of|in|the|der|is|are|sind|ist|und|and|[^\p{L}])*$/iu;
 
@@ -63,6 +71,9 @@ function isAboutLanguage(clause: string, levelAt: number): boolean {
   });
 }
 
+const nativeOrFluent =
+  /(?:muttersprach|native).*(?<!\p{L})(?:oder|or)(?!\p{L}).*(?:fließend|verhandlungssicher|geschäftsfähig|fluen)/iu;
+
 const lowestFirst = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 
 function levelIn(clause: string): (Finding & { index: number }) | null {
@@ -75,6 +86,8 @@ function levelIn(clause: string): (Finding & { index: number }) | null {
   for (const [words, level] of wordLevels) {
     const index = clause.search(words);
     if (index < 0) continue;
+    // "Native or fluent": the lower one is enough.
+    if (level === "C2" && nativeOrFluent.test(clause)) return { level: "C1", exact: false, index };
     return isAboutLanguage(clause, index) ? { level, exact: false, index } : null;
   }
   return null;
@@ -88,7 +101,8 @@ function isBare(clause: string): boolean {
   return rest.length === 0;
 }
 
-function readSentence(sentence: string): Finding[] {
+function readSentence(original: string): Finding[] {
+  const sentence = original.replace(writtenAndSpoken, "$1/");
   if (either.test(sentence)) return [{ level: "none", exact: true }];
 
   // Split "fluent English and basic German" so each language keeps its own level.
@@ -130,6 +144,8 @@ function readSentence(sentence: string): Finding[] {
     const languageAt = next.search(otherLanguage);
     if (following && languageAt >= 0 && following.index > languageAt) {
       findings.push(following);
+    } else if (listNotRequired.test(parts.slice(i).join(""))) {
+      findings.push({ level: "none", exact: true });
     }
   }
   return findings;

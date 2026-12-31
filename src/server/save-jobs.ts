@@ -44,16 +44,24 @@ export async function saveJobs(
   source: RawJob["source"],
   rawJobs: RawJob[],
   companyId: number | null = null,
-): Promise<{ new: number; updated: number }> {
+): Promise<{ new: number; updated: number; changed: number }> {
   const now = new Date();
   // A page can list the same job twice, so we keep one of each.
   const rows = [
     ...new Map(rawJobs.map((job) => toRow(job, companyId, now)).map((row) => [keyOf(row), row])).values(),
   ];
-  if (rows.length === 0) return { new: 0, updated: 0 };
+  if (rows.length === 0) return { new: 0, updated: 0, changed: 0 };
 
   const saved = await db
-    .select({ companyName: jobs.companyName, externalId: jobs.externalId })
+    .select({
+      companyName: jobs.companyName,
+      externalId: jobs.externalId,
+      city: jobs.city,
+      isSoftware: jobs.isSoftware,
+      minHours: jobs.minHours,
+      maxHours: jobs.maxHours,
+      germanLevel: jobs.germanLevel,
+    })
     .from(jobs)
     .where(
       and(
@@ -61,7 +69,7 @@ export async function saveJobs(
         inArray(jobs.externalId, rows.map((row) => row.externalId)),
       ),
     );
-  const savedKeys = new Set(saved.map(keyOf));
+  const savedByKey = new Map(saved.map((job) => [keyOf(job), job]));
 
   const columns = getTableColumns(jobs);
   await db
@@ -75,6 +83,22 @@ export async function saveJobs(
       ),
     });
 
-  const updated = rows.filter((row) => savedKeys.has(keyOf(row))).length;
-  return { new: rows.length - updated, updated };
+  // "changed" = we read the post differently now, for example after a better rule.
+  let updated = 0;
+  let changed = 0;
+  for (const row of rows) {
+    const old = savedByKey.get(keyOf(row));
+    if (!old) continue;
+    updated += 1;
+    if (
+      old.city !== row.city ||
+      old.isSoftware !== row.isSoftware ||
+      old.minHours !== row.minHours ||
+      old.maxHours !== row.maxHours ||
+      old.germanLevel !== row.germanLevel
+    ) {
+      changed += 1;
+    }
+  }
+  return { new: rows.length - updated, updated, changed };
 }

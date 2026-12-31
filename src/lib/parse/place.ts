@@ -57,6 +57,7 @@ const notCities = new Set([
   ...germanyNames,
   "de", "remote", "remote job", "hybrid", "home office", "homeoffice", "germany-wide",
   "europe", "europa", "eu", "worldwide",
+  "headquarter", "headquarters", "hq", "head office", "main office", "zentrale",
 ]);
 
 const germanPlace = wholeWord(

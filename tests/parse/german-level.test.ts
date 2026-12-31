@@ -31,6 +31,11 @@ describe("stated level", () => {
     ["Fliessend Deutsch (Schweizerdeutsch von Vorteil) und gute Englischkenntnisse", "C1"],
     ["Du sprichst gut Deutsch", "B2"],
     ["Native German speaker", "C2"],
+    ["Fluent written and spoken English and German.", "C1"],
+    ["Du verfügst über hervorragende Deutschkenntnisse.", "C1"],
+    ["Du schreibst auf Deutsch stilsicher und fehlerfrei", "C1"],
+    ["Du bist Muttersprachler in Deutsch oder hast geschäftsfähige Deutschkenntnisse.", "C1"],
+    ["German and English are a must, Docker skills are a plus. German B2.", "B2"],
     // The exact level is clearer than "good".
     ["Good German skills. We expect German at B1 level.", "B1"],
   ])("%s -> %s", (text, level) => {
@@ -44,6 +49,8 @@ describe("not required", () => {
     "Fluent English, German is a plus",
     "Fluent English and German skills are a plus",
     "Deutschkenntnisse sind von Vorteil",
+    "Fließende Englischkenntnisse; Deutsch ist ein starker Vorteil.",
+    "Deutsch- und/oder Niederländischkenntnisse sowie Grundkenntnisse über Aktien sind von Vorteil.",
     "Gute Deutschkenntnisse sind wünschenswert",
     "Deutsch oder Englisch",
     "Sehr gute Deutsch- oder Englischkenntnisse",

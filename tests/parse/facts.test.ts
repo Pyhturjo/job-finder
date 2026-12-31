@@ -44,6 +44,7 @@ describe("readCity", () => {
     ["Café Glockenbach München, Bayern, Deutschland", "München"],
     ["Stuttgart & Remote", "Stuttgart"],
     ["33100, Nordrhein-Westfalen, Deutschland", null],
+    ["Headquarter", null],
     ["Remote", null],
     ["Germany", null],
     [null, null],

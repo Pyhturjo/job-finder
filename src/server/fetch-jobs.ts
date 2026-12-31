@@ -100,8 +100,9 @@ export function fetchArbeitnow(db: Database, http: Http = createHttp()): Promise
       const page = readArbeitnowPage(await http.getJson(arbeitnowUrl(pageNumber)));
       const saved = await saveFeed(db, "arbeitnow", page, result);
 
-      // The newest jobs come first. When we know a whole page, the rest is old.
-      const knowWholePage = saved.new === 0 && saved.updated > 0;
+      // The newest jobs come first. When a page has nothing new, the rest is old.
+      // After a better reading rule we go on, so old jobs get the better facts too.
+      const knowWholePage = saved.new === 0 && saved.changed === 0 && saved.updated > 0;
       if (!page.hasNext || knowWholePage) break;
     }
   });

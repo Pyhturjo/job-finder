@@ -96,6 +96,18 @@ it("stops at a page that has no new jobs", async () => {
   expect(calls).toBe(2);
 });
 
+it("goes on when a better rule changes the facts of saved jobs", async () => {
+  await fetchPages(async () => lastPage);
+  await database.db.update(jobs).set({ germanLevel: "A1" });
+  let calls = 0;
+  await fetchPages(async () => {
+    calls += 1;
+    return page;
+  });
+
+  expect(calls).toBe(2);
+});
+
 it("explains the problem when the data has a new format", async () => {
   vi.spyOn(console, "error").mockImplementationOnce(() => {});
   const result = await fetchPages(async () => ({ hello: "world" }));
