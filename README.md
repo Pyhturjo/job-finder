@@ -4,7 +4,7 @@ A web app that finds working student (Werkstudent) software jobs in Germany and 
 
 Student jobs in Germany have their own rules: weekly hours, German level, enrolment. Job boards hide these in the text. This app reads them from every post, so you can filter by them.
 
-**Status:** Version 1 is built and is being checked with real jobs. See [PROGRESS.md](PROGRESS.md).
+**Status:** Version 1 (find and track jobs) is finished. Version 2 (match jobs with a CV) has begun. See [PROGRESS.md](PROGRESS.md).
 
 ## What it does
 
@@ -15,6 +15,7 @@ Student jobs in Germany have their own rules: weekly hours, German level, enrolm
 - Filters by the day a job was posted, remote, hybrid or on-site, German level, hours, city, skill and more
 - Compares cities by number of jobs, German level and skills
 - Lets you paste jobs from any other page
+- Keeps a master CV with everything you have done, for the matching that comes next
 
 ## Run it on your computer
 
@@ -27,7 +28,7 @@ npm run dev
 
 Then open http://localhost:3000. Press Ctrl + C to stop the app.
 
-Your jobs are saved in the `data` folder on your computer. Run the app in one window only, because this database can't be opened twice.
+Your jobs and your CV are saved in the `data` folder on your computer. Run the app in one window only, because this database can't be opened twice.
 
 There is no login yet, so don't put the app online.
 

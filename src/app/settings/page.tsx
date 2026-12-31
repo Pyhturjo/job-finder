@@ -28,12 +28,12 @@ export default async function SettingsPage() {
           <a href="/settings/export" download className={linkStyle}>
             Export my data
           </a>{" "}
-          as a file with all jobs, notes and settings.
+          as a file with all jobs, notes, settings and your CV.
         </p>
         <details className="mt-4">
           <summary className="w-fit cursor-pointer font-medium">Delete everything</summary>
           <p className="mt-2">
-            This removes all jobs, notes, history, companies and settings. You can&apos;t undo
+            This removes all jobs, notes, history, companies, settings and your CV. You can&apos;t undo
             it, so export your data first.
           </p>
           <DeleteDataForm />

@@ -50,6 +50,17 @@ export const applicationStatuses = [
   "withdrawn",
 ] as const;
 
+// The parts of a CV, in the order of the page.
+export const cvKinds = [
+  "summary",
+  "education",
+  "project",
+  "experience",
+  "skill",
+  "language",
+] as const;
+export const cvLanguageLevels = [...languageLevels, "native"] as const;
+
 // Every table has these two columns.
 const id = () => integer("id").primaryKey().generatedAlwaysAsIdentity();
 const createdAt = () =>
@@ -196,4 +207,26 @@ export const profile = pgTable(
     enrolledFrom: date("enrolled_from"),
   },
   (table) => [check("profile_only_one_row", sql`${table.id} = 1`)],
+);
+
+// The master CV: everything you have really done, one row for each entry. The
+// CV for a job is made from these rows only.
+export const cvItems = pgTable(
+  "cv_items",
+  {
+    id: id(),
+    createdAt: createdAt(),
+    kind: text("kind", { enum: cvKinds }).notNull(),
+    title: text("title").notNull(),
+    organisation: text("organisation"),
+    // A month such as "2026-10". A start without an end means "until today".
+    startMonth: text("start_month"),
+    endMonth: text("end_month"),
+    details: text("details").array().notNull().default([]),
+    skills: text("skills").array().notNull().default([]),
+    links: text("links").array().notNull().default([]),
+    level: text("level", { enum: cvLanguageLevels }), // only for languages
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (table) => [index("cv_items_kind").on(table.kind, table.sortOrder)],
 );

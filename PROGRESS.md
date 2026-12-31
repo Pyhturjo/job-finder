@@ -27,12 +27,14 @@
 - [x] Status and notes are still there after fetching again (tested with samples)
 - [x] All tests pass and the list works on a phone-size screen
 
+### Version 2
+- [x] Task 1: Master CV page (add, edit, move and delete), also in the export and in "Delete everything"
+
 ## Next task
 
-- [ ] Look at some of the new jobs, above all the ones from workingstudentjobs.de.
-- [ ] Try "Show in English" in Chrome.
-- [ ] Say what should change in the new look.
-- [ ] Version 2 starts after that.
+- [ ] Fill in my real CV on the "My CV" page.
+- [ ] Version 2, task 2: the AI client. It needs an API key that costs money, so look at the price and decide first.
+- [ ] After that: 3. scoring, 4. score with reasons, 5. Tailor my CV, 6. English PDF, 7. German PDF, 8. cover letter, 9. German post helper.
 
 ## The 20-job check
 
@@ -45,6 +47,10 @@ This check was done for me on 31 December 2026. I did not do it by hand myself, 
 | 3, other jobs after the second fixes | 18 of 20 | Not software: ventilation development (Ventomaxx). Hours: "15h/Wochen" was not understood (Bosch) |
 
 The mistakes with a clear rule are fixed and have a test. Still in the list: b.offshore, Honda and BearingPoint, because their titles look like software jobs. Some AI and digitalization jobs are half office work, so read the tasks before applying.
+
+## How I learn
+
+I learn Python for the backend first, and JavaScript, TypeScript, React and Node.js after that. So each finished task gets one idea to learn, explained by comparing it with Python.
 
 ## Wishes for later
 
@@ -93,6 +99,11 @@ The mistakes with a clear rule are fixed and have a test. Still in the list: b.o
 - **2026-12-31:** The jobs list has its filters beside it. "Posted" and "Workplace" are plain links with the number of jobs next to each choice, so I see the result before I press, the filter stays in the page address, and the back button works. The other filters are menus with one button.
 - **2026-12-31:** Every job shows how old the post is. Yellow means 3 days or less. When a post has no date, the app says "Found" and uses the day it first saw the job.
 - **2026-12-31:** Job lists on GitHub are used in two ways. The jobs of `wiks-sq/europe-tech-internships-2027` are read on every fetch, because its license (CC BY 4.0) allows it with a link. From this and two other lists I took 28 companies to follow directly, because their own pages also give the whole text. Not used: lists without a license, and lists that take their jobs from LinkedIn, Indeed or Adzuna.
+
+- **2026-12-31:** Version 1 is finished. "Show in English" works in Chrome.
+- **2026-12-31:** Master CV: one table (`cv_items`) for all parts. `src/lib/cv.ts` says for each part which fields it has and which ones it needs, and the page, the form and the checks all read it. I added one column to the plan, `level`, so that a language level is never hidden in a text.
+- **2026-12-31:** Months are saved as text such as `2026-10`, because a CV has no days. This text also sorts in the right order.
+- **2026-12-31:** Name, phone and email are not on the CV page yet. They come with the PDF, and they are never sent to the AI.
 
 ## Problems
 
