@@ -27,6 +27,11 @@
 
 - [ ] Fetch real jobs, check 20 of them by hand and fix what is wrong. Version 2 starts after that.
 
+## Wishes for later
+
+- **Version 2, keyword list:** for each job, list the keywords from the post in its exact words, in three groups: in the CV, have it but not shown, and missing. Missing keywords must never go into the CV.
+- **After the last version, lessons:** explain step by step how each part was built and why, so that every part of the project can be explained. The decisions below are the material for it.
+
 ## Decisions
 
 - **2026-12-31:** The repository is public, so API keys, my CV, phone number and real job data stay out of it.
@@ -46,6 +51,10 @@
 - **2026-12-31:** The job type can also come from the source's own field, such as "Working Student" on Lever, when the title does not say it.
 - **2026-12-31:** Filters for hours and German level keep jobs that don't state them, because they may fit.
 - **2026-12-31:** After each fetch, the saved Arbeitnow posts are read again. So a better reading rule also corrects older jobs.
+- **2026-12-31:** All Arbeitnow pages are read (17 today, 20 at most), not only 5 as planned. New jobs can be on any page, so stopping early missed some.
+- **2026-12-31:** The starter list has 38 companies. The 24 new ones had an open student job in software, data or AI on this day. Some of these posts are several years old and may be kept open all the time, so check the date.
+- **2026-12-31:** A post can be translated to English on the job page. The browser does it on the computer (Translator API in Chrome and Edge), so it is free and the text is not sent to a service. The original text stays available.
+- **2026-12-31:** SmartRecruiters is not used. Its job API asks for a key, and the companies checked had no clear student software jobs.
 - **2026-12-31:** "Sort by best score" comes with the scores in Version 2.
 
 ## Problems

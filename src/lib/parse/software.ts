@@ -6,7 +6,7 @@ const otherWork =
 
 // In a job like "Sales Operations Cloud" the cloud is only the product.
 const businessWork = wholeWord(
-  "marketing|sales|vertrieb\\p{L}*|recruit\\p{L}*|content|social\\s+media|ads|account\\s+manage\\p{L}*",
+  "marketing|sales|business\\s+develop\\p{L}*|design(?:er)?|finance|accounting|legal|strateg\\p{L}*|vertrieb\\p{L}*|recruit\\p{L}*|content|social\\s+media|ads|account\\s+manage\\p{L}*",
 );
 const productWords = [/cloud/i, wholeWord("mobile"), wholeWord("ai|ki")];
 
@@ -23,6 +23,7 @@ const clearWords = [
   wholeWord("web\\p{L}*"),
   /database|datenbank/i,
   /informatik/i,
+  /embedded/i,
   wholeWord("data"),
   wholeWord("qa"),
 ];
@@ -32,7 +33,7 @@ const titleOnlyWords = [/engineer/i, /entwicklung/i];
 
 export function isSoftwareJob(title: string, tags: string[] = []): boolean {
   const cleanTitle = title.replace(otherWork, " ");
-  const isBusiness = businessWork.test(cleanTitle);
+  const isBusiness = businessWork.test(title);
   const softwareWords = isBusiness ? clearWords : [...clearWords, ...productWords];
   const titleMatches = [...softwareWords, ...titleOnlyWords].some((word) =>
     word.test(cleanTitle),

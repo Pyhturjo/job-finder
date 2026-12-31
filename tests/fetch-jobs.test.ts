@@ -76,7 +76,7 @@ it("saves a job once when a page lists it twice", async () => {
   expect(await database.db.$count(jobs)).toBe(2);
 });
 
-it("reads at most 5 pages", async () => {
+it("reads at most 20 pages", async () => {
   const urls: string[] = [];
   await fetchPages(async (url) => {
     urls.push(url);
@@ -84,17 +84,20 @@ it("reads at most 5 pages", async () => {
     return { ...page, data: [{ ...page.data[0], slug }] };
   });
 
-  expect(urls).toHaveLength(5);
+  expect(urls).toHaveLength(20);
 });
 
-it("stops at a page that has no new jobs", async () => {
-  let calls = 0;
-  await fetchPages(async () => {
-    calls += 1;
-    return page;
+it("reads on when a page has no new jobs, because the next one can have some", async () => {
+  await fetchPages(async () => lastPage);
+  const urls: string[] = [];
+  const result = await fetchPages(async (url) => {
+    urls.push(url);
+    if (urls.length === 1) return page;
+    return { ...lastPage, data: [{ ...page.data[0], slug: "new-job" }] };
   });
 
-  expect(calls).toBe(2);
+  expect(urls).toHaveLength(2);
+  expect(result.new).toBe(1);
 });
 
 it("reads saved posts again, so a better rule also corrects older jobs", async () => {

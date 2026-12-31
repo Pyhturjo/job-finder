@@ -8,6 +8,7 @@ import { buttonStyle, linkStyle, quietButtonStyle } from "@/components/styles";
 import {
   formatDate, formatGerman, formatHours, formatRemote, formatTime, sourceLabels, statusLabels,
 } from "@/lib/labels";
+import { htmlToBlocks } from "@/lib/parse/blocks";
 import { getJob } from "@/server/jobs";
 import { getPageDb } from "@/server/request-db";
 import { changeHidden } from "../actions";
@@ -87,7 +88,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           <h2 id="post" className="mb-3 text-xl font-semibold">
             The post
           </h2>
-          <JobText html={job.descriptionHtml} />
+          <JobText blocks={htmlToBlocks(job.descriptionHtml)} language={job.language} />
         </section>
 
         <div className="space-y-8">

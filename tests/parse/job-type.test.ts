@@ -6,6 +6,8 @@ import { isSoftwareJob } from "@/lib/parse/software";
 describe("readJobKind", () => {
   it.each([
     ["Werkstudent Softwareentwicklung (m/w/d)", "student"],
+    ["Werkstudium in der Webentwicklung", "student"],
+    ["Werkstudierende Cyber Security", "student"],
     ["Werkstudent:in Backend", "student"],
     ["Werkstudent*in Data", "student"],
     ["WERKSTUDENTIN IT", "student"],
@@ -49,6 +51,8 @@ describe("isSoftwareJob", () => {
     "Working Student - Query Engine / Database Systems",
     "Werkstudent Tech, KI & IT-Infrastruktur",
     "Working Student Marketing Data",
+    "Working Student | Embedded Systems & Robotics",
+    "Werkstudium in der Webentwicklung",
   ])("yes: %s", (title) => expect(isSoftwareJob(title)).toBe(true));
 
   it.each([
@@ -61,6 +65,8 @@ describe("isSoftwareJob", () => {
     "Sales Engineer",
     "Werkstudent Marketing Kiel",
     "Working Student Retail",
+    "Werkstudent*in KI Business Development (all genders)",
+    "Working Student - AI Product Designer (m/f/d)",
     "Working Student - Electrical Engineering (F/M/D)",
     "Working Student - Quality Engineering (m/f/d)",
     "Werkstudent (w/m/d) Sales Operations Cloud",

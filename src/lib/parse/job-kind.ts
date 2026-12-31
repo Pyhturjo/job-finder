@@ -4,11 +4,11 @@ import { wholeWord } from "./words";
 export type JobKind = (typeof jobKinds)[number];
 
 const studentJob =
-  /werkstudent|working\s+student|student\s+assistant|studentische[rn]?\s+(?:hilfskr[aä]ft|assisten|mitarbeit|aushilfe)/i;
+  /werkstud(?:ent|ier|ium)|working\s+student|student\s+assistant|studentische[rn]?\s+(?:hilfskr[aä]ft|assisten|mitarbeit|aushilfe)/i;
 const hiwi = wholeWord("hiwi");
 const internship = /praktikum|praktika|internship/i;
 const intern = wholeWord("interns?");
-const studentType = /working[\s_-]*student|werkstudent/i;
+const studentType = /working[\s_-]*student|werkstud(?:ent|ier|ium)/i;
 const internType = /praktik|(?<!\p{L})intern(?:ship)?s?(?!\p{L})/iu;
 const fullTime = /vollzeit|full[\s_-]?time/i;
 
