@@ -32,7 +32,7 @@ There is no login yet, so don't put the app online.
 
 ### Adzuna (optional)
 
-Adzuna needs a free key. Without it, the app works and leaves Adzuna out.
+Adzuna needs a key. A new key has only 25 test calls, and one fetch uses 2 to 10. More calls need a plan and a payment card. Without a key, the app works and leaves Adzuna out.
 
 1. Create an account on [developer.adzuna.com](https://developer.adzuna.com).
 2. Copy `.env.example` to a new file `.env.local` and fill in `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`.

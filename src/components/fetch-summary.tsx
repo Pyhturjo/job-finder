@@ -45,7 +45,7 @@ export function FetchSummary({ results }: { results: FetchResult[] }) {
       )}
       {!hasAdzuna && (
         <p className="mt-3 text-sm text-slate-600">
-          Adzuna was left out, because there is no key for it in the file .env.local.
+          Adzuna is optional. It was left out, because there is no key for it in the file .env.local.
         </p>
       )}
     </div>

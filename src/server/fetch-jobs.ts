@@ -23,7 +23,7 @@ import { saveJobs } from "./save-jobs";
 const MAX_PAGES = 20;
 const MAX_AGENCY_PAGES = 60;
 const MAX_AGENCY_DETAILS = 150; // one request for each job, so about 3 minutes
-const MAX_ADZUNA_PAGES = 5; // a free key allows only some requests each day
+const MAX_ADZUNA_PAGES = 5; // a new key has only 25 test calls
 
 export type Company = typeof companies.$inferSelect;
 

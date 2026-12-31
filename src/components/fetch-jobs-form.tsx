@@ -24,7 +24,7 @@ export function FetchJobsForm() {
         )}
         {!isRunning && !state && (
           <p className={hintStyle}>
-            Gets new jobs from Arbeitnow, the state job agency (Arbeitsagentur), Adzuna and the
+            Gets new jobs from Arbeitnow, the state job agency (Arbeitsagentur) and the
             companies you follow.
           </p>
         )}

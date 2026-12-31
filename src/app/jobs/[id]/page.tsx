@@ -4,6 +4,7 @@ import { cache } from "react";
 import { JobText } from "@/components/job-text";
 import { NotesForm } from "@/components/notes-form";
 import { StatusForm } from "@/components/status-form";
+import { AdzunaLink } from "@/components/source-note";
 import { buttonStyle, linkStyle, quietButtonStyle } from "@/components/styles";
 import {
   formatDate, formatGerman, formatHours, formatRemote, formatTime, sourceLabels, statusLabels,
@@ -90,11 +91,9 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           </h2>
           {job.source === "adzuna" && (
             <p className="mb-3 text-sm text-slate-600">
-              These are only the first lines, from{" "}
-              <a href="https://www.adzuna.de" target="_blank" rel="noreferrer" className={linkStyle}>
-                Jobs by Adzuna
-              </a>
-              . Press &quot;Open and apply&quot; to read the whole post.
+              <AdzunaLink />
+              <br />
+              These are only the first lines. Press &quot;Open and apply&quot; to read the whole post.
             </p>
           )}
           <JobText blocks={htmlToBlocks(job.descriptionHtml)} language={job.language} />

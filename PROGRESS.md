@@ -29,7 +29,7 @@
 
 ## Next task
 
-- [ ] Add the free Adzuna key and look at its first real jobs.
+- [ ] Decide if Adzuna is worth it. It is optional, and the app works without it.
 - [ ] Try "Show in English" in Chrome.
 - [ ] Version 2 starts after that.
 
@@ -75,7 +75,8 @@ The mistakes with a clear rule are fixed and have a test. Still in the list: b.o
 - **2026-12-31:** A post can be translated to English on the job page. The browser does it on the computer (Translator API in Chrome and Edge), so it is free and the text is not sent to a service. The original text stays available.
 - **2026-12-31:** Arbeitsagentur, the job board of the state job agency, is a source. The app uses the same address as the agency's website. It is not an official offer for other apps and no clear permission was found, so it can stop working. The app asks for one page per second at most.
 - **2026-12-31:** The agency lists about 3,500 working student jobs without their texts. A text costs one request, so the app loads it only for student software jobs that are new or changed, 150 per run at most.
-- **2026-12-31:** Adzuna is a source when a free key is in `.env.local`. It sends only the first lines of a post, so its copy of a job is shown last, and many facts are "not stated". Its rules ask for a link to Adzuna next to each job.
+- **2026-12-31:** Adzuna is an optional source when a key is in `.env.local`. A new key has only 25 test calls and one fetch uses 2 to 10, so it runs out after a few fetches. More calls need a plan and a payment card. It sends only the first lines of a post, so its copy of a job is shown last, and many facts are "not stated". Its rules ask for a link to Adzuna next to each job.
+- **2026-12-31:** Adzuna's [terms](https://developer.adzuna.com/docs/terms_of_service) allow a personal job search. Each of its jobs needs a linked "Adzuna" label of at least 116 x 23 pixels, which is on the list and on the job page. **Check before Version 3:** showing Adzuna jobs behind a login needs a paid license, so ask Adzuna first or leave it out online.
 - **2026-12-31:** A job from the agency or Adzuna is closed when it is missing in two good runs, the same as for companies.
 - **2026-12-31:** "Entwicklung" and "Engineering" alone are not enough for a software job any more, because the agency has many car and machine jobs with these words.
 - **2026-12-31:** SmartRecruiters is read for a few very big companies. Only student software jobs are loaded there, because each text costs one request. SmartRecruiters' guide mentions a key, but its public job lists open without one.
