@@ -8,7 +8,7 @@ export type BuildStep = {
 export const buildSteps: BuildStep[] = [
   { title: "Project, tests and start page", done: true },
   { title: "Database", done: true },
-  { title: "Reading job posts", done: false },
+  { title: "Reading job posts", done: true },
   { title: "Jobs from Arbeitnow", done: false },
   { title: "Fetch jobs button", done: false },
   { title: "Jobs list with search and filters", done: false },

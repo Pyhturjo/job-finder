@@ -1,0 +1,157 @@
+import type { germanLevels, germanSources } from "@/db/schema";
+import type { PostLanguage } from "./language";
+import { wholeWord } from "./words";
+
+export type GermanLevel = (typeof germanLevels)[number];
+export type GermanResult = {
+  level: GermanLevel | null; // "none" = not required, null = unknown
+  source: (typeof germanSources)[number];
+};
+
+type Finding = { level: GermanLevel; exact: boolean };
+
+// "Deutschland", "deutsche Hochschule", "German market" and similar are not
+// about language skills.
+const german = wholeWord(
+  "deutsch(?:-?(?:sprach)?kenntnissen?|sprachig\\p{L}*)?|deutsche[nr]?\\s+sprach\\p{L}*|german(?:[\\s-]speak\\p{L}*)?(?!\\s+(?:market|compan|customer|client|team|office|law|tax|universit|school|degree|student|start|econom|engineer))",
+);
+const otherLanguage =
+  /englisch|english|französisch|french|spanisch|spanish|niederländisch|dutch|italienisch|italian/i;
+const exactLevel = /(?<![\p{L}\p{N}])[ABC][12](?![\p{L}\p{N}])/gu;
+
+// The order matters: "gute Grundkenntnisse" is basic, "sehr gute" is not "gute".
+const wordLevels: [RegExp, GermanLevel][] = [
+  [/grundkenntnisse|grundlegend|basic|basis/i, "A2"],
+  [/muttersprach|native|mother\s+tongue/i, "C2"],
+  [
+    /fließend|fliessend|verhandlungssicher|fluen(?:t|cy)|sehr\s+gut|very\s+good|excellent|ausgezeichnet/i,
+    "C1",
+  ],
+  [wholeWord("gute[nrsm]?|good"), "B2"],
+];
+
+const notRequired =
+  /(?:a|big|strong|huge)\s+plus|is\s+plus|bonus|nice[\s-]to[\s-]have|von\s+vorteil|wünschenswert|advantage|beneficial|not\s+(?:required|necessary|needed|mandatory)|nicht\s+(?:zwingend\s+|unbedingt\s+)?(?:erforderlich|notwendig|nötig|vorausgesetzt)|(?<!\p{L})(?:no|kein[e]?)\s+(?:german|deutsch)/iu;
+
+const skillWords = "(?:(?:sehr|gute[nrs]?|very|good|fluent|fließend(?:e[nrs]?)?)\\s+)*";
+const either = new RegExp(
+  `(?:deutsch|german)(?:kenntnisse|-)?\\s*(?:oder|and/or|und/oder|or)\\s+${skillWords}(?:englisch|english)|(?:englisch|english)(?:kenntnisse|-)?\\s*(?:oder|and/or|und/oder|or)\\s+${skillWords}(?:deutsch|german)`,
+  "iu",
+);
+
+// "Good" can describe anything, as in "good team player with German skills".
+// It only counts when nothing but these words stands between it and the language.
+const vagueWords = /sehr\s+gut|very\s+good|excellent|ausgezeichnet|(?<!\p{L})(?:gut|good)/iu;
+const linkWords =
+  /^(?:e[nrsm]?|n|written|spoken|working|knowledge|command|skills?|level|language|proficiency|communication|kenntnisse|sprachkenntnisse|sprichst|sprechen|of|in|the|der|is|are|sind|ist|und|and|[^\p{L}])*$/iu;
+
+function isAboutLanguage(clause: string, levelAt: number): boolean {
+  const level = clause.slice(levelAt).match(vagueWords);
+  if (!level || level.index !== 0) return true;
+
+  const languages = [clause.match(german), clause.match(otherLanguage)];
+  return languages.some((language) => {
+    if (language?.index === undefined) return false;
+    const levelEnd = levelAt + level[0].length;
+    const languageEnd = language.index + language[0].length;
+    const between =
+      language.index >= levelEnd
+        ? clause.slice(levelEnd, language.index)
+        : clause.slice(languageEnd, levelAt);
+    return linkWords.test(between);
+  });
+}
+
+const lowestFirst = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
+
+function levelIn(clause: string): (Finding & { index: number }) | null {
+  const exact = [...clause.matchAll(exactLevel)];
+  if (exact.length > 0) {
+    // "B2-C1" or "C1/C2": the lower one is enough.
+    const level = lowestFirst.find((name) => exact.some((m) => m[0] === name))!;
+    return { level, exact: true, index: exact[0].index };
+  }
+  for (const [words, level] of wordLevels) {
+    const index = clause.search(words);
+    if (index < 0) continue;
+    return isAboutLanguage(clause, index) ? { level, exact: false, index } : null;
+  }
+  return null;
+}
+
+// True for a clause like "German" or "Deutschkenntnisse" with nothing else to say.
+function isBare(clause: string): boolean {
+  const rest = clause
+    .replace(german, "")
+    .replace(/language|skills?|sprache|in|both|sowohl|[^\p{L}]/giu, "");
+  return rest.length === 0;
+}
+
+function readSentence(sentence: string): Finding[] {
+  if (either.test(sentence)) return [{ level: "none", exact: true }];
+
+  // Split "fluent English and basic German" so each language keeps its own level.
+  const parts = sentence.split(/(,|;|(?<!\p{L})(?:und|and|sowie|as well as|but|aber)(?!\p{L})|&)/iu);
+  const findings: Finding[] = [];
+
+  for (let i = 0; i < parts.length; i += 2) {
+    const clause = parts[i];
+    if (!german.test(clause)) continue;
+
+    if (notRequired.test(clause)) {
+      findings.push({ level: "none", exact: true });
+      continue;
+    }
+    const own = levelIn(clause);
+    if (own) {
+      findings.push(own);
+      continue;
+    }
+    if (!isBare(clause)) continue;
+
+    // "Fluent in English and German": the level before also counts for German.
+    const previous = parts[i - 2];
+    const shared = previous ? levelIn(previous) : null;
+    if (shared && shared.index < previous.search(otherLanguage)) {
+      findings.push(shared);
+      continue;
+    }
+
+    // "German and English at C1 level": the level after also counts for German.
+    const next = parts[i + 2];
+    const joined = parts[i + 1] !== "," && parts[i + 1] !== ";";
+    if (!next || !joined) continue;
+    if (notRequired.test(next)) {
+      findings.push({ level: "none", exact: true });
+      continue;
+    }
+    const following = levelIn(next);
+    const languageAt = next.search(otherLanguage);
+    if (following && languageAt >= 0 && following.index > languageAt) {
+      findings.push(following);
+    }
+  }
+  return findings;
+}
+
+function splitSentences(text: string): string[] {
+  return text
+    .replace(/(?<!\p{L})(mind|min|max|ca|bzw|inkl|e\.g|i\.e|z\.\s?b)\./giu, "$1")
+    .split(/\n|[.!?•](?=\s|$)/u);
+}
+
+export function readGermanLevel(
+  text: string,
+  language: PostLanguage | null,
+): GermanResult {
+  const all = splitSentences(text).flatMap(readSentence);
+  // "C1" is clearer than "good", so exact levels win.
+  const exact = all.filter((finding) => finding.exact);
+  const levels = new Set((exact.length > 0 ? exact : all).map((f) => f.level));
+
+  if (levels.size === 1) return { level: [...levels][0], source: "stated" };
+  // The post contradicts itself, so we don't know.
+  if (levels.size > 1) return { level: null, source: "unknown" };
+  if (language === "de") return { level: "B2", source: "guessed" };
+  return { level: null, source: "unknown" };
+}

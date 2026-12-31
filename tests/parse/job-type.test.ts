@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { readJobKind } from "@/lib/parse/job-kind";
+import { readLanguage } from "@/lib/parse/language";
+import { isSoftwareJob } from "@/lib/parse/software";
+
+describe("readJobKind", () => {
+  it.each([
+    ["Werkstudent Softwareentwicklung (m/w/d)", "student"],
+    ["Werkstudent:in Backend", "student"],
+    ["Werkstudent*in Data", "student"],
+    ["WERKSTUDENTIN IT", "student"],
+    ["Working Student Frontend", "student"],
+    ["Student Assistant Web Development", "student"],
+    ["Studentische Hilfskraft Informatik", "student"],
+    ["HiWi am Lehrstuhl", "student"],
+    ["Praktikum oder Werkstudent KI", "student"],
+    ["Praktikum Softwareentwicklung", "internship"],
+    ["Praktikant (m/w/d) IT", "internship"],
+    ["Internship Data Science", "internship"],
+    ["Software Engineering Intern", "internship"],
+    ["Software Engineer", "other"],
+    ["International Sales Manager", "other"],
+    ["Student Advisor", "other"],
+  ])("%s -> %s", (title, kind) => {
+    expect(readJobKind(title)).toBe(kind);
+  });
+
+  it("uses the employment type for full-time jobs", () => {
+    expect(readJobKind("Software Engineer", "Full-time")).toBe("full_time");
+  });
+});
+
+describe("isSoftwareJob", () => {
+  it.each([
+    "Werkstudent Softwareentwicklung",
+    "Working Student Full-Stack",
+    "Werkstudent Webentwicklung",
+    "Werkstudent KI",
+    "Working Student AI",
+    "Werkstudent QA",
+    "Working Student Data Engineering",
+    "Werkstudent Testautomatisierung",
+    "Working Student Sales Engineering Software",
+  ])("yes: %s", (title) => expect(isSoftwareJob(title)).toBe(true));
+
+  it.each([
+    "Werkstudent Geschäftsentwicklung",
+    "Werkstudent Personalentwicklung",
+    "Working Student Business Development",
+    "Working Student Civil Engineering",
+    "Mechanical Engineer",
+    "Sales Engineer",
+    "Werkstudent Marketing Kiel",
+    "Working Student Retail",
+  ])("no: %s", (title) => expect(isSoftwareJob(title)).toBe(false));
+
+  it("uses tags, but not to overrule a clear title", () => {
+    expect(isSoftwareJob("Werkstudent IT", ["Software Development"])).toBe(true);
+    expect(isSoftwareJob("Werkstudent Bau", ["Engineering"])).toBe(false);
+    expect(isSoftwareJob("Sales Engineer", ["Software"])).toBe(false);
+  });
+});
+
+describe("readLanguage", () => {
+  it("finds German and English posts", () => {
+    expect(readLanguage("Wir suchen dich für unser Team und die Arbeit mit der Cloud")).toBe("de");
+    expect(readLanguage("We are looking for you to join our team and work with the cloud")).toBe("en");
+  });
+  it("returns null when it can't tell", () => {
+    expect(readLanguage("React, Node.js")).toBeNull();
+  });
+});
