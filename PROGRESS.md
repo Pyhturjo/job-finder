@@ -90,7 +90,8 @@ The mistakes with a clear rule are fixed and have a test. Still in the list: b.o
 - **2026-12-31:** workingstudentjobs.de says "onsite" too often. I compared 31 of its on-site jobs with the original posts we also have: 2 were on-site, 9 were hybrid or remote, and 20 did not say it. So its "onsite" is saved as "not stated".
 - **2026-12-31:** When a new migration file arrives while the app runs, the app updates the open database by itself. No restart is needed.
 - **2026-12-31:** New look: one dark bar, blue for everything you can press, yellow for the most important number, and white cards. All colors are in `src/app/globals.css`, and the shared buttons, fields and cards are in `src/components/styles.ts`, so one change there changes every screen.
-- **2026-12-31:** The filters I need most are chips above the list. They are plain links, so the filter stays in the page address and works with the back button.
+- **2026-12-31:** The jobs list has its filters beside it. "Posted" and "Workplace" are plain links with the number of jobs next to each choice, so I see the result before I press, the filter stays in the page address, and the back button works. The other filters are menus with one button.
+- **2026-12-31:** Every job shows how old the post is. Yellow means 3 days or less. When a post has no date, the app says "Found" and uses the day it first saw the job.
 - **2026-12-31:** Job lists on GitHub are used in two ways. The jobs of `wiks-sq/europe-tech-internships-2027` are read on every fetch, because its license (CC BY 4.0) allows it with a link. From this and two other lists I took 28 companies to follow directly, because their own pages also give the whole text. Not used: lists without a license, and lists that take their jobs from LinkedIn, Indeed or Adzuna.
 
 ## Problems

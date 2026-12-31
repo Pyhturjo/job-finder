@@ -60,7 +60,7 @@ export async function MyApplications() {
               href={jobsUrl({ show: "all", status })}
               className={`block rounded-xl bg-page p-3 hover:bg-brand-soft ${focusStyle}`}
             >
-              <span className="block text-2xl font-semibold tabular-nums">{counts[status] ?? 0}</span>
+              <span className="block text-2xl font-semibold">{counts[status] ?? 0}</span>
               <span className="text-sm">{statusLabels[status]}</span>
             </Link>
           </li>

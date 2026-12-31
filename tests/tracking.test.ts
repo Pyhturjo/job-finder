@@ -6,7 +6,7 @@ import { readFilters } from "@/lib/job-filters";
 import { type Http, HttpError } from "@/lib/sources/http";
 import { saveNotes, setHidden, setStatus } from "@/server/applications";
 import { type Company, fetchAll, fetchCompany } from "@/server/fetch-jobs";
-import { countJobs, getJob, listFilterOptions, listJobs } from "@/server/jobs";
+import { countChoices, countJobs, getJob, listFilterOptions, listJobs } from "@/server/jobs";
 import { linkDuplicates } from "@/server/link-duplicates";
 import { getProfile, saveProfile } from "@/server/profile";
 import arbeitnow from "./fixtures/arbeitnow-page.json";
@@ -66,8 +66,40 @@ describe("jobs list", () => {
     expect(await titles()).toEqual(["No date", "Old, applied", "Old, pasted", "Recent"]);
     expect((await list()).oldAndLeftOut).toBe(1);
     expect(await titles({ old: "yes" })).toContain("Old");
-    expect((await list({ old: "yes" })).oldAndLeftOut).toBe(0);
+    expect((await list({ posted: "any" })).oldAndLeftOut).toBe(0);
     expect((await countJobs(database.db)).studentSoftware).toBe(2);
+  });
+
+  it("filters by the days since the job was posted, and counts them", async () => {
+    await addJob({ title: "Today", postedAt: daysAgo(0.1), workplace: "remote" });
+    await addJob({ title: "This week", postedAt: daysAgo(5) });
+    await addJob({ title: "Last year", postedAt: daysAgo(300) });
+
+    expect(await titles({ posted: "1" })).toEqual(["Today"]);
+    expect(await titles({ posted: "7" })).toEqual(["This week", "Today"]);
+    expect(await titles({ posted: "any" })).toHaveLength(3);
+
+    const profile = await getProfile(database.db);
+    const count = (params: Record<string, string>) =>
+      countChoices(database.db, readFilters(params), profile);
+    expect((await count({ posted: "1" })).posted).toEqual({
+      1: 1, 3: 1, 7: 2, 14: 2, 30: 2, any: 3, usual: 2,
+    });
+    expect((await count({ workplace: "remote" })).workplace).toEqual({
+      remote: 1, hybrid: 0, onsite: 0, unknown: 1,
+    });
+  });
+
+  it("sorts the list", async () => {
+    await addJob({ title: "1", companyName: "b", germanLevel: "C1", postedAt: daysAgo(1) });
+    await addJob({ title: "2", companyName: "C", germanLevel: null, postedAt: daysAgo(2) });
+    await addJob({ title: "3", companyName: "A", germanLevel: "none", postedAt: daysAgo(3) });
+    const order = async (sort: string) => (await list({ sort })).rows.map((row) => row.title).join("");
+
+    expect(await order("newest")).toBe("123");
+    expect(await order("oldest")).toBe("321");
+    expect(await order("company")).toBe("312");
+    expect(await order("german")).toBe("312");
   });
 
   it("shows open student software jobs and pasted jobs, newest first", async () => {

@@ -5,6 +5,10 @@ export const shownJobs = ["software", "student", "internship", "all", "hidden"] 
 export const germanFilters = ["none", ...languageLevels, "unknown"] as const;
 export const workplaceFilters = [...workplaces, "unknown"] as const;
 export const hourFilters = ["10", "15", "20"] as const;
+// Days since the job was posted. No choice means the last 60 days.
+export const postedFilters = ["1", "3", "7", "14", "30", "any"] as const;
+export const languageFilters = ["en", "de", "unknown"] as const;
+export const sortOrders = ["newest", "oldest", "german", "company"] as const;
 
 // A wrong value in the page address is ignored, so an old link still works.
 const choice = <const T extends readonly [string, ...string[]]>(values: T) =>
@@ -22,7 +26,9 @@ const filterSchema = z.object({
   skill: words,
   source: choice(jobSources),
   fit: choice(["yes"]),
-  old: choice(["yes"]),
+  language: choice(languageFilters),
+  posted: choice(postedFilters),
+  sort: z.enum(sortOrders).catch("newest").default("newest"),
   page: z.coerce.number().int().min(1).max(10_000).catch(1).default(1),
 });
 
@@ -35,20 +41,29 @@ export function readFilters(params: SearchParams): JobFilters {
   const single = Object.entries(params)
     .map(([key, value]) => [key, Array.isArray(value) ? value[0] : value])
     .filter(([, value]) => value);
-  return filterSchema.parse(Object.fromEntries(single));
+  const values = Object.fromEntries(single);
+  // Links from before the "posted" filter used "old=yes".
+  if (values.old === "yes") values.posted ??= "any";
+  return filterSchema.parse(values);
 }
+
+const defaults = { show: "software", page: 1, sort: "newest" } as const;
 
 // Makes the page address for these filters, for example "/jobs?city=Berlin".
 export function jobsUrl(filters: Partial<JobFilters>): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) {
-    const isDefault = (key === "show" && value === "software") || (key === "page" && value === 1);
+    const isDefault = defaults[key as keyof typeof defaults] === value;
     if (value && !isDefault) params.set(key, String(value));
   }
   const query = params.toString();
   return query ? `/jobs?${query}` : "/jobs";
 }
 
-export function countActiveFilters({ q: _q, page: _page, show, ...rest }: JobFilters): number {
-  return Object.values(rest).filter(Boolean).length + (show === "software" ? 0 : 1);
+// The filters you have set. The search words, the order and the page number are
+// not filters.
+export function activeFilters({ q: _q, page: _page, sort: _sort, ...rest }: JobFilters) {
+  return (Object.keys(rest) as (keyof typeof rest)[]).filter(
+    (key) => rest[key] && !(key === "show" && rest.show === defaults.show),
+  );
 }

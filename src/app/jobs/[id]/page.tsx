@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Icon } from "@/components/icons";
+import { JobAge } from "@/components/job-age";
 import { JobFacts } from "@/components/job-facts";
 import { JobText } from "@/components/job-text";
 import { NotesForm } from "@/components/notes-form";
@@ -49,6 +50,9 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
       </h1>
       <p className="mt-1 mb-4 text-lg">{job.companyName}</p>
       <JobFacts job={job} />
+      <p className="mt-2">
+        <JobAge postedAt={job.postedAt} firstSeenAt={job.firstSeenAt} />
+      </p>
       {job.germanSource === "guessed" && (
         <p className="mt-2 text-sm text-muted">
           The post needs German but does not name a level, so B2 is a guess.

@@ -1,10 +1,13 @@
 import Link from "next/link";
-import { formatDate } from "@/lib/labels";
 import type { JobRow } from "@/server/jobs";
+import { CompanyMark } from "./company-mark";
+import { JobAge } from "./job-age";
 import { JobFacts } from "./job-facts";
 import { SourceNote } from "./source-note";
 import { StatusForm } from "./status-form";
 import { cardStyle, focusStyle } from "./styles";
+
+const MAX_SKILLS = 5;
 
 export function JobList({ jobs }: { jobs: JobRow[] }) {
   return (
@@ -12,26 +15,40 @@ export function JobList({ jobs }: { jobs: JobRow[] }) {
       {jobs.map((job) => (
         <li
           key={job.id}
-          className={`grid gap-4 transition-colors hover:border-brand lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center ${cardStyle}`}
+          className={`grid gap-x-4 gap-y-3 transition-colors hover:border-brand md:grid-cols-[minmax(0,1fr)_auto] ${cardStyle}`}
         >
-          <div className="min-w-0">
-            <Link
-              href={`/jobs/${job.id}`}
-              className={`text-lg leading-snug font-semibold break-words hover:text-brand ${focusStyle}`}
-            >
-              {job.title}
-            </Link>
-            <p className="mt-0.5 break-words">{job.companyName}</p>
-            <div className="mt-3">
-              <JobFacts job={job} />
+          <div className="flex gap-4">
+            <CompanyMark name={job.companyName} />
+            <div className="min-w-0 grow">
+              <Link
+                href={`/jobs/${job.id}`}
+                className={`text-lg leading-snug font-semibold break-words hover:text-brand ${focusStyle}`}
+              >
+                {job.title}
+              </Link>
+              <p className="mt-0.5 break-words text-muted">
+                {job.companyName}
+                <SourceNote source={job.source} url={job.url} />
+              </p>
             </div>
-            <p className="mt-3 text-sm text-muted">
-              {formatDate(job.postedAt ?? job.firstSeenAt)}
-              {job.closedAt && <strong className="text-red-700"> · Closed</strong>}
-              <SourceNote source={job.source} url={job.url} />
-            </p>
           </div>
-          <StatusForm jobId={job.id} status={job.status} jobTitle={job.title} />
+
+          <div className="flex flex-wrap items-center gap-2 md:col-span-2">
+            <JobAge postedAt={job.postedAt} firstSeenAt={job.firstSeenAt} />
+            <JobFacts job={job} />
+            {job.closedAt && <strong className="text-sm text-red-700">Closed</strong>}
+          </div>
+          {job.skills.length > 0 && (
+            <p className="text-sm text-muted md:col-span-2">
+              <span className="sr-only">Skills: </span>
+              {job.skills.slice(0, MAX_SKILLS).join(" · ")}
+              {job.skills.length > MAX_SKILLS && ` · ${job.skills.length - MAX_SKILLS} more`}
+            </p>
+          )}
+
+          <div className="md:col-start-2 md:row-start-1">
+            <StatusForm jobId={job.id} status={job.status} jobTitle={job.title} />
+          </div>
         </li>
       ))}
     </ul>

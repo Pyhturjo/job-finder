@@ -12,7 +12,7 @@ Student jobs in Germany have their own rules: weekly hours, German level, enrolm
 - Reads the hours, German level, skills, city and deadline from each post. When a post is unclear, it says "not stated"
 - Shows a job once when it comes from two sources
 - Keeps your status, notes and history for each job
-- Filters by remote, hybrid and on-site
+- Filters by the day a job was posted, remote, hybrid or on-site, German level, hours, city, skill and more
 - Compares cities by number of jobs, German level and skills
 - Lets you paste jobs from any other page
 

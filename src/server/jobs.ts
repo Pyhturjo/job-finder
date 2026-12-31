@@ -1,10 +1,10 @@
 import {
-  and, arrayContains, count, desc, eq, ilike, inArray, isNotNull, isNull, lte, ne, or, sql,
+  and, arrayContains, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, lte, ne, or, sql,
   type SQL,
 } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { applicationEvents, applications, germanLevels, jobs } from "@/db/schema";
-import type { JobFilters } from "@/lib/job-filters";
+import { type JobFilters, postedFilters, workplaceFilters } from "@/lib/job-filters";
 import type { JobStatus } from "@/lib/labels";
 import { isRecent, jobDate } from "./job-age";
 import type { Profile } from "./profile";
@@ -21,9 +21,17 @@ const isTracked = and(isNotNull(applications.status), ne(applications.status, "n
 // Closed jobs disappear, unless you saved them or applied.
 const isOpenOrTracked = or(isNull(jobs.closedAt), isTracked);
 
-// So do old posts. Jobs you added or hid yourself always stay in their list.
-function isRecentOrYours(show: JobFilters["show"]): SQL | undefined {
+// So do old posts. Jobs you added or hid yourself always stay in their list,
+// unless you ask for a number of days.
+function matchesAge({ posted, show }: Pick<JobFilters, "posted" | "show">): SQL | undefined {
+  if (posted === "any") return undefined;
+  if (posted) return isRecent(Number(posted));
   return show === "hidden" ? undefined : or(isRecent(), isTracked, eq(jobs.source, "manual"));
+}
+
+function matchesWorkplace(workplace: JobFilters["workplace"]): SQL | undefined {
+  if (!workplace) return undefined;
+  return workplace === "unknown" ? isNull(jobs.workplace) : eq(jobs.workplace, workplace);
 }
 
 export type JobCounts = { all: number; student: number; studentSoftware: number };
@@ -112,9 +120,7 @@ function toCondition(filters: JobFilters, profile: Profile): SQL | undefined {
     filters.q ? matchesSearch(filters.q) : undefined,
     filters.status ? eq(status, filters.status) : undefined,
     filters.city ? eq(jobs.city, filters.city) : undefined,
-    filters.workplace === "unknown"
-      ? isNull(jobs.workplace)
-      : filters.workplace && eq(jobs.workplace, filters.workplace),
+    matchesWorkplace(filters.workplace),
     german === "unknown" ? isNull(jobs.germanLevel) : undefined,
     german === "none" ? eq(jobs.germanLevel, "none") : undefined,
     german && german !== "unknown" && german !== "none" ? needsAtMost(german) : undefined,
@@ -122,8 +128,62 @@ function toCondition(filters: JobFilters, profile: Profile): SQL | undefined {
     filters.skill ? arrayContains(jobs.skills, [filters.skill]) : undefined,
     filters.source ? eq(jobs.source, filters.source) : undefined,
     filters.fit ? fitsProfile(profile) : undefined,
-    filters.old ? undefined : isRecentOrYours(filters.show),
+    filters.language === "unknown" ? isNull(jobs.language) : undefined,
+    filters.language && filters.language !== "unknown"
+      ? eq(jobs.language, filters.language)
+      : undefined,
+    matchesAge(filters),
   );
+}
+
+// The order of the list. Jobs with the same value are sorted by date.
+function toOrder(sort: JobFilters["sort"]): SQL[] {
+  const newestFirst = [desc(jobDate), desc(jobs.id)];
+  switch (sort) {
+    case "oldest":
+      return [asc(jobDate), asc(jobs.id)];
+    case "company":
+      return [sql`lower(${jobs.companyName})`, ...newestFirst];
+    case "german": {
+      // "none" is the first level in the list, and "not stated" comes last.
+      const levels = sql.join(germanLevels.map((level) => sql`${level}`), sql`, `);
+      return [sql`array_position(array[${levels}]::text[], ${jobs.germanLevel}) nulls last`, ...newestFirst];
+    }
+    default:
+      return newestFirst;
+  }
+}
+
+export type FilterCounts = Awaited<ReturnType<typeof countChoices>>;
+
+// How many jobs each choice of two filters would show, so that you see it
+// before you press. The other filters stay on.
+export async function countChoices(db: Database, filters: JobFilters, profile: Profile) {
+  const countEach = async <T extends string>(
+    without: Partial<JobFilters>,
+    choices: readonly T[],
+    matches: (choice: T) => SQL | undefined,
+  ) => {
+    const numbers = Object.fromEntries(
+      choices.map((choice) => [
+        choice,
+        sql<number>`count(*) filter (where ${matches(choice) ?? sql`true`})::int`,
+      ]),
+    ) as Record<T, SQL<number>>;
+    const [row] = await db
+      .select(numbers)
+      .from(jobs)
+      .leftJoin(applications, eq(applications.jobId, jobs.id))
+      .where(toCondition({ ...filters, ...without }, profile));
+    return row as Record<T, number>;
+  };
+  const [posted, workplace] = await Promise.all([
+    countEach({ posted: "any" }, [...postedFilters, "usual"], (choice) =>
+      matchesAge({ posted: choice === "usual" ? undefined : choice, show: filters.show }),
+    ),
+    countEach({ workplace: undefined }, workplaceFilters, matchesWorkplace),
+  ]);
+  return { posted, workplace };
 }
 
 export type JobRow = Awaited<ReturnType<typeof listJobs>>["rows"][number];
@@ -140,7 +200,7 @@ export async function listJobs(db: Database, filters: JobFilters, profile: Profi
   };
   const [total, withOld] = await Promise.all([
     countWhere(condition),
-    countWhere(toCondition({ ...filters, old: "yes" }, profile)),
+    filters.posted ? 0 : countWhere(toCondition({ ...filters, posted: "any" }, profile)),
   ]);
 
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -156,6 +216,7 @@ export async function listJobs(db: Database, filters: JobFilters, profile: Profi
       maxHours: jobs.maxHours,
       germanLevel: jobs.germanLevel,
       germanSource: jobs.germanSource,
+      skills: jobs.skills,
       postedAt: jobs.postedAt,
       firstSeenAt: jobs.firstSeenAt,
       closedAt: jobs.closedAt,
@@ -166,15 +227,15 @@ export async function listJobs(db: Database, filters: JobFilters, profile: Profi
     .from(jobs)
     .leftJoin(applications, eq(applications.jobId, jobs.id))
     .where(condition)
-    .orderBy(desc(jobDate), desc(jobs.id))
+    .orderBy(...toOrder(filters.sort))
     .limit(PAGE_SIZE)
     .offset((page - 1) * PAGE_SIZE);
 
-  return { rows, total, page, pages, oldAndLeftOut: withOld - total };
+  return { rows, total, page, pages, oldAndLeftOut: filters.posted ? 0 : withOld - total };
 }
 
 // The cities and skills for the filter menus, from the jobs in the current view.
-export async function listFilterOptions(db: Database, { show, old }: JobFilters) {
+export async function listFilterOptions(db: Database, { show, posted }: JobFilters) {
   const rows = await db
     .select({ city: jobs.city, skills: jobs.skills })
     .from(jobs)
@@ -185,7 +246,7 @@ export async function listFilterOptions(db: Database, { show, old }: JobFilters)
         eq(jobs.hidden, show === "hidden"),
         isOpenOrTracked,
         matchesShow(show),
-        old ? undefined : isRecentOrYours(show),
+        matchesAge({ show, posted }),
       ),
     );
   const sortNames = (names: Iterable<string>) =>

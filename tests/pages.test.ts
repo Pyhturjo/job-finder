@@ -2,8 +2,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { openPglite, type OpenDatabase } from "@/db/client";
 import { applications, companies, jobs, profile } from "@/db/schema";
 import { compareCities } from "@/lib/city-stats";
+import { formatAge } from "@/lib/labels";
 import { pastedJobSchema, profileSchema } from "@/lib/forms";
-import { countActiveFilters, jobsUrl, readFilters } from "@/lib/job-filters";
+import { activeFilters, jobsUrl, readFilters } from "@/lib/job-filters";
 import { htmlToBlocks } from "@/lib/parse/blocks";
 import { setStatus } from "@/server/applications";
 import { getCityComparison } from "@/server/cities";
@@ -23,14 +24,14 @@ afterAll(() => database.close());
 describe("filters in the page address", () => {
   it("reads good values and ignores wrong ones", () => {
     expect(readFilters({ city: ["Berlin", "Bonn"], german: "Z9", page: "-1", q: "" })).toEqual({
-      city: "Berlin", show: "software", page: 1,
+      city: "Berlin", show: "software", page: 1, sort: "newest",
     });
   });
   it("makes a short address", () => {
     const filters = readFilters({ city: "Köln", page: "2" });
     expect(jobsUrl(filters)).toBe("/jobs?city=K%C3%B6ln&page=2");
     expect(jobsUrl({ ...filters, city: undefined, page: 1 })).toBe("/jobs");
-    expect(countActiveFilters(filters)).toBe(1);
+    expect(activeFilters(filters)).toEqual(["city"]);
   });
 });
 
@@ -175,4 +176,15 @@ describe("settings", () => {
       expect(await database.db.$count(table)).toBe(0);
     }
   });
+});
+
+it("says how old a post is", () => {
+  const now = new Date("2026-12-31T00:30:00+01:00");
+  const age = (date: string) => formatAge(new Date(date), now);
+  expect(age("2026-12-31T00:10:00+01:00")).toBe("today");
+  expect(age("2026-12-30T23:50:00+01:00")).toBe("yesterday");
+  expect(age("2026-12-27T12:00:00Z")).toBe("4 days ago");
+  expect(age("2026-12-10T12:00:00Z")).toBe("3 weeks ago");
+  expect(age("2026-09-01T12:00:00Z")).toBe("3 months ago");
+  expect(age("2027-01-02T12:00:00Z")).toBe("today");
 });
