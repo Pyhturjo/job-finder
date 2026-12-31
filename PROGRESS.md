@@ -53,3 +53,4 @@
 - neXenio and insideM2M (Recruitee) had no open jobs on 31 December 2026. Barra Technologies (Personio) had no public job list, so it is not in the starter list.
 - The words "AI" and "data" in a title also match some marketing jobs.
 - `npm install` reports 4 moderate warnings. They come from drizzle-kit, a tool used only while developing, and are about a development server that this project does not run. Don't use `npm audit fix --force`: it installs a very old version.
+- The development server crashed once on Windows with "task is missing in memory or persistent storage". This is a bug in the cache that Turbopack (the Next.js build tool) keeps on disk ([issue 103265](https://github.com/vercel/next.js/issues/103265)). That cache is now off in `next.config.ts`. If the crash returns, stop the app and delete the `.next` folder. The saved jobs are in `data`, so they are safe.
