@@ -5,6 +5,7 @@ import {
 import type { Database } from "@/db/client";
 import { applicationEvents, applications, germanLevels, jobs } from "@/db/schema";
 import type { JobFilters } from "@/lib/job-filters";
+import { isRecent, jobDate } from "./job-age";
 import type { Profile } from "./profile";
 
 export const PAGE_SIZE = 25;
@@ -14,16 +15,20 @@ const status = sql<(typeof applications.$inferSelect)["status"]>`coalesce(${appl
 
 const isStudentSoftware = and(eq(jobs.jobKind, "student"), eq(jobs.isSoftware, true));
 
+const isTracked = and(isNotNull(applications.status), ne(applications.status, "new"));
+
 // Closed jobs disappear, unless you saved them or applied.
-const isOpenOrTracked = or(
-  isNull(jobs.closedAt),
-  and(isNotNull(applications.status), ne(applications.status, "new")),
-);
+const isOpenOrTracked = or(isNull(jobs.closedAt), isTracked);
+
+// So do old posts. Jobs you added or hid yourself always stay in their list.
+function isRecentOrYours(show: JobFilters["show"]): SQL | undefined {
+  return show === "hidden" ? undefined : or(isRecent(), isTracked, eq(jobs.source, "manual"));
+}
 
 export type JobCounts = { all: number; student: number; studentSoftware: number };
 
 export async function countJobs(db: Database): Promise<JobCounts> {
-  const open = and(isNull(jobs.closedAt), isNull(jobs.mainJobId));
+  const open = and(isNull(jobs.closedAt), isNull(jobs.mainJobId), isRecent());
   const [all, student, studentSoftware] = await Promise.all([
     db.$count(jobs, open),
     db.$count(jobs, and(open, eq(jobs.jobKind, "student"))),
@@ -103,6 +108,7 @@ function toCondition(filters: JobFilters, profile: Profile): SQL | undefined {
     filters.skill ? arrayContains(jobs.skills, [filters.skill]) : undefined,
     filters.source ? eq(jobs.source, filters.source) : undefined,
     filters.fit ? fitsProfile(profile) : undefined,
+    filters.old ? undefined : isRecentOrYours(filters.show),
   );
 }
 
@@ -110,11 +116,18 @@ export type JobRow = Awaited<ReturnType<typeof listJobs>>["rows"][number];
 
 export async function listJobs(db: Database, filters: JobFilters, profile: Profile) {
   const condition = toCondition(filters, profile);
-  const [{ total }] = await db
-    .select({ total: count() })
-    .from(jobs)
-    .leftJoin(applications, eq(applications.jobId, jobs.id))
-    .where(condition);
+  const countWhere = async (where: SQL | undefined) => {
+    const [{ total }] = await db
+      .select({ total: count() })
+      .from(jobs)
+      .leftJoin(applications, eq(applications.jobId, jobs.id))
+      .where(where);
+    return total;
+  };
+  const [total, withOld] = await Promise.all([
+    countWhere(condition),
+    countWhere(toCondition({ ...filters, old: "yes" }, profile)),
+  ]);
 
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(filters.page, pages);
@@ -139,15 +152,15 @@ export async function listJobs(db: Database, filters: JobFilters, profile: Profi
     .from(jobs)
     .leftJoin(applications, eq(applications.jobId, jobs.id))
     .where(condition)
-    .orderBy(desc(sql`coalesce(${jobs.postedAt}, ${jobs.firstSeenAt})`), desc(jobs.id))
+    .orderBy(desc(jobDate), desc(jobs.id))
     .limit(PAGE_SIZE)
     .offset((page - 1) * PAGE_SIZE);
 
-  return { rows, total, page, pages };
+  return { rows, total, page, pages, oldAndLeftOut: withOld - total };
 }
 
 // The cities and skills for the filter menus, from the jobs in the current view.
-export async function listFilterOptions(db: Database, show: JobFilters["show"]) {
+export async function listFilterOptions(db: Database, { show, old }: JobFilters) {
   const rows = await db
     .select({ city: jobs.city, skills: jobs.skills })
     .from(jobs)
@@ -158,6 +171,7 @@ export async function listFilterOptions(db: Database, show: JobFilters["show"]) 
         eq(jobs.hidden, show === "hidden"),
         isOpenOrTracked,
         matchesShow(show),
+        old ? undefined : isRecentOrYours(show),
       ),
     );
   const sortNames = (names: Iterable<string>) =>

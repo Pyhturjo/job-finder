@@ -21,6 +21,7 @@ const filterSchema = z.object({
   skill: words,
   source: choice(jobSources),
   fit: choice(["yes"]),
+  old: choice(["yes"]),
   page: z.coerce.number().int().min(1).max(10_000).catch(1).default(1),
 });
 

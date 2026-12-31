@@ -6,6 +6,8 @@ import { loadLever } from "./lever";
 import { loadPersonio } from "./personio";
 import type { JobFeed } from "./read-items";
 import { loadRecruitee } from "./recruitee";
+import { loadSmartRecruiters } from "./smartrecruiters";
+import { loadWorkday } from "./workday";
 
 export type CompanySystem = (typeof companySystems)[number];
 export type CompanyAddress = { system: CompanySystem; slug: string };
@@ -18,6 +20,8 @@ export const loaders: Record<CompanySystem, Loader> = {
   greenhouse: loadGreenhouse,
   lever: loadLever,
   ashby: loadAshby,
+  smartrecruiters: loadSmartRecruiters,
+  workday: loadWorkday,
 };
 
 const careersPages: Record<CompanySystem, (slug: string) => string> = {
@@ -26,6 +30,8 @@ const careersPages: Record<CompanySystem, (slug: string) => string> = {
   greenhouse: (slug) => `https://job-boards.greenhouse.io/${slug}`,
   lever: (slug) => `https://jobs.lever.co/${slug}`,
   ashby: (slug) => `https://jobs.ashbyhq.com/${encodeURIComponent(slug)}`,
+  smartrecruiters: (slug) => `https://careers.smartrecruiters.com/${slug}`,
+  workday: (slug) => `https://${slug.replace("/", ".myworkdayjobs.com/")}`,
 };
 
 export function careersPage({ system, slug }: CompanyAddress): string {
@@ -52,6 +58,17 @@ export function readCareersLink(link: string): CompanyAddress | null {
     return subdomain.test(inHost[1]) ? { system, slug: inHost[1] } : null;
   }
 
+  // "/en-US/External/job/..." and "/External" are the same careers page.
+  const workday = host.match(/^([a-z0-9-]+\.wd\d+)\.myworkdayjobs\.com$/);
+  if (workday) {
+    const site = url.pathname
+      .split("/")
+      .find((part) => part && !/^[a-z]{2}-[a-z]{2}$/i.test(part));
+    return site && pathName.test(site)
+      ? { system: "workday", slug: `${workday[1]}/${site}` }
+      : null;
+  }
+
   const [first = "", second, third] = url.pathname.split("/").filter(Boolean);
   let system: CompanySystem;
   let slug = first;
@@ -65,15 +82,19 @@ export function readCareersLink(link: string): CompanyAddress | null {
     system = "lever";
   } else if (host === "jobs.ashbyhq.com") {
     system = "ashby";
+  } else if (/^(?:jobs|careers)\.smartrecruiters\.com$/.test(host)) {
+    system = "smartrecruiters";
   } else {
     return null;
   }
   return pathName.test(slug) ? { system, slug } : null;
 }
 
-// "isar-aerospace" becomes "Isar Aerospace".
+// "isar-aerospace" becomes "Isar Aerospace", and "zeissgroup.wd3/External"
+// becomes "Zeissgroup".
 export function nameFromSlug(slug: string): string {
   return slug
+    .replace(/\.wd\d+\/.*$/, "")
     .split(/[-_.]+/)
     .filter(Boolean)
     .map((word) => word[0].toUpperCase() + word.slice(1))
@@ -121,4 +142,7 @@ export const starterCompanies: (CompanyAddress & { name: string })[] = [
   { name: "Codesphere", system: "ashby", slug: "codesphere" },
   { name: "Focused", system: "ashby", slug: "focused" },
   { name: "Uncountable", system: "ashby", slug: "uncountable" },
+  { name: "Bosch", system: "smartrecruiters", slug: "BoschGroup" },
+  { name: "Airbus", system: "workday", slug: "ag.wd3/Airbus" },
+  { name: "ZEISS", system: "workday", slug: "zeissgroup.wd3/External" },
 ];

@@ -20,7 +20,7 @@ export default async function CompaniesPage() {
   return (
     <PageFrame
       title="Companies"
-      intro="Follow a company to get jobs from its own careers page. This works for pages on Personio, Recruitee, Greenhouse, Lever and Ashby."
+      intro="Follow a company to get jobs from its own careers page. This works for pages on Personio, Recruitee, Greenhouse, Lever, Ashby, SmartRecruiters and Workday. From the last two, only student software jobs are saved, because these companies are very big."
     >
       <FollowCompanyForm />
 
@@ -33,7 +33,7 @@ export default async function CompaniesPage() {
       {missing > 0 && (
         <form action={followStarterCompanies} className="mt-4">
           <button type="submit" className={quietButtonStyle}>
-            Add {missing} companies from the starter list
+            Add {missing} {missing === 1 ? "company" : "companies"} from the starter list
           </button>
         </form>
       )}

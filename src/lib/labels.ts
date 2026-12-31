@@ -23,6 +23,8 @@ export const sourceLabels: Record<JobSource, string> = {
   lever: "Lever",
   ashby: "Ashby",
   recruitee: "Recruitee",
+  smartrecruiters: "SmartRecruiters",
+  workday: "Workday",
   manual: "Added by me",
 };
 

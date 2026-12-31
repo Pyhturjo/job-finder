@@ -2,20 +2,19 @@ import { and, desc, eq, inArray, isNotNull, isNull, lt, type SQL } from "drizzle
 import { z } from "zod";
 import type { Database } from "@/db/client";
 import { companies, fetchRuns, jobs } from "@/db/schema";
-import { readJobKind } from "@/lib/parse/job-kind";
 import { readIsInGermany } from "@/lib/parse/place";
-import { isSoftwareJob } from "@/lib/parse/software";
 import {
   type AdzunaKey, ADZUNA_PAGE_SIZE, adzunaSearches, adzunaUrl, readAdzunaKey, readAdzunaPage,
 } from "@/lib/sources/adzuna";
 import { arbeitnowUrl, readArbeitnowPage } from "@/lib/sources/arbeitnow";
 import {
-  AGENCY_PAGE_SIZE, agencyHeaders, type AgencyItem, agencyJobUrl, agencySearches, agencySearchUrl,
-  readAgencyJob, readAgencySearch,
+  AGENCY_PAGE_SIZE, type AgencyItem, agencyJobUrl, agencyOptions, agencySearchUrl, readAgencyJob,
+  readAgencySearch,
 } from "@/lib/sources/arbeitsagentur";
 import { loaders } from "@/lib/sources/companies";
 import { createHttp, type Http, HttpError } from "@/lib/sources/http";
 import type { JobFeed } from "@/lib/sources/read-items";
+import { isStudentSoftware, studentSearches } from "@/lib/sources/student-search";
 import type { RawJob } from "@/lib/sources/types";
 import { linkDuplicates } from "./link-duplicates";
 import { rereadBoardJobs } from "./reread-jobs";
@@ -45,6 +44,9 @@ function describeError(error: unknown): string {
   }
   if (error instanceof HttpError && error.status === 404) {
     return "This job page does not exist. Check the link.";
+  }
+  if (error instanceof HttpError && error.status === 429) {
+    return "The website got too many requests. Wait about an hour, then fetch again.";
   }
   if (error instanceof TypeError || (error instanceof Error && error.name === "TimeoutError")) {
     return "The website could not be reached. Check your internet connection.";
@@ -146,10 +148,10 @@ async function listAgencyJobs(http: Http) {
   const items = new Map<string, AgencyItem>();
   let broken = 0;
   let isComplete = true;
-  for (const words of agencySearches) {
+  for (const words of studentSearches) {
     for (let pageNumber = 1; ; pageNumber += 1) {
       const page = readAgencySearch(
-        await http.getJson(agencySearchUrl(words, pageNumber), agencyHeaders),
+        await http.getJson(agencySearchUrl(words, pageNumber), agencyOptions),
       );
       broken += page.broken;
       for (const item of page.items) items.set(item.referenznummer, item);
@@ -164,9 +166,6 @@ async function listAgencyJobs(http: Http) {
   }
   return { items: [...items.values()], broken, isComplete };
 }
-
-const isStudentSoftware = (title: string) =>
-  readJobKind(title) === "student" && isSoftwareJob(title);
 
 export function fetchArbeitsagentur(
   db: Database,
@@ -209,7 +208,7 @@ export function fetchArbeitsagentur(
       let job: RawJob;
       try {
         const url = agencyJobUrl(item.referenznummer);
-        job = readAgencyJob(item, await http.getJson(url, agencyHeaders));
+        job = readAgencyJob(item, await http.getJson(url, agencyOptions));
       } catch (error) {
         // One job that was just taken offline, or has no text, stops nothing.
         const isOneBadJob =

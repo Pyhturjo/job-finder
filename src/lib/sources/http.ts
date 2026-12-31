@@ -11,8 +11,11 @@ export class HttpError extends Error {
   }
 }
 
+// With a "body" the request is a POST. Workday needs that for a search.
+type JsonOptions = { headers?: Record<string, string>; body?: unknown };
+
 export type Http = {
-  getJson: (url: string, headers?: Record<string, string>) => Promise<unknown>;
+  getJson: (url: string, options?: JsonOptions) => Promise<unknown>;
   getText: (url: string) => Promise<string>;
 };
 
@@ -29,7 +32,7 @@ export function createHttp(load: typeof fetch = fetch, pause = wait): Http {
   async function request<T>(
     url: string,
     read: (response: Response) => Promise<T>,
-    headers: Record<string, string> = {},
+    { headers, body }: JsonOptions = {},
   ): Promise<T> {
     const website = websiteOf(url);
     for (let attempt = 0; ; attempt += 1) {
@@ -39,7 +42,9 @@ export function createHttp(load: typeof fetch = fetch, pause = wait): Http {
       try {
         const response = await load(url, {
           cache: "no-store",
-          headers,
+          method: body === undefined ? "GET" : "POST",
+          headers: { ...headers, ...(body !== undefined && { "Content-Type": "application/json" }) },
+          body: body === undefined ? undefined : JSON.stringify(body),
           signal: AbortSignal.timeout(TIMEOUT_MS),
         });
         if (!response.ok) throw new HttpError(response.status);
@@ -54,7 +59,7 @@ export function createHttp(load: typeof fetch = fetch, pause = wait): Http {
   }
 
   return {
-    getJson: (url, headers) => request(url, (response) => response.json(), headers),
+    getJson: (url, options) => request(url, (response) => response.json(), options),
     getText: (url) => request(url, (response) => response.text()),
   };
 }

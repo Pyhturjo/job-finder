@@ -19,7 +19,7 @@ export function FetchJobsForm() {
       <div aria-live="polite" className="mt-3">
         {isRunning && (
           <p className={hintStyle}>
-            This takes about 2 to 5 minutes. Please keep this page open.
+            This takes about 3 to 8 minutes. Please keep this page open.
           </p>
         )}
         {!isRunning && !state && (

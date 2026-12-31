@@ -14,6 +14,9 @@
 - [x] Task 9: Greenhouse, Lever and Ashby
 - [x] Task 10: paste a job
 - [x] Task 11: city comparison and Settings
+- [x] Extra: posts older than 60 days are left out, with a link to show them
+- [x] Extra: SmartRecruiters and Workday, for very big companies
+- [x] Extra: buttons that open a search on LinkedIn and Indeed, and a paste box that fills in the title, company and city
 - [x] Extra: two more job boards, Arbeitsagentur and Adzuna (Adzuna needs a key and is not tried with real data yet)
 
 ### "Done when" checks for Version 1
@@ -31,6 +34,7 @@
 ## Wishes for later
 
 - **Version 2, keyword list:** for each job, list the keywords from the post in its exact words, in three groups: in the CV, have it but not shown, and missing. Missing keywords must never go into the CV.
+- **Job alert emails (later):** read the LinkedIn and Indeed job alerts from a separate mailbox, made only for them. Not started.
 - **After the last version, lessons:** explain step by step how each part was built and why, so that every part of the project can be explained. The decisions below are the material for it.
 
 ## Decisions
@@ -53,14 +57,16 @@
 - **2026-12-31:** Filters for hours and German level keep jobs that don't state them, because they may fit.
 - **2026-12-31:** After each fetch, the saved Arbeitnow posts are read again. So a better reading rule also corrects older jobs.
 - **2026-12-31:** All Arbeitnow pages are read (17 today, 20 at most), not only 5 as planned. New jobs can be on any page, so stopping early missed some.
-- **2026-12-31:** The starter list has 39 companies. The 25 new ones had an open student job in software, data or AI on this day. Some of these posts are several years old and may be kept open all the time, so check the date.
+- **2026-12-31:** The starter list has 42 companies. Most of the new ones had an open student job in software, data or AI on this day. Some of these posts are several years old and may be kept open all the time, so check the date.
 - **2026-12-31:** A post can be translated to English on the job page. The browser does it on the computer (Translator API in Chrome and Edge), so it is free and the text is not sent to a service. The original text stays available.
 - **2026-12-31:** Arbeitsagentur, the job board of the state job agency, is a source. The app uses the same address as the agency's website. It is not an official offer for other apps and no clear permission was found, so it can stop working. The app asks for one page per second at most.
 - **2026-12-31:** The agency lists about 3,500 working student jobs without their texts. A text costs one request, so the app loads it only for student software jobs that are new or changed, 150 per run at most.
 - **2026-12-31:** Adzuna is a source when a free key is in `.env.local`. It sends only the first lines of a post, so its copy of a job is shown last, and many facts are "not stated". Its rules ask for a link to Adzuna next to each job.
 - **2026-12-31:** A job from the agency or Adzuna is closed when it is missing in two good runs, the same as for companies.
 - **2026-12-31:** "Entwicklung" and "Engineering" alone are not enough for a software job any more, because the agency has many car and machine jobs with these words.
-- **2026-12-31:** SmartRecruiters is not used. Its job API asks for a key, and the companies checked had no clear student software jobs.
+- **2026-12-31:** SmartRecruiters and Workday are read for a few very big companies. Only student software jobs are loaded there, because each text costs one request. SmartRecruiters' guide mentions a key, but its public job lists open without one.
+- **2026-12-31:** A job older than 60 days is left out of the list, the count and the city page. Jobs you applied to, saved or pasted always stay. The day the job was posted counts.
+- **2026-12-31:** LinkedIn and Indeed are not read by the app, because their rules don't allow it. The app opens your search there, and you paste the jobs you like.
 - **2026-12-31:** "Sort by best score" comes with the scores in Version 2.
 
 ## Problems

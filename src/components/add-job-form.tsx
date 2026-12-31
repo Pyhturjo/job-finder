@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { type ClipboardEvent, useActionState, useState } from "react";
 import { addJob } from "@/app/add/actions";
+import { guessPastedJob } from "@/lib/guess-pasted-job";
 import { buttonStyle, fieldStyle, labelStyle } from "./styles";
 
 const lines = [
@@ -13,6 +14,20 @@ const lines = [
 
 export function AddJobForm() {
   const [state, action, isSaving] = useActionState(addJob, null);
+  const [isFilled, setIsFilled] = useState(false);
+
+  // Fills in the empty fields after you paste a post.
+  function fillFromText(event: ClipboardEvent<HTMLTextAreaElement>) {
+    const { form } = event.currentTarget;
+    const guess = guessPastedJob(event.clipboardData.getData("text"));
+    for (const [name, value] of Object.entries(guess)) {
+      const field = form?.elements.namedItem(name);
+      if (value && field instanceof HTMLInputElement && field.value === "") {
+        field.value = value;
+        setIsFilled(true);
+      }
+    }
+  }
 
   function errorFor(name: string) {
     const error = state?.errors[name]?.[0];
@@ -32,6 +47,22 @@ export function AddJobForm() {
 
   return (
     <form action={action} className="max-w-2xl space-y-4">
+      <label className={labelStyle}>
+        Text of the post
+        <textarea
+          rows={8}
+          required
+          onPaste={fillFromText}
+          placeholder="Copy the post with its title and company at the top, then paste it here"
+          {...fieldProps("description")}
+        />
+        {errorFor("description")}
+      </label>
+      {isFilled && (
+        <p role="status" className="text-sm text-slate-600">
+          The fields below were filled in from your text. Please check them.
+        </p>
+      )}
       {lines.map(({ name, label, required }) => (
         <label key={name} className={labelStyle}>
           {label}
@@ -39,11 +70,6 @@ export function AddJobForm() {
           {errorFor(name)}
         </label>
       ))}
-      <label className={labelStyle}>
-        Text of the post
-        <textarea rows={12} required {...fieldProps("description")} />
-        {errorFor("description")}
-      </label>
       {state && (
         <p role="alert" className="text-red-700">
           {state.message}

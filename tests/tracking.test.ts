@@ -52,10 +52,27 @@ async function list(params: Record<string, string> = {}) {
 const titles = async (params?: Record<string, string>) =>
   (await list(params)).rows.map((row) => row.title).sort();
 
+const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+
 describe("jobs list", () => {
+  it("leaves out posts older than 60 days until you ask for them", async () => {
+    await addJob({ title: "Recent", postedAt: daysAgo(59) });
+    await addJob({ title: "No date" });
+    await addJob({ title: "Old", postedAt: daysAgo(61) });
+    await addJob({ title: "Old, pasted", postedAt: daysAgo(400), source: "manual" });
+    const applied = await addJob({ title: "Old, applied", postedAt: daysAgo(400) });
+    await setStatus(database.db, applied, "applied");
+
+    expect(await titles()).toEqual(["No date", "Old, applied", "Old, pasted", "Recent"]);
+    expect((await list()).oldAndLeftOut).toBe(1);
+    expect(await titles({ old: "yes" })).toContain("Old");
+    expect((await list({ old: "yes" })).oldAndLeftOut).toBe(0);
+    expect((await countJobs(database.db)).studentSoftware).toBe(2);
+  });
+
   it("shows open student software jobs and pasted jobs, newest first", async () => {
-    await addJob({ title: "Old", postedAt: new Date("2026-01-01") });
-    await addJob({ title: "New", postedAt: new Date("2026-02-01") });
+    await addJob({ title: "Old", postedAt: daysAgo(50) });
+    await addJob({ title: "New", postedAt: daysAgo(20) });
     await addJob({ title: "Pasted", source: "manual", jobKind: "other", isSoftware: false });
     await addJob({ title: "Marketing", isSoftware: false });
     await addJob({ title: "Full time", jobKind: "full_time" });
@@ -86,7 +103,7 @@ describe("jobs list", () => {
     expect(await titles({ q: "react we" })).toEqual(["C 100%"]);
     expect(await titles({ q: "100%" })).toEqual(["C 100%"]);
     expect(await titles({ q: "%" })).toEqual(["C 100%"]);
-    expect(await listFilterOptions(database.db, "software")).toEqual({
+    expect(await listFilterOptions(database.db, readFilters({}))).toEqual({
       cities: ["Berlin", "Bonn"], skills: ["React"],
     });
   });

@@ -27,7 +27,7 @@ export async function followCompany(_state: FollowState, form: FormData): Promis
   const address = readCareersLink(link);
   if (!address) {
     return problem(
-      "This link does not work here. It must be a careers page on Personio, Recruitee, Greenhouse, Lever or Ashby.",
+      "This link does not work here. It must be a careers page on Personio, Recruitee, Greenhouse, Lever, Ashby, SmartRecruiters or Workday.",
     );
   }
   const companyName = name || nameFromSlug(address.slug);

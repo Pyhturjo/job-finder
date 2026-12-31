@@ -102,6 +102,6 @@ it("sends the headers of a source", async () => {
     sent = options?.headers;
     return Response.json({});
   });
-  await getJson("https://example.com", { "X-API-Key": "public" });
+  await getJson("https://example.com", { headers: { "X-API-Key": "public" } });
   expect(sent).toEqual({ "X-API-Key": "public" });
 });

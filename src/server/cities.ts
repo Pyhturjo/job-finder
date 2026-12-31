@@ -2,6 +2,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { jobs } from "@/db/schema";
 import { compareCities } from "@/lib/city-stats";
+import { isRecent } from "./job-age";
 
 export async function getCityComparison(db: Database) {
   const rows = await db
@@ -20,6 +21,7 @@ export async function getCityComparison(db: Database) {
         eq(jobs.isSoftware, true),
         isNull(jobs.closedAt),
         isNull(jobs.mainJobId),
+        isRecent(),
       ),
     );
 

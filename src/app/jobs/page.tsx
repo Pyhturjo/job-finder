@@ -5,6 +5,7 @@ import { JobList } from "@/components/job-list";
 import { PageFrame } from "@/components/page-frame";
 import { linkStyle } from "@/components/styles";
 import { countActiveFilters, jobsUrl, readFilters } from "@/lib/job-filters";
+import { MAX_AGE_DAYS } from "@/server/job-age";
 import { countJobs, listFilterOptions, listJobs } from "@/server/jobs";
 import { getProfile } from "@/server/profile";
 import { getPageDb } from "@/server/request-db";
@@ -15,9 +16,9 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
   const filters = readFilters(await searchParams);
   const db = await getPageDb();
   const profile = await getProfile(db);
-  const [{ rows, total, page, pages }, options, counts] = await Promise.all([
+  const [{ rows, total, page, pages, oldAndLeftOut }, options, counts] = await Promise.all([
     listJobs(db, filters, profile),
-    listFilterOptions(db, filters.show),
+    listFilterOptions(db, filters),
     countJobs(db),
   ]);
   const isFiltered = Boolean(filters.q) || countActiveFilters(filters) > 0;
@@ -28,6 +29,23 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
 
       <p role="status" className="mt-6 mb-3 text-sm text-slate-600">
         {total === 1 ? "1 job" : `${total} jobs`}, newest first
+        {oldAndLeftOut > 0 && (
+          <>
+            . {oldAndLeftOut} older than {MAX_AGE_DAYS} days{" "}
+            {oldAndLeftOut === 1 ? "is" : "are"} left out.{" "}
+            <Link href={jobsUrl({ ...filters, old: "yes", page: 1 })} className={linkStyle}>
+              Show {oldAndLeftOut === 1 ? "it" : "them"} too
+            </Link>
+          </>
+        )}
+        {filters.old && (
+          <>
+            , with old posts.{" "}
+            <Link href={jobsUrl({ ...filters, old: undefined, page: 1 })} className={linkStyle}>
+              Leave out posts older than {MAX_AGE_DAYS} days
+            </Link>
+          </>
+        )}
       </p>
 
       {rows.length > 0 && <JobList jobs={rows} />}

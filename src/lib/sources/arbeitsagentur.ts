@@ -9,8 +9,7 @@ import type { RawJob } from "./types";
 const api = "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc";
 
 // Everybody uses this same public key. It is part of the agency's website.
-export const agencyHeaders = { "X-API-Key": "jobboerse-jobsuche" };
-export const agencySearches = ["Werkstudent", "Working Student"];
+export const agencyOptions = { headers: { "X-API-Key": "jobboerse-jobsuche" } };
 export const AGENCY_PAGE_SIZE = 100;
 
 export function agencySearchUrl(words: string, page: number): string {

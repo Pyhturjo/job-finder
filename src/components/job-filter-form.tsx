@@ -123,6 +123,10 @@ export function JobFilterForm({
           <input type="checkbox" name="fit" value="yes" defaultChecked={filters.fit === "yes"} />
           Only jobs that fit my settings
         </label>
+        <label className="mt-2 flex w-fit items-center gap-2 text-sm">
+          <input type="checkbox" name="old" value="yes" defaultChecked={filters.old === "yes"} />
+          Also posts older than 60 days
+        </label>
         <div className="mt-3 flex items-center gap-4">
           <button type="submit" className={buttonStyle}>
             Use filters
