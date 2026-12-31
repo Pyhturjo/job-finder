@@ -7,6 +7,7 @@ import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { migrate as migratePglite } from "drizzle-orm/pglite/migrator";
 import { Pool } from "pg";
+import journal from "../../drizzle/meta/_journal.json";
 import * as schema from "./schema";
 
 // The rest of the app uses this type, so it doesn't matter which database runs.
@@ -49,10 +50,33 @@ export function openDatabase(
 // globalThis stops it from being opened twice, which PGlite does not allow.
 const store = globalThis as typeof globalThis & {
   jobFinderDatabase?: Promise<OpenDatabase>;
+  jobFinderMigrations?: number;
 };
 
+// The database stays open during a reload, so new migrations have to run on it
+// then. Without this, every change of the tables would need a restart.
+async function updateTables(opening: Promise<OpenDatabase>): Promise<OpenDatabase> {
+  const open = await opening;
+  try {
+    if (process.env.DATABASE_URL) {
+      await migratePostgres(open.db as Parameters<typeof migratePostgres>[0], { migrationsFolder });
+    } else {
+      await migratePglite(open.db as Parameters<typeof migratePglite>[0], { migrationsFolder });
+    }
+    return open;
+  } catch (error) {
+    await open.close();
+    throw error;
+  }
+}
+
 export async function getDb(): Promise<Database> {
+  const count = journal.entries.length;
+  if (store.jobFinderDatabase && store.jobFinderMigrations !== count) {
+    store.jobFinderDatabase = updateTables(store.jobFinderDatabase);
+  }
   store.jobFinderDatabase ??= openDatabase();
+  store.jobFinderMigrations = count;
   try {
     return (await store.jobFinderDatabase).db;
   } catch (error) {
