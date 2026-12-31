@@ -7,7 +7,7 @@ export type BuildStep = {
 // Change "done" to true when a step is finished and tested.
 export const buildSteps: BuildStep[] = [
   { title: "Project, tests and start page", done: true },
-  { title: "Database", done: false },
+  { title: "Database", done: true },
   { title: "Reading job posts", done: false },
   { title: "Jobs from Arbeitnow", done: false },
   { title: "Fetch jobs button", done: false },

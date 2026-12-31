@@ -15,6 +15,8 @@ npm run dev
 
 Then open http://localhost:3000. Press Ctrl + C to stop the app.
 
+Your jobs are saved in the `data` folder on your computer. Run the app in one window only, because this database can't be opened twice.
+
 ## Run the tests
 
 ```
@@ -23,4 +25,4 @@ npm test
 
 ## Built with
 
-Next.js, React, TypeScript, Tailwind CSS and Vitest.
+Next.js, React, TypeScript, Tailwind CSS, PostgreSQL (PGlite on your own computer), Drizzle ORM and Vitest.

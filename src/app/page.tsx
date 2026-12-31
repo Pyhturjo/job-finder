@@ -1,4 +1,6 @@
-import { buildSteps, countDone } from "@/lib/build-steps";
+import { Suspense } from "react";
+import { BuildProgress } from "@/components/build-progress";
+import { DatabaseStatus } from "@/components/database-status";
 
 export default function HomePage() {
   return (
@@ -8,30 +10,13 @@ export default function HomePage() {
         Finds working student (Werkstudent) software jobs in Germany.
       </p>
 
-      <section className="mt-8 rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="text-lg font-semibold">Building Version 1</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          {countDone(buildSteps)} of {buildSteps.length} steps finished
-        </p>
-        <ol className="mt-4 space-y-2">
-          {buildSteps.map((step, index) => (
-            <li key={step.title} className="flex justify-between gap-4">
-              <span>
-                {index + 1}. {step.title}
-              </span>
-              <span
-                className={
-                  step.done
-                    ? "shrink-0 font-medium text-green-700"
-                    : "shrink-0 text-slate-600"
-                }
-              >
-                {step.done ? "Done" : "Not yet"}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <div className="mt-6">
+        <Suspense fallback={<p>Opening the database...</p>}>
+          <DatabaseStatus />
+        </Suspense>
+      </div>
+
+      <BuildProgress />
     </main>
   );
 }

@@ -1,0 +1,185 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  date,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+} from "drizzle-orm/pg-core";
+
+// Allowed values for some columns. TypeScript warns if we use anything else.
+export const jobSources = [
+  "arbeitnow",
+  "personio",
+  "greenhouse",
+  "lever",
+  "ashby",
+  "recruitee",
+  "manual",
+] as const;
+export const companySystems = [
+  "personio",
+  "greenhouse",
+  "lever",
+  "ashby",
+  "recruitee",
+] as const;
+export const jobKinds = ["student", "internship", "full_time", "other"] as const;
+export const languageLevels = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
+// "none" means the post says German is not required.
+export const germanLevels = ["none", ...languageLevels] as const;
+export const germanSources = ["stated", "guessed", "unknown"] as const;
+export const applicationStatuses = [
+  "new",
+  "saved",
+  "applied",
+  "interviewing",
+  "offer",
+  "rejected",
+  "withdrawn",
+] as const;
+
+// Every table has these two columns.
+const id = () => integer("id").primaryKey().generatedAlwaysAsIdentity();
+const createdAt = () =>
+  timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+
+const time = (name: string) => timestamp(name, { withTimezone: true });
+
+export const companies = pgTable(
+  "companies",
+  {
+    id: id(),
+    createdAt: createdAt(),
+    name: text("name").notNull(),
+    system: text("system", { enum: companySystems }).notNull(),
+    // The company's name inside that system, for example "docuware".
+    slug: text("slug").notNull(),
+    active: boolean("active").notNull().default(true),
+    city: text("city"),
+    website: text("website"),
+    notes: text("notes").notNull().default(""),
+    contacts: text("contacts").notNull().default(""),
+    lastCheckedAt: time("last_checked_at"),
+    lastError: text("last_error"),
+  },
+  (table) => [unique("companies_system_slug").on(table.system, table.slug)],
+);
+
+// An empty (null) value means the post does not say it.
+export const jobs = pgTable(
+  "jobs",
+  {
+    id: id(),
+    createdAt: createdAt(),
+    source: text("source", { enum: jobSources }).notNull(),
+    externalId: text("external_id").notNull(),
+    title: text("title").notNull(),
+    companyName: text("company_name").notNull(),
+    companyId: integer("company_id").references(() => companies.id, {
+      onDelete: "set null",
+    }),
+    locationRaw: text("location_raw"),
+    city: text("city"),
+    isRemote: boolean("is_remote"),
+    url: text("url"),
+    descriptionHtml: text("description_html").notNull(),
+    descriptionText: text("description_text").notNull(),
+    language: text("language", { enum: ["de", "en"] }),
+    jobKind: text("job_kind", { enum: jobKinds }).notNull(),
+    isSoftware: boolean("is_software").notNull(),
+    minHours: integer("min_hours"),
+    maxHours: integer("max_hours"),
+    germanLevel: text("german_level", { enum: germanLevels }),
+    germanSource: text("german_source", { enum: germanSources })
+      .notNull()
+      .default("unknown"),
+    needsEnrolment: boolean("needs_enrolment"),
+    minSemestersLeft: integer("min_semesters_left"),
+    skills: text("skills").array().notNull().default([]),
+    postedAt: time("posted_at"),
+    deadlineAt: time("deadline_at"),
+    firstSeenAt: time("first_seen_at").notNull().defaultNow(),
+    lastSeenAt: time("last_seen_at").notNull().defaultNow(),
+    closedAt: time("closed_at"),
+    hidden: boolean("hidden").notNull().default(false),
+  },
+  (table) => [
+    // The database refuses to save the same job twice.
+    unique("jobs_source_company_external_id").on(
+      table.source,
+      table.companyName,
+      table.externalId,
+    ),
+    index("jobs_posted_at").on(table.postedAt),
+  ],
+);
+
+// One application per job. The cv_version_id column comes in Version 2.
+export const applications = pgTable("applications", {
+  id: id(),
+  createdAt: createdAt(),
+  jobId: integer("job_id")
+    .notNull()
+    .unique()
+    .references(() => jobs.id, { onDelete: "cascade" }),
+  status: text("status", { enum: applicationStatuses }).notNull().default("new"),
+  appliedAt: time("applied_at"),
+  nextActionAt: time("next_action_at"),
+  notes: text("notes").notNull().default(""),
+});
+
+// Every status change is kept, so reports can use the history later.
+export const applicationEvents = pgTable(
+  "application_events",
+  {
+    id: id(),
+    createdAt: createdAt(),
+    applicationId: integer("application_id")
+      .notNull()
+      .references(() => applications.id, { onDelete: "cascade" }),
+    fromStatus: text("from_status", { enum: applicationStatuses }),
+    toStatus: text("to_status", { enum: applicationStatuses }).notNull(),
+    happenedAt: time("happened_at").notNull().defaultNow(),
+  },
+  (table) => [index("application_events_application_id").on(table.applicationId)],
+);
+
+export const fetchRuns = pgTable("fetch_runs", {
+  id: id(),
+  createdAt: createdAt(),
+  startedAt: time("started_at").notNull().defaultNow(),
+  finishedAt: time("finished_at"),
+  source: text("source", { enum: jobSources }).notNull(),
+  found: integer("found").notNull().default(0),
+  new: integer("new").notNull().default(0),
+  updated: integer("updated").notNull().default(0),
+  skipped: integer("skipped").notNull().default(0),
+  error: text("error"),
+});
+
+// Your settings. The check at the end allows only one row, with id 1.
+export const profile = pgTable(
+  "profile",
+  {
+    id: integer("id").primaryKey().default(1),
+    createdAt: createdAt(),
+    mode: text("mode", { enum: ["student", "full_time"] })
+      .notNull()
+      .default("student"),
+    germanLevel: text("german_level", { enum: languageLevels }),
+    englishLevel: text("english_level", { enum: languageLevels }),
+    // An empty list means all of Germany.
+    cities: text("cities").array().notNull().default([]),
+    acceptRemote: boolean("accept_remote").notNull().default(true),
+    maxHours: integer("max_hours").notNull().default(20),
+    degree: text("degree"),
+    expectedGraduation: date("expected_graduation"),
+    enrolledFrom: date("enrolled_from"),
+  },
+  (table) => [check("profile_only_one_row", sql`${table.id} = 1`)],
+);
