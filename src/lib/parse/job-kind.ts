@@ -8,6 +8,8 @@ const studentJob =
 const hiwi = wholeWord("hiwi");
 const internship = /praktikum|praktika|internship/i;
 const intern = wholeWord("interns?");
+const studentType = /working[\s_-]*student|werkstudent/i;
+const internType = /praktik|(?<!\p{L})intern(?:ship)?s?(?!\p{L})/iu;
 const fullTime = /vollzeit|full[\s_-]?time/i;
 
 export function readJobKind(
@@ -17,6 +19,10 @@ export function readJobKind(
   // Student words win: "Praktikum oder Werkstudent" is also a student job.
   if (studentJob.test(title) || hiwi.test(title)) return "student";
   if (internship.test(title) || intern.test(title)) return "internship";
-  if (employmentType && fullTime.test(employmentType)) return "full_time";
+  if (!employmentType) return "other";
+  // Some sources have their own field for the job type, such as "Working Student".
+  if (studentType.test(employmentType)) return "student";
+  if (internType.test(employmentType)) return "internship";
+  if (fullTime.test(employmentType)) return "full_time";
   return "other";
 }

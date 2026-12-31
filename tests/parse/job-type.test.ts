@@ -26,8 +26,12 @@ describe("readJobKind", () => {
     expect(readJobKind(title)).toBe(kind);
   });
 
-  it("uses the employment type for full-time jobs", () => {
+  it("uses the job type from the source when the title does not say it", () => {
     expect(readJobKind("Software Engineer", "Full-time")).toBe("full_time");
+    expect(readJobKind("Software Engineer", "FullTime")).toBe("full_time");
+    expect(readJobKind("Backend Developer", "working_student, part-time")).toBe("student");
+    expect(readJobKind("Backend Developer", "Intern")).toBe("internship");
+    expect(readJobKind("Backend Developer", "International contract")).toBe("other");
   });
 });
 

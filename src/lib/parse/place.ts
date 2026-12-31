@@ -27,10 +27,20 @@ const bigCities = [
   "Regensburg", "Paderborn", "Ingolstadt", "Würzburg", "Ulm", "Wolfsburg", "Heilbronn",
   "Göttingen", "Jena", "Erlangen", "Konstanz", "Passau", "Bayreuth", "Bamberg",
 ];
-const cityKeys = new Map([
-  ...bigCities.map((name) => [name.toLowerCase(), cityNames[name.toLowerCase()] ?? name] as const),
-  ...Object.entries(cityNames),
-]);
+// "Saarbrücken" can also be written "Saarbruecken" or "Saarbrucken".
+function spellings(name: string): string[] {
+  const lower = name.toLowerCase();
+  const long = lower.replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue");
+  const short = lower.replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u");
+  return [lower, long, short];
+}
+
+const cityKeys = new Map<string, string>();
+for (const name of bigCities) {
+  const fullName = cityNames[name.toLowerCase()] ?? name;
+  for (const spelling of spellings(name)) cityKeys.set(spelling, fullName);
+}
+for (const [spelling, name] of Object.entries(cityNames)) cityKeys.set(spelling, name);
 
 const germanStates = [
   "bavaria", "bayern", "hesse", "hessen", "saxony", "sachsen", "baden-württemberg",
@@ -54,10 +64,23 @@ const germanPlace = wholeWord(
     .map((name) => name.replaceAll(".", "\\."))
     .join("|"),
 );
-// Arbeitnow also has jobs in other countries. The list has the places that
-// showed up in its real data.
+// All country names in English and German, from the list built into JavaScript.
+function countryNames(): string[] {
+  const letters = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+  const codes = letters.flatMap((a) => letters.map((b) => a + b));
+  return ["en", "de"].flatMap((language) => {
+    const names = new Intl.DisplayNames([language], { type: "region", fallback: "none" });
+    return codes
+      .filter((code) => code !== "DE" && code !== "EU" && code !== "ZZ")
+      .map((code) => names.of(code)?.toLowerCase())
+      .filter((name) => name !== undefined);
+  });
+}
+
+// Many posts name only a city, so we also need the ones from the real data.
 const foreignPlace = wholeWord(
   [
+    ...countryNames().map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
     "netherlands", "nederland", "niederlande", "amsterdam", "rotterdam", "utrecht", "den haag",
     "delft", "eindhoven", "france", "frankreich", "paris", "bordeaux", "lyon", "marseille",
     "toulouse", "lille", "nantes", "île[- ]de[- ]france", "occitanie", "united kingdom", "uk",
@@ -66,7 +89,10 @@ const foreignPlace = wholeWord(
     "bern", "basel", "zug", "nyon", "st\\. gallen", "austria", "österreich", "vienna", "wien",
     "belgium", "belgien", "brussels", "luxembourg", "spain", "spanien", "madrid", "barcelona",
     "portugal", "lisbon", "italy", "italien", "poland", "polen", "ireland", "dublin", "denmark",
-    "sweden", "usa", "united states", "india",
+    "sweden", "usa", "new york", "san francisco", "boston", "toronto", "warsaw", "warschau",
+    "krakow", "prague", "prag", "budapest", "bucharest", "sofia", "athens", "istanbul", "milan",
+    "rome", "stockholm", "copenhagen", "oslo", "helsinki", "tel aviv", "dubai", "singapore",
+    "tokyo", "bangalore", "sydney", "são paulo", "mexico city",
   ].join("|"),
 );
 
@@ -89,15 +115,24 @@ export function readCity(location: string | null): string | null {
   if (!location) return null;
   const clean = location.replace(/frankfurt\s*\/\s*main/i, "Frankfurt am Main");
 
-  for (const part of clean.split(/[,;|/()&]|\s[-–]\s/)) {
-    const name = part.replace(/(?<!\p{N})(?:D-)?\d{5}(?!\p{N})/u, "").trim();
-    if (!/\p{L}{2}/u.test(name)) continue;
+  const postcode = /(?<!\p{N})(?:D-)?\d{5}(?!\p{N})/u;
+  const parts = clean
+    .split(/[,;|/()&]|\s[-–]\s/)
+    .map((part) => ({
+      name: part.replace(postcode, "").trim(),
+      hasPostcode: postcode.test(part),
+    }))
+    .filter(({ name }) => /\p{L}{2}/u.test(name) && !notCities.has(name.toLowerCase()));
 
-    const key = name.toLowerCase();
-    if (notCities.has(key)) continue;
-    return cityKeys.get(key) ?? cityInside(name) ?? name;
+  // A city we know is the safest, then the name next to a postcode. This way
+  // "Hauptstraße 5, 10245 Berlin" gives Berlin and not the street.
+  for (const { name } of parts) {
+    const known = cityKeys.get(name.toLowerCase()) ?? cityInside(name);
+    if (known) return known;
   }
-  return null;
+  const best =
+    parts.find((part) => part.hasPostcode) ?? parts.find(({ name }) => !/\d/.test(name));
+  return best?.name ?? null;
 }
 
 const remoteWord = wholeWord("remote(?!\\s+(?:sensing|support))|home[\\s-]?office");
