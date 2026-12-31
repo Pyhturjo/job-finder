@@ -16,8 +16,8 @@ const perWeek =
 const patterns = [
   // "15-20 Stunden pro Woche", "max. 20 hours a week"
   new RegExp(`${amount}\\s*-?\\s*${unit}${perWeek}`, "giu"),
-  // "20 Wochenstunden"
-  new RegExp(`${amount}\\s*(?:wochenstunden|weekly\\s+hours)`, "giu"),
+  // "20 Wochenstunden", "35-Stunden-Woche"
+  new RegExp(`${amount}\\s*(?:wochen(?:arbeits)?stunden|weekly\\s+hours|[-‑]?stunden[-‑]?woche)`, "giu"),
   // "Wochenarbeitszeit: 20 Stunden", "wöchentlich 15-20 Stunden"
   new RegExp(
     `(?:(?:wochenarbeitszeit|wöchentlich\\p{L}*|weekly)[^\\d.;\\n]{0,40}?|(?:pro|per)\\s+(?:woche|week)\\s*:\\s*)${amount}\\s*${unit}(?!\\p{L})`,

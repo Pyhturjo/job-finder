@@ -13,7 +13,7 @@ type Finding = { level: GermanLevel; exact: boolean };
 // "Deutschland", "deutsche Hochschule", "German market" and similar are not
 // about language skills.
 const german = wholeWord(
-  "deutsch(?:-?(?:sprach)?kenntnissen?|sprachig\\p{L}*)?|deutsche[nr]?\\s+sprach\\p{L}*|german(?:[\\s-]speak\\p{L}*)?(?!\\s+(?:market|compan|customer|client|team|office|law|tax|universit|school|degree|student|start|econom|engineer))",
+  "(?<!swiss[\\s-]|ch-|learn(?:ing)?\\s)(?:deutsch(?:-?(?:sprach)?kenntnissen?|sprachig\\p{L}*)?|deutsche[nr]?\\s+sprach\\p{L}*|german(?:[\\s-]speak\\p{L}*)?)(?!\\s+(?:lesson|class|course|language\\s+(?:class|course|lesson|learning|budget|training)|market|compan|customer|client|team|office|law|tax|universit|school|degree|student|start|econom|engineer))",
 );
 const otherLanguage =
   /englisch|english|französisch|french|spanisch|spanish|niederländisch|dutch|italienisch|italian/i;
@@ -28,11 +28,11 @@ const wordLevels: [RegExp, GermanLevel][] = [
     /fließend|fliessend|verhandlungssicher|fluen(?:t|cy)|sehr\s+gut|very\s+good|excellent|ausgezeichnet/i,
     "C1",
   ],
-  [wholeWord("gute[nrsm]?|good"), "B2"],
+  [wholeWord("gut(?:e[nrsm]?)?|good"), "B2"],
 ];
 
 const notRequired =
-  /(?:a|big|strong|huge)\s+plus|is\s+plus|bonus|nice[\s-]to[\s-]have|von\s+vorteil|wünschenswert|advantage|beneficial|not\s+(?:required|necessary|needed|mandatory)|nicht\s+(?:zwingend\s+|unbedingt\s+)?(?:erforderlich|notwendig|nötig|vorausgesetzt)|(?<!\p{L})(?:no|kein[e]?)\s+(?:german|deutsch)/iu;
+  /(?:a|big|strong|huge)\s+plus|is\s+plus|(?:a|considered)\s+bonus|bonus\s+points?|nice[\s-]to[\s-]have|von\s+vorteil|wünschenswert|advantage|beneficial|not\s+(?:required|necessary|needed|mandatory)|nicht\s+(?:zwingend\s+|unbedingt\s+)?(?:erforderlich|notwendig|nötig|vorausgesetzt)|(?<!\p{L})(?:no|kein[e]?)\s+(?:german|deutsch)/iu;
 
 const skillWords = "(?:(?:sehr|gute[nrs]?|very|good|fluent|fließend(?:e[nrs]?)?)\\s+)*";
 const either = new RegExp(
@@ -44,7 +44,7 @@ const either = new RegExp(
 // It only counts when nothing but these words stands between it and the language.
 const vagueWords = /sehr\s+gut|very\s+good|excellent|ausgezeichnet|(?<!\p{L})(?:gut|good)/iu;
 const linkWords =
-  /^(?:e[nrsm]?|n|written|spoken|working|knowledge|command|skills?|level|language|proficiency|communication|kenntnisse|sprachkenntnisse|sprichst|sprechen|of|in|the|der|is|are|sind|ist|und|and|[^\p{L}])*$/iu;
+  /^(?:e[nrsm]?|n|written|spoken|working|knowledge|command|skills?|level|language|proficiency|communication|kenntnisse|sprachkenntnisse|sprichst|sprechen|bis|flie(?:ß|ss)ende?|of|in|the|der|is|are|sind|ist|und|and|[^\p{L}])*$/iu;
 
 function isAboutLanguage(clause: string, levelAt: number): boolean {
   const level = clause.slice(levelAt).match(vagueWords);
@@ -80,11 +80,11 @@ function levelIn(clause: string): (Finding & { index: number }) | null {
   return null;
 }
 
-// True for a clause like "German" or "Deutschkenntnisse" with nothing else to say.
+// True for a clause like "German" or "German is a must", which has no level.
 function isBare(clause: string): boolean {
   const rest = clause
     .replace(german, "")
-    .replace(/language|skills?|sprache|in|both|sowohl|[^\p{L}]/giu, "");
+    .replace(/(?<!\p{L})(?:language|skills?|sprache|in|both|sowohl|is|are|a|must|required|mandatory|written|spoken|wort|schrift|ist|sind|erforderlich|ein|muss)(?!\p{L})|[^\p{L}]/giu, "");
   return rest.length === 0;
 }
 
@@ -137,6 +137,8 @@ function readSentence(sentence: string): Finding[] {
 
 function splitSentences(text: string): string[] {
   return text
+    // "Deutsch (Schweizerdeutsch von Vorteil)" is about another language.
+    .replace(/\([^)\n]*(?:schweizerdeutsch|swiss)[^)\n]*\)/giu, "")
     .replace(/(?<!\p{L})(mind|min|max|ca|bzw|inkl|e\.g|i\.e|z\.\s?b)\./giu, "$1")
     .split(/\n|[.!?•](?=\s|$)/u);
 }
