@@ -8,7 +8,7 @@ import { JobText } from "@/components/job-text";
 import { NotesForm } from "@/components/notes-form";
 import { StatusForm } from "@/components/status-form";
 import { buttonStyle, cardStyle, linkStyle } from "@/components/styles";
-import { formatDate, formatTime, sourceLabels, statusLabels } from "@/lib/labels";
+import { formatDate, formatTime, githubListPage, sourceLabels, statusLabels } from "@/lib/labels";
 import { htmlToBlocks } from "@/lib/parse/blocks";
 import { getJob } from "@/server/jobs";
 import { getPageDb } from "@/server/request-db";
@@ -114,6 +114,16 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
                   </li>
                 ))}
               </ul>
+            )}
+            {job.source === "githublist" && (
+              <p className="mt-3 text-sm text-muted">
+                This{" "}
+                <a href={githubListPage} target="_blank" rel="noreferrer" className={linkStyle}>
+                  list on GitHub
+                </a>{" "}
+                has only the title, company and city. Press &quot;Open and apply&quot; to read
+                the whole post.
+              </p>
             )}
             {job.source === "workingstudentjobs" && (
               <p className="mt-3 text-sm text-muted">

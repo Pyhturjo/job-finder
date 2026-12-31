@@ -19,6 +19,7 @@ export const sourceLabels: Record<JobSource, string> = {
   arbeitnow: "Arbeitnow",
   arbeitsagentur: "Arbeitsagentur",
   workingstudentjobs: "workingstudentjobs.de",
+  githublist: "GitHub job list",
   personio: "Personio",
   greenhouse: "Greenhouse",
   lever: "Lever",
@@ -63,6 +64,9 @@ export function formatGerman({ level, source }: GermanResult): string {
   if (level === "none") return "not required";
   return source === "guessed" ? `${level} (guessed)` : level;
 }
+
+// Its license asks for this link. See lib/sources/github-list.ts.
+export const githubListPage = "https://github.com/wiks-sq/europe-tech-internships-2027";
 
 export const workplaceLabels = { remote: "Remote", hybrid: "Hybrid", onsite: "On-site" };
 

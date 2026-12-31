@@ -17,6 +17,7 @@ export const jobSources = [
   "arbeitnow",
   "arbeitsagentur",
   "workingstudentjobs",
+  "githublist",
   "personio",
   "greenhouse",
   "lever",

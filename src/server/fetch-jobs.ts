@@ -11,6 +11,7 @@ import {
 import { loaders } from "@/lib/sources/companies";
 import { createHttp, type Http, HttpError } from "@/lib/sources/http";
 import type { JobFeed } from "@/lib/sources/read-items";
+import { githubListUrl, readGithubList } from "@/lib/sources/github-list";
 import { isStudentSoftware, studentSearches } from "@/lib/sources/student-search";
 import type { RawJob } from "@/lib/sources/types";
 import { readStudentJobsPage, studentJobsUrl } from "@/lib/sources/workingstudentjobs";
@@ -243,6 +244,15 @@ export function fetchStudentJobs(db: Database, http: Http = createHttp()): Promi
   });
 }
 
+export function fetchGithubList(db: Database, http: Http = createHttp()): Promise<FetchResult> {
+  return runSource(db, "githublist", "GitHub job list", async (result) => {
+    const lastGoodRun = await lastGoodRunOf(db, "githublist");
+    const feed = readGithubList(await http.getJson(githubListUrl));
+    await saveFeed(db, "githublist", feed, result);
+    if (feed.broken === 0) await closeMissing(db, eq(jobs.source, "githublist"), lastGoodRun);
+  });
+}
+
 export async function fetchCompany(
   db: Database,
   company: Company,
@@ -277,6 +287,7 @@ export async function fetchAll(db: Database, http: Http = createHttp()): Promise
     fetchArbeitnow(db, http),
     fetchArbeitsagentur(db, http),
     fetchStudentJobs(db, http),
+    fetchGithubList(db, http),
   ]);
 
   await rereadBoardJobs(db);

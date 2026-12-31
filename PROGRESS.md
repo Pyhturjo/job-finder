@@ -90,7 +90,7 @@ The mistakes with a clear rule are fixed and have a test. Still in the list: b.o
 - **2026-12-31:** When a new migration file arrives while the app runs, the app updates the open database by itself. No restart is needed.
 - **2026-12-31:** New look: one dark bar, blue for everything you can press, yellow for the most important number, and white cards. All colors are in `src/app/globals.css`, and the shared buttons, fields and cards are in `src/components/styles.ts`, so one change there changes every screen.
 - **2026-12-31:** The filters I need most are chips above the list. They are plain links, so the filter stays in the page address and works with the back button.
-- **2026-12-31:** Job lists on GitHub (heynish, wiks-sq, ryuukonami) are used to find companies, not to copy jobs. The lists have no job text, so hours and German level would be missing. Following the 28 companies directly gives the whole text. Lists that take their jobs from LinkedIn or Indeed are not used.
+- **2026-12-31:** Job lists on GitHub are used in two ways. The jobs of `wiks-sq/europe-tech-internships-2027` are read on every fetch, because its license (CC BY 4.0) allows it with a link. From this and two other lists I took 28 companies to follow directly, because their own pages also give the whole text. Not used: lists without a license, and lists that take their jobs from LinkedIn, Indeed or Adzuna.
 
 ## Problems
 

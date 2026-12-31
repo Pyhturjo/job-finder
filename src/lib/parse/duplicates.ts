@@ -43,8 +43,9 @@ export function isSameJob(a: JobIdentity, b: JobIdentity): boolean {
 }
 
 // Which copy should you see? A smaller number is better. The company's own page
-// comes first. workingstudentjobs.de comes last, because it sends no text.
+// comes first. The last two send no text.
 export function sourceRank(source: RawJob["source"]): number {
   if (source === "workingstudentjobs") return 2;
+  if (source === "githublist") return 3;
   return source === "arbeitnow" || source === "arbeitsagentur" || source === "manual" ? 1 : 0;
 }

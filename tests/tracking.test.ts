@@ -274,6 +274,7 @@ describe("fetching from companies", () => {
       makeHttp(async (url) => {
         if (url.includes("arbeitsagentur")) return { maxErgebnisse: 0 };
         if (url.includes("workingstudentjobs")) return { data: [], links: {} };
+        if (url.includes("githubusercontent")) return { jobs: [] };
         if (url.includes("arbeitnow")) return { ...arbeitnow, links: { next: null } };
         if (url.includes("/alt?")) throw new HttpError(404);
         return lever;
@@ -284,6 +285,7 @@ describe("fetching from companies", () => {
       ["Arbeitnow", 2, false],
       ["Arbeitsagentur", 0, false],
       ["workingstudentjobs.de", 0, false],
+      ["GitHub job list", 0, false],
       ["Alt", 0, true],
       ["Beispiel", 1, false],
     ]);

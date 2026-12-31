@@ -2,9 +2,10 @@
 
 import { useActionState } from "react";
 import { fetchJobs, type FetchState } from "@/app/actions";
+import { githubListPage } from "@/lib/labels";
 import { FetchSummary } from "./fetch-summary";
 import { Icon } from "./icons";
-import { buttonStyle, cardStyle, hintStyle } from "./styles";
+import { buttonStyle, cardStyle, hintStyle, linkStyle } from "./styles";
 
 export function FetchJobsForm() {
   const [state, action, isRunning] = useActionState<FetchState>(fetchJobs, null);
@@ -30,7 +31,11 @@ export function FetchJobsForm() {
         {!isRunning && !state && (
           <p className={hintStyle}>
             Gets new jobs from Arbeitnow, the state job agency (Arbeitsagentur),
-            workingstudentjobs.de and the companies you follow.
+            workingstudentjobs.de, a{" "}
+            <a href={githubListPage} target="_blank" rel="noreferrer" className={linkStyle}>
+              job list on GitHub
+            </a>{" "}
+            and the companies you follow.
           </p>
         )}
         {!isRunning && state && "results" in state && <FetchSummary results={state.results} />}

@@ -7,6 +7,8 @@ import {
 import { createHttp } from "@/lib/sources/http";
 import { textToHtml } from "@/lib/sources/plain-text";
 import { readStudentJobsPage, studentJobsUrl } from "@/lib/sources/workingstudentjobs";
+import { readGithubList } from "@/lib/sources/github-list";
+import githubList from "../fixtures/github-list.json";
 import studentJobs from "../fixtures/workingstudentjobs-page.json";
 import agency from "../fixtures/arbeitsagentur-search.json";
 
@@ -118,4 +120,14 @@ describe("workingstudentjobs.de", () => {
     expect(sourceRank("personio")).toBeLessThan(sourceRank("arbeitsagentur"));
     expect(sourceRank("arbeitsagentur")).toBeLessThan(sourceRank("workingstudentjobs"));
   });
+});
+
+it("reads the job list on GitHub", () => {
+  const feed = readGithubList(githubList);
+  expect(feed.broken).toBe(1); // a link without https
+  expect(feed.jobs[0]).toMatchObject({
+    company: "Beispiel GmbH", location: "Hamburg", isInGermany: true, workplace: "remote",
+    employmentType: "working student", postedAt: new Date("2026-12-20T00:00:00Z"),
+  });
+  expect(feed.jobs[1]).toMatchObject({ isInGermany: false, workplace: null, postedAt: null });
 });

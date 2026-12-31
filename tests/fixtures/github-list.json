@@ -1,0 +1,17 @@
+{
+  "updated": "2026-12-31",
+  "count": 3,
+  "jobs": [
+    {
+      "id": "aa11", "company": "Beispiel GmbH", "title": "Working Student Backend", "type": "working-student",
+      "field": "software", "city": "Hamburg (remote)", "country": "DE", "location": "Hamburg", "remote": true,
+      "posted": "2026-12-20", "url": "https://jobs.example.com/aa11"
+    },
+    {
+      "id": "bb22", "company": "Sample AB", "title": "Software Intern", "type": "internship",
+      "field": "software", "city": "Stockholm", "country": "SE", "location": "Stockholm", "remote": false,
+      "posted": "", "url": "https://jobs.example.com/bb22"
+    },
+    { "id": "cc33", "company": "No Link", "title": "Intern", "country": "DE", "url": "http://example.com" }
+  ]
+}
