@@ -1,8 +1,8 @@
 import { connection } from "next/server";
 import { getDb } from "@/db/client";
-import { countJobs } from "@/server/jobs";
+import { countJobs, type JobCounts } from "@/server/jobs";
 
-async function readJobCount(): Promise<number | null> {
+async function readJobCounts(): Promise<JobCounts | null> {
   try {
     return await countJobs(await getDb());
   } catch (error) {
@@ -14,9 +14,9 @@ async function readJobCount(): Promise<number | null> {
 export async function DatabaseStatus() {
   // Read the number on every visit, not once when the app is built.
   await connection();
-  const jobCount = await readJobCount();
+  const counts = await readJobCounts();
 
-  if (jobCount === null) {
+  if (counts === null) {
     return (
       <p role="alert" className="text-red-700">
         The database could not be opened. Close other windows that run this app,
@@ -25,5 +25,9 @@ export async function DatabaseStatus() {
     );
   }
 
-  return <p>Database is working. Jobs saved: {jobCount}</p>;
+  return (
+    <p>
+      Jobs saved: {counts.all}. Student software jobs: {counts.studentSoftware}.
+    </p>
+  );
 }

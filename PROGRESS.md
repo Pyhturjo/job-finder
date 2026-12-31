@@ -6,10 +6,12 @@
 - [x] Task 1: project, test tool (Vitest) and start page
 - [x] Task 2: database tables, first migration and the PGlite/PostgreSQL switch
 - [x] Task 3: functions that read job type, hours, German level, skills, city, remote, enrolment, semesters and deadline, plus a check for the same job on two pages
+- [x] Task 4: jobs from Arbeitnow, saved without duplicates
+- [x] Task 5: "Fetch jobs" button with a result summary
 
 ## Next task
 
-- [ ] Task 4: get jobs from Arbeitnow and save them without duplicates
+- [ ] Task 6: jobs list with search and filters
 
 ## Decisions
 
@@ -22,8 +24,12 @@
 - **2026-12-31:** When a post gives two different German levels or hours that don't fit together, the result is "unknown", not a guess.
 - **2026-12-31:** "Intern" in a title also counts as an internship, and "native" or "Muttersprache" counts as C2.
 - **2026-12-31:** A deadline counts only when the post gives the year. Dates like 01/02/2027 are skipped because they can mean two different days.
+- **2026-12-31:** Arbeitnow also lists jobs in the Netherlands, France, the UK and Switzerland. Jobs that are clearly outside Germany are not saved. Jobs with an unclear place are saved.
+- **2026-12-31:** Arbeitnow says "remote: false" for almost every job, so we save that as "not stated".
+- **2026-12-31:** All jobs in Germany are saved, not only student jobs. The jobs list will filter them, and full-time mode needs the others later.
 
 ## Problems
 
-- The reading functions are tested with example sentences only. Check them with real posts in tasks 4 and 5.
+- Arbeitnow has few student software jobs: 5 pages (one week) had 39 student jobs, and most were in marketing, HR or finance. The company pages in tasks 8 and 9 should add more.
+- The words "AI" and "data" in a title also match some marketing jobs.
 - `npm install` reports 4 moderate warnings. They come from drizzle-kit, a tool used only while developing, and are about a development server that this project does not run. Don't use `npm audit fix --force`: it installs a very old version.

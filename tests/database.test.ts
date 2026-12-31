@@ -37,14 +37,24 @@ describe("tables", () => {
     expect(job.isRemote).toBeNull();
     expect(job.germanSource).toBe("unknown");
     expect(job.skills).toEqual([]);
-    expect(await countJobs(database.db)).toBe(1);
+    expect(await database.db.$count(jobs)).toBe(1);
+  });
+
+  it("counts student software jobs apart from the others", async () => {
+    await database.db.insert(jobs).values([
+      sampleJob,
+      { ...sampleJob, externalId: "job-2", isSoftware: false },
+      { ...sampleJob, externalId: "job-3", jobKind: "full_time" },
+    ]);
+
+    expect(await countJobs(database.db)).toEqual({ all: 3, studentSoftware: 1 });
   });
 
   it("refuses to save the same job twice", async () => {
     await database.db.insert(jobs).values(sampleJob);
 
     await expect(database.db.insert(jobs).values(sampleJob)).rejects.toThrow();
-    expect(await countJobs(database.db)).toBe(1);
+    expect(await database.db.$count(jobs)).toBe(1);
   });
 
   it("allows the same job number from another company", async () => {
@@ -53,7 +63,7 @@ describe("tables", () => {
       .insert(jobs)
       .values({ ...sampleJob, companyName: "Other GmbH" });
 
-    expect(await countJobs(database.db)).toBe(2);
+    expect(await database.db.$count(jobs)).toBe(2);
   });
 
   it("allows only one application per job, starting as new", async () => {
@@ -109,7 +119,7 @@ it("uses a local folder when DATABASE_URL is empty, and keeps the data", async (
     await first.close();
 
     const second = await openDatabase("", folder);
-    expect(await countJobs(second.db)).toBe(1);
+    expect(await countJobs(second.db)).toEqual({ all: 1, studentSoftware: 1 });
     await second.close();
   } finally {
     await rm(folder, { recursive: true, force: true });

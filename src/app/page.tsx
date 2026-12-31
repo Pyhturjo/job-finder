@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { BuildProgress } from "@/components/build-progress";
 import { DatabaseStatus } from "@/components/database-status";
+import { FetchJobsForm } from "@/components/fetch-jobs-form";
 
 export default function HomePage() {
   return (
@@ -16,6 +17,7 @@ export default function HomePage() {
         </Suspense>
       </div>
 
+      <FetchJobsForm />
       <BuildProgress />
     </main>
   );
