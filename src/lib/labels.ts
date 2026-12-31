@@ -17,7 +17,7 @@ export const statusLabels: Record<JobStatus, string> = {
 export const sourceLabels: Record<JobSource, string> = {
   arbeitnow: "Arbeitnow",
   arbeitsagentur: "Arbeitsagentur",
-  adzuna: "Adzuna",
+  workingstudentjobs: "workingstudentjobs.de",
   personio: "Personio",
   greenhouse: "Greenhouse",
   lever: "Lever",

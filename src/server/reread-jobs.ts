@@ -9,7 +9,7 @@ export async function rereadBoardJobs(db: Database): Promise<number> {
   const saved = await db
     .select()
     .from(jobs)
-    .where(and(inArray(jobs.source, ["arbeitnow", "arbeitsagentur", "adzuna"]), isNull(jobs.closedAt)));
+    .where(and(inArray(jobs.source, ["arbeitnow", "arbeitsagentur"]), isNull(jobs.closedAt)));
 
   let changed = 0;
   for (const job of saved) {

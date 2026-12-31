@@ -31,6 +31,5 @@ it("adds up all sources and names the ones with a problem", () => {
   expect(html).toContain("Example: No internet");
   expect(html).not.toContain("Arbeitnow:");
   expect(html).toContain("12 more jobs are waiting");
-  expect(html).toContain("It was left out");
   for (const total of [301, 81, 20, 197, 3]) expect(html).toContain(`>${total}<`);
 });

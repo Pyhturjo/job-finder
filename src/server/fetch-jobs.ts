@@ -3,9 +3,6 @@ import { z } from "zod";
 import type { Database } from "@/db/client";
 import { companies, fetchRuns, jobs } from "@/db/schema";
 import { readIsInGermany } from "@/lib/parse/place";
-import {
-  type AdzunaKey, ADZUNA_PAGE_SIZE, adzunaSearches, adzunaUrl, readAdzunaKey, readAdzunaPage,
-} from "@/lib/sources/adzuna";
 import { arbeitnowUrl, readArbeitnowPage } from "@/lib/sources/arbeitnow";
 import {
   AGENCY_PAGE_SIZE, type AgencyItem, agencyJobUrl, agencyOptions, agencySearchUrl, readAgencyJob,
@@ -16,6 +13,7 @@ import { createHttp, type Http, HttpError } from "@/lib/sources/http";
 import type { JobFeed } from "@/lib/sources/read-items";
 import { isStudentSoftware, studentSearches } from "@/lib/sources/student-search";
 import type { RawJob } from "@/lib/sources/types";
+import { readStudentJobsPage, studentJobsUrl } from "@/lib/sources/workingstudentjobs";
 import { linkDuplicates } from "./link-duplicates";
 import { rereadBoardJobs } from "./reread-jobs";
 import { saveJobs } from "./save-jobs";
@@ -23,7 +21,6 @@ import { saveJobs } from "./save-jobs";
 const MAX_PAGES = 20;
 const MAX_AGENCY_PAGES = 60;
 const MAX_AGENCY_DETAILS = 150; // one request for each job, so about 3 minutes
-const MAX_ADZUNA_PAGES = 5; // a new key has only 25 test calls
 
 export type Company = typeof companies.$inferSelect;
 
@@ -228,36 +225,21 @@ export function fetchArbeitsagentur(
   });
 }
 
-export function fetchAdzuna(
-  db: Database,
-  key: AdzunaKey,
-  http: Http = createHttp(),
-): Promise<FetchResult> {
-  return runSource(db, "adzuna", "Adzuna", async (result) => {
-    const lastGoodRun = await lastGoodRunOf(db, "adzuna");
-    let isComplete = true;
-    try {
-      for (const words of adzunaSearches) {
-        for (let pageNumber = 1; ; pageNumber += 1) {
-          const page = readAdzunaPage(await http.getJson(adzunaUrl(key, words, pageNumber)));
-          await saveFeed(db, "adzuna", page, result);
-          if (page.broken > 0) isComplete = false;
-          if (page.size < ADZUNA_PAGE_SIZE) break;
-          if (pageNumber === MAX_ADZUNA_PAGES) {
-            isComplete = false;
-            break;
-          }
-        }
-      }
-    } catch (error) {
-      if (error instanceof HttpError && (error.status === 401 || error.status === 403)) {
-        throw new Error(
-          "Adzuna did not accept your key. Check ADZUNA_APP_ID and ADZUNA_APP_KEY in the file .env.local, then start the app again.",
-        );
-      }
-      throw error;
+export function fetchStudentJobs(db: Database, http: Http = createHttp()): Promise<FetchResult> {
+  return runSource(db, "workingstudentjobs", "workingstudentjobs.de", async (result) => {
+    const lastGoodRun = await lastGoodRunOf(db, "workingstudentjobs");
+    let cursor: string | null = null;
+    let broken = 0;
+    for (let pageNumber = 1; pageNumber <= MAX_PAGES; pageNumber += 1) {
+      const page = readStudentJobsPage(await http.getJson(studentJobsUrl(cursor)));
+      await saveFeed(db, "workingstudentjobs", page, result);
+      broken += page.broken;
+      cursor = page.next;
+      if (!cursor) break;
     }
-    if (isComplete) await closeMissing(db, eq(jobs.source, "adzuna"), lastGoodRun);
+    if (!cursor && broken === 0) {
+      await closeMissing(db, eq(jobs.source, "workingstudentjobs"), lastGoodRun);
+    }
   });
 }
 
@@ -288,14 +270,13 @@ export async function fetchCompany(
 }
 
 export async function fetchAll(db: Database, http: Http = createHttp()): Promise<FetchResult[]> {
-  const adzunaKey = readAdzunaKey(process.env);
   // These are different websites, so they can load at the same time. Each
   // website still gets only one request at a time.
   const [companyResults, ...boardResults] = await Promise.all([
     fetchActiveCompanies(db, http),
     fetchArbeitnow(db, http),
     fetchArbeitsagentur(db, http),
-    ...(adzunaKey ? [fetchAdzuna(db, adzunaKey, http)] : []),
+    fetchStudentJobs(db, http),
   ]);
 
   await rereadBoardJobs(db);

@@ -1,0 +1,24 @@
+{
+  "data": [
+    {
+      "id": "a1", "title": "Werkstudent Softwareentwicklung (m/w/d)",
+      "url": "https://www.workingstudentjobs.de/jobs/a1", "apply_url": "https://www.workingstudentjobs.de/apply/a1?ref=job-finder",
+      "company": { "name": "Beispiel GmbH" }, "location": { "city": "Munich" }, "working_mode": "remote",
+      "skills": ["Python", "PostgreSQL", "<b>x</b>"], "languages": { "german": "required", "english": "required" },
+      "posted_at": "2026-12-20T10:00:00.000Z",
+      "details": {
+        "study_fields": ["computer_science"], "enrolment": "required",
+        "german_level": { "level": "fluent", "cefr": null }, "hours_per_week": { "min": 15.5, "max": 20 },
+        "duration_months": { "min": 6, "max": null }, "start": { "asap": true, "date": null }
+      }
+    },
+    {
+      "id": "a2", "title": "Masterarbeit: Machine Learning",
+      "apply_url": "https://www.workingstudentjobs.de/apply/a2", "company": null, "location": null, "working_mode": "hybrid",
+      "skills": [], "languages": { "german": "optional", "english": "required" },
+      "posted_at": "2026-12-19T10:00:00.000Z", "details": null
+    },
+    { "id": "a3", "title": "Working Student Data", "apply_url": "javascript:alert(1)" }
+  ],
+  "links": { "self": "https://www.workingstudentjobs.de/api/v1/jobs", "next": "https://evil.example/api?cursor=abc" }
+}

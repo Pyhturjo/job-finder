@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { sourceRank } from "@/lib/parse/duplicates";
 import { htmlToText } from "@/lib/parse/html";
-import { adzunaUrl, readAdzunaKey, readAdzunaPage } from "@/lib/sources/adzuna";
 import {
   agencyJobUrl, agencySearchUrl, readAgencyJob, readAgencySearch,
 } from "@/lib/sources/arbeitsagentur";
 import { createHttp } from "@/lib/sources/http";
 import { textToHtml } from "@/lib/sources/plain-text";
-import adzuna from "../fixtures/adzuna-page.json";
+import { readStudentJobsPage, studentJobsUrl } from "@/lib/sources/workingstudentjobs";
+import studentJobs from "../fixtures/workingstudentjobs-page.json";
 import agency from "../fixtures/arbeitsagentur-search.json";
 
 describe("textToHtml", () => {
@@ -66,42 +66,56 @@ describe("Arbeitsagentur", () => {
   });
 });
 
-describe("Adzuna", () => {
-  it("reads good jobs and refuses links that are not https", () => {
-    const page = readAdzunaPage(adzuna);
-    expect(page).toMatchObject({ broken: 1, size: 2 });
+describe("workingstudentjobs.de", () => {
+  const page = readStudentJobsPage(studentJobs);
+
+  it("reads the facts and leaves out a job with an unsafe link", () => {
+    expect(page.broken).toBe(1);
     expect(page.jobs[0]).toMatchObject({
-      externalId: "5000000001",
-      title: "Werkstudent Softwareentwicklung (m/w/d)",
-      company: "Beispiel Software GmbH",
-      location: "Berlin, Deutschland",
-      employmentType: "part_time",
+      source: "workingstudentjobs", company: "Beispiel GmbH", location: "Munich", isRemote: true,
+      minHours: 15, maxHours: 20, url: "https://www.workingstudentjobs.de/apply/a1?ref=job-finder",
+      known: { german: { level: "C1", source: "stated" }, needsEnrolment: true },
+    });
+    expect(page.jobs[0].descriptionHtml).toContain("Skills: Python, PostgreSQL, &lt;b&gt;x&lt;/b&gt;");
+    expect(page.jobs[0].descriptionHtml).toContain("Duration: 6 months");
+  });
+
+  it("does not count a thesis as a working student job", () => {
+    expect(page.jobs[1]).toMatchObject({
+      employmentType: null, isRemote: null, company: "Company not stated",
+      known: { german: { level: "none", source: "stated" }, needsEnrolment: null },
     });
   });
 
-  it("is off until both parts of the key are there", () => {
-    expect(readAdzunaKey({})).toBeNull();
-    expect(readAdzunaKey({ ADZUNA_APP_ID: "a", ADZUNA_APP_KEY: " " })).toBeNull();
-    expect(readAdzunaKey({ ADZUNA_APP_ID: " a ", ADZUNA_APP_KEY: "b" })).toEqual({ id: "a", key: "b" });
+  it.each<[unknown, string, string | null, string]>([
+    ["required", "good", "B1", "B1"],
+    ["required", "good", null, "B2"],
+    ["required", "basic", null, "A2"],
+  ])("German %s, %s, %s", (german, level, cefr, expected) => {
+    const [job] = studentJobs.data;
+    const details = { ...job.details, german_level: { level, cefr } };
+    const { jobs } = readStudentJobsPage({
+      ...studentJobs, data: [{ ...job, languages: { german }, details }],
+    });
+    expect(jobs[0].known?.german).toEqual({ level: expected, source: "stated" });
   });
 
-  it("puts the search in the address", () => {
-    const url = adzunaUrl({ id: "a", key: "b" }, "working student", 2);
-    expect(url).toContain("/jobs/de/search/2?app_id=a&app_key=b&title_only=working+student");
+  it("guesses B2 when German is needed but no level is given", () => {
+    const { jobs } = readStudentJobsPage({
+      ...studentJobs, data: [{ ...studentJobs.data[0], details: null }],
+    });
+    expect(jobs[0].known?.german).toEqual({ level: "B2", source: "guessed" });
   });
 
-  it("shows the Adzuna copy of a job last", () => {
+  it("only asks the real website for the next page", () => {
+    expect(page.next).toBe("abc");
+    const url = new URL(studentJobsUrl(page.next));
+    expect(url.origin).toBe("https://www.workingstudentjobs.de");
+    expect(url.searchParams.get("cursor")).toBe("abc");
+  });
+
+  it("comes last when two sources have the same job", () => {
     expect(sourceRank("personio")).toBeLessThan(sourceRank("arbeitsagentur"));
-    expect(sourceRank("arbeitsagentur")).toBeLessThan(sourceRank("adzuna"));
+    expect(sourceRank("arbeitsagentur")).toBeLessThan(sourceRank("workingstudentjobs"));
   });
-});
-
-it("sends the headers of a source", async () => {
-  let sent: unknown;
-  const { getJson } = createHttp(async (_url, options) => {
-    sent = options?.headers;
-    return Response.json({});
-  });
-  await getJson("https://example.com", { headers: { "X-API-Key": "public" } });
-  expect(sent).toEqual({ "X-API-Key": "public" });
 });

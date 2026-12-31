@@ -13,7 +13,6 @@ export function FetchSummary({ results }: { results: FetchResult[] }) {
   ];
 
   const waiting = sum("waiting");
-  const hasAdzuna = results.some((result) => result.name === "Adzuna");
 
   return (
     <div>
@@ -41,11 +40,6 @@ export function FetchSummary({ results }: { results: FetchResult[] }) {
         <p className="mt-3 text-sm">
           {waiting} more {waiting === 1 ? "job is" : "jobs are"} waiting. Press &quot;Fetch
           jobs&quot; again to get {waiting === 1 ? "it" : "them"}.
-        </p>
-      )}
-      {!hasAdzuna && (
-        <p className="mt-3 text-sm text-slate-600">
-          Adzuna is optional. It was left out, because there is no key for it in the file .env.local.
         </p>
       )}
     </div>

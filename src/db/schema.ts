@@ -16,7 +16,7 @@ import {
 export const jobSources = [
   "arbeitnow",
   "arbeitsagentur",
-  "adzuna",
+  "workingstudentjobs",
   "personio",
   "greenhouse",
   "lever",

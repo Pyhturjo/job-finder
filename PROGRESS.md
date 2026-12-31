@@ -17,7 +17,7 @@
 - [x] Extra: posts older than 60 days are left out, with a link to show them
 - [x] Extra: SmartRecruiters, for very big companies (Bosch to begin with)
 - [x] Extra: buttons that open a search on LinkedIn and Indeed, and a paste box that fills in the title, company and city
-- [x] Extra: two more job boards, Arbeitsagentur and Adzuna (Adzuna needs a key and is not tried with real data yet)
+- [x] Extra: two more job boards, Arbeitsagentur and workingstudentjobs.de
 
 ### "Done when" checks for Version 1
 - [x] Fetching twice adds no duplicates (real second run: 0 new, 741 updated)
@@ -29,7 +29,7 @@
 
 ## Next task
 
-- [ ] Decide if Adzuna is worth it. It is optional, and the app works without it.
+- [ ] Fetch from workingstudentjobs.de on my computer for the first time and look at the jobs.
 - [ ] Try "Show in English" in Chrome.
 - [ ] Version 2 starts after that.
 
@@ -75,9 +75,9 @@ The mistakes with a clear rule are fixed and have a test. Still in the list: b.o
 - **2026-12-31:** A post can be translated to English on the job page. The browser does it on the computer (Translator API in Chrome and Edge), so it is free and the text is not sent to a service. The original text stays available.
 - **2026-12-31:** Arbeitsagentur, the job board of the state job agency, is a source. The app uses the same address as the agency's website. It is not an official offer for other apps and no clear permission was found, so it can stop working. The app asks for one page per second at most.
 - **2026-12-31:** The agency lists about 3,500 working student jobs without their texts. A text costs one request, so the app loads it only for student software jobs that are new or changed, 150 per run at most.
-- **2026-12-31:** Adzuna is an optional source when a key is in `.env.local`. A new key has only 25 test calls and one fetch uses 2 to 10, so it runs out after a few fetches. More calls need a plan and a payment card. It sends only the first lines of a post, so its copy of a job is shown last, and many facts are "not stated". Its rules ask for a link to Adzuna next to each job.
-- **2026-12-31:** Adzuna's [terms](https://developer.adzuna.com/docs/terms_of_service) allow a personal job search. Each of its jobs needs a linked "Adzuna" label of at least 116 x 23 pixels, which is on the list and on the job page. **Check before Version 3:** showing Adzuna jobs behind a login needs a paid license, so ask Adzuna first or leave it out online.
-- **2026-12-31:** A job from the agency or Adzuna is closed when it is missing in two good runs, the same as for companies.
+- **2026-12-31:** Adzuna was built and removed again. A new key has only 25 test calls, and one fetch used 2 to 10. More calls need a plan and a payment card.
+- **2026-12-31:** workingstudentjobs.de takes its place. It [offers its list to apps](https://www.workingstudentjobs.de/developers) for free, without a key, 60 requests a minute. One fetch needs about 5 requests for about 1,400 tech jobs. Each job must link to the address it sends, and the list must not become a second job website. It sends facts and no text. It collects jobs from other websites, such as LinkedIn, by itself. **Check before Version 3:** its rules say nothing about a login, so ask them before the app goes online.
+- **2026-12-31:** A job from the agency or workingstudentjobs.de is closed when it is missing in two good runs, the same as for companies.
 - **2026-12-31:** "Entwicklung" and "Engineering" alone are not enough for a software job any more, because the agency has many car and machine jobs with these words.
 - **2026-12-31:** SmartRecruiters is read for a few very big companies. Only student software jobs are loaded there, because each text costs one request. SmartRecruiters' guide mentions a key, but its public job lists open without one.
 - **2026-12-31:** Workday (Airbus, ZEISS) was built, tried and removed. Its website answers a browser but refuses the app from the first request on (error 429). Pretending to be a browser would go around that block, so the app doesn't do it.

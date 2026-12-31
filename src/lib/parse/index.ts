@@ -11,7 +11,7 @@ import { readMinSemestersLeft, readNeedsEnrolment } from "./student-rules";
 
 type ParseInput = Pick<
   RawJob,
-  "title" | "location" | "isRemote" | "employmentType" | "tags" | "minHours" | "maxHours"
+  "title" | "location" | "isRemote" | "employmentType" | "tags" | "minHours" | "maxHours" | "known"
 > & {
   text: string; // the description without HTML
 };
@@ -20,7 +20,7 @@ type ParseInput = Pick<
 export function parseJob(job: ParseInput) {
   const { title, text, location } = job;
   const language = readLanguage(text);
-  const german = readGermanLevel(`${title}\n${text}`, language);
+  const german = job.known?.german ?? readGermanLevel(`${title}\n${text}`, language);
   // Hours from the source itself are safer than hours found in the text.
   const sourceHasHours = job.minHours !== null || job.maxHours !== null;
   const hours = sourceHasHours
@@ -37,7 +37,7 @@ export function parseJob(job: ParseInput) {
     maxHours: hours.max,
     germanLevel: german.level,
     germanSource: german.source,
-    needsEnrolment: readNeedsEnrolment(text),
+    needsEnrolment: job.known ? job.known.needsEnrolment : readNeedsEnrolment(text),
     minSemestersLeft: readMinSemestersLeft(text),
     skills: readSkills(`${title}\n${text}`),
     deadlineAt: readDeadline(text),

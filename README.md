@@ -8,7 +8,7 @@ Student jobs in Germany have their own rules: weekly hours, German level, enrolm
 
 ## What it does
 
-- Gets jobs from Arbeitnow, Arbeitsagentur (the German state job agency), Adzuna and from company pages on Personio, Recruitee, Greenhouse, Lever, Ashby and SmartRecruiters
+- Gets jobs from Arbeitnow, Arbeitsagentur (the German state job agency), workingstudentjobs.de and from company pages on Personio, Recruitee, Greenhouse, Lever, Ashby and SmartRecruiters
 - Reads the hours, German level, skills, city and deadline from each post. When a post is unclear, it says "not stated"
 - Shows a job once when it comes from two sources
 - Keeps your status, notes and history for each job
@@ -30,15 +30,7 @@ Your jobs are saved in the `data` folder on your computer. Run the app in one wi
 
 There is no login yet, so don't put the app online.
 
-### Adzuna (optional)
-
-Adzuna needs a key. A new key has only 25 test calls, and one fetch uses 2 to 10. More calls need a plan and a payment card. Without a key, the app works and leaves Adzuna out.
-
-1. Create an account on [developer.adzuna.com](https://developer.adzuna.com).
-2. Copy `.env.example` to a new file `.env.local` and fill in `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`.
-3. Start the app again.
-
-Adzuna sends only the first lines of each post, so many facts are "not stated" for its jobs.
+### About the job sources
 
 The Arbeitsagentur source uses the same address as the agency's own website. It is not an official offer for other apps, so it can stop working one day. The other sources are not affected then.
 

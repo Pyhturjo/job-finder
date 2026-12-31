@@ -1,4 +1,5 @@
 import type { jobSources } from "@/db/schema";
+import type { GermanResult } from "@/lib/parse/german-level";
 
 // Every job source returns its jobs in this shape.
 export type RawJob = {
@@ -16,4 +17,6 @@ export type RawJob = {
   minHours: number | null;
   maxHours: number | null;
   postedAt: Date | null;
+  // Some sources send facts and no text. These count instead of our own reading.
+  known?: { german: GermanResult; needsEnrolment: boolean | null };
 };

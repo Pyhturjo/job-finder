@@ -1,11 +1,11 @@
-import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { eq, isNull } from "drizzle-orm";
+import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import { openPglite, type OpenDatabase } from "@/db/client";
 import { fetchRuns, jobs } from "@/db/schema";
-import { type Http, HttpError } from "@/lib/sources/http";
-import { fetchAdzuna, fetchArbeitsagentur } from "@/server/fetch-jobs";
-import adzuna from "./fixtures/adzuna-page.json";
+import type { Http } from "@/lib/sources/http";
+import { fetchArbeitsagentur, fetchStudentJobs } from "@/server/fetch-jobs";
 import agency from "./fixtures/arbeitsagentur-search.json";
+import studentJobs from "./fixtures/workingstudentjobs-page.json";
 
 let database: OpenDatabase;
 beforeAll(async () => {
@@ -92,26 +92,33 @@ it("skips a job without a text and carries on", async () => {
   });
 });
 
-const key = { id: "id", key: "secret" };
-
-it("saves Adzuna jobs", async () => {
-  const result = await fetchAdzuna(database.db, key, makeHttp(async () => adzuna));
-  expect(result).toMatchObject({ new: 1, error: null });
-  const [job] = await database.db.select().from(jobs);
-  expect(job).toMatchObject({
-    source: "adzuna", city: "Berlin", jobKind: "student", isSoftware: true, maxHours: 20,
-  });
-});
-
-it("explains a wrong Adzuna key and does not show it", async () => {
-  const log = vi.spyOn(console, "error").mockImplementation(() => {});
-  const result = await fetchAdzuna(
+it("saves jobs from workingstudentjobs.de, page by page", async () => {
+  const urls: string[] = [];
+  const result = await fetchStudentJobs(
     database.db,
-    key,
-    makeHttp(async () => {
-      throw new HttpError(401);
+    makeHttp(async (url) => {
+      urls.push(url);
+      return urls.length === 1 ? studentJobs : { data: [], links: { next: null } };
     }),
   );
-  expect(result.error).toContain("did not accept your key");
-  expect(JSON.stringify([result, String(log.mock.calls)])).not.toContain("secret");
+  expect(urls).toHaveLength(2);
+  expect(result).toMatchObject({ new: 2, skipped: 1, error: null });
+  const saved = await database.db.select().from(jobs).orderBy(jobs.externalId);
+  expect(saved[0]).toMatchObject({
+    city: "München", jobKind: "student", isSoftware: true, minHours: 15, maxHours: 20,
+    germanLevel: "C1", germanSource: "stated", needsEnrolment: true, skills: ["PostgreSQL", "Python"],
+  });
+  expect(saved[1]).toMatchObject({ jobKind: "other", germanLevel: "none" });
+});
+
+it("closes a job that is gone from workingstudentjobs.de twice", async () => {
+  const [job] = studentJobs.data;
+  const run = (data: unknown[]) =>
+    fetchStudentJobs(database.db, makeHttp(async () => ({ data, links: { next: null } })));
+  const open = () => database.db.$count(jobs, isNull(jobs.closedAt));
+  await run([job]);
+  await run([]);
+  expect(await open()).toBe(1);
+  await run([]);
+  expect(await open()).toBe(0);
 });

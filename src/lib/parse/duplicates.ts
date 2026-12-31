@@ -43,8 +43,8 @@ export function isSameJob(a: JobIdentity, b: JobIdentity): boolean {
 }
 
 // Which copy should you see? A smaller number is better. The company's own page
-// comes first. Adzuna comes last, because it has only the first lines of a post.
+// comes first. workingstudentjobs.de comes last, because it sends no text.
 export function sourceRank(source: RawJob["source"]): number {
-  if (source === "adzuna") return 2;
+  if (source === "workingstudentjobs") return 2;
   return source === "arbeitnow" || source === "arbeitsagentur" || source === "manual" ? 1 : 0;
 }
