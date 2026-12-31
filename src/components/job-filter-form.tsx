@@ -1,0 +1,137 @@
+import Form from "next/form";
+import Link from "next/link";
+import { applicationStatuses, jobSources, languageLevels } from "@/db/schema";
+import { countActiveFilters, hourFilters, type JobFilters } from "@/lib/job-filters";
+import { sourceLabels, statusLabels } from "@/lib/labels";
+import { buttonStyle, fieldStyle, labelStyle, linkStyle } from "./styles";
+
+type Option = readonly [value: string, label: string];
+
+function Choice({
+  name,
+  label,
+  value,
+  options,
+  any = "Any",
+}: {
+  name: string;
+  label: string;
+  value: string | undefined;
+  options: readonly Option[];
+  any?: string | null;
+}) {
+  return (
+    <label className={labelStyle}>
+      {label}
+      <select name={name} defaultValue={value ?? ""} className={`${fieldStyle} font-normal`}>
+        {any !== null && <option value="">{any}</option>}
+        {options.map(([optionValue, optionLabel]) => (
+          <option key={optionValue} value={optionValue}>
+            {optionLabel}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+const showOptions: Option[] = [
+  ["software", "Student software jobs"],
+  ["student", "All student jobs"],
+  ["internship", "Internships"],
+  ["all", "All jobs"],
+  ["hidden", "Jobs I have hidden"],
+];
+const germanOptions: Option[] = [
+  ["none", "Not required"],
+  ...languageLevels.map((level) => [level, `Up to ${level}, or not stated`] as const),
+  ["unknown", "Not stated"],
+];
+
+export function JobFilterForm({
+  filters,
+  cities,
+  skills,
+}: {
+  filters: JobFilters;
+  cities: string[];
+  skills: string[];
+}) {
+  // Keep a chosen city or skill in the menu, also when no job has it now.
+  const withChosen = (names: string[], chosen: string | undefined): Option[] =>
+    (chosen && !names.includes(chosen) ? [chosen, ...names] : names).map((name) => [name, name]);
+  const active = countActiveFilters(filters);
+
+  return (
+    <Form action="/jobs" key={JSON.stringify(filters)}>
+      <div className="flex items-end gap-2">
+        <label className="grow">
+          <span className="sr-only">Search in title, company and text</span>
+          <input
+            type="search"
+            name="q"
+            defaultValue={filters.q}
+            placeholder="Search in title, company and text"
+            className={`${fieldStyle} mt-0`}
+          />
+        </label>
+        <button type="submit" className={buttonStyle}>
+          Search
+        </button>
+      </div>
+
+      <details open={active > 0} className="mt-3">
+        <summary className="w-fit cursor-pointer text-sm font-medium">
+          Filters{active > 0 && ` (${active} active)`}
+        </summary>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Choice name="show" label="Show" value={filters.show} options={showOptions} any={null} />
+          <Choice
+            name="status"
+            label="Status"
+            value={filters.status}
+            options={applicationStatuses.map((status) => [status, statusLabels[status]])}
+          />
+          <Choice
+            name="city"
+            label="City"
+            value={filters.city}
+            options={withChosen(cities, filters.city)}
+          />
+          <Choice name="german" label="German level" value={filters.german} options={germanOptions} />
+          <Choice
+            name="hours"
+            label="Hours a week"
+            value={filters.hours}
+            options={hourFilters.map((hours) => [hours, `I can work up to ${hours}`])}
+          />
+          <Choice
+            name="skill"
+            label="Skill"
+            value={filters.skill}
+            options={withChosen(skills, filters.skill)}
+          />
+          <Choice
+            name="source"
+            label="Source"
+            value={filters.source}
+            options={jobSources.map((source) => [source, sourceLabels[source]])}
+          />
+          <Choice name="remote" label="Remote" value={filters.remote} options={[["yes", "Remote only"]]} />
+        </div>
+        <label className="mt-3 flex w-fit items-center gap-2 text-sm">
+          <input type="checkbox" name="fit" value="yes" defaultChecked={filters.fit === "yes"} />
+          Only jobs that fit my settings
+        </label>
+        <div className="mt-3 flex items-center gap-4">
+          <button type="submit" className={buttonStyle}>
+            Use filters
+          </button>
+          <Link href="/jobs" className={`text-sm ${linkStyle}`}>
+            Clear all
+          </Link>
+        </div>
+      </details>
+    </Form>
+  );
+}

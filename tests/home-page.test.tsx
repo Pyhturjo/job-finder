@@ -3,35 +3,32 @@ import { expect, it, vi } from "vitest";
 import HomePage from "@/app/page";
 import { FetchSummary } from "@/components/fetch-summary";
 
-// This test is about the page only, so it uses stand-ins for the parts that
-// need the database.
+// These tests are about the page only, so they use stand-ins for the parts
+// that need the database.
 vi.mock("@/components/database-status", () => ({
-  DatabaseStatus: () => <p>Jobs saved: 0</p>,
+  DatabaseStatus: () => <p>12 student software jobs</p>,
 }));
-
 vi.mock("@/app/actions", () => ({ fetchJobs: async () => null }));
 
-it("shows the app name, the database status and the build progress", () => {
+it("shows the number of jobs and the fetch button", () => {
   const html = renderToStaticMarkup(<HomePage />);
 
-  expect(html).toContain("Job Finder");
-  expect(html).toContain("Jobs saved: 0");
+  expect(html).toContain("12 student software jobs");
   expect(html).toContain("Fetch jobs");
-  expect(html).toContain("of 11 steps finished");
 });
 
-it("shows what a fetch did, also when it stopped early", () => {
-  const html = renderToStaticMarkup(
-    <FetchSummary
-      result={{
-        name: "Arbeitnow", found: 300, new: 80, updated: 20, skipped: 200, outsideGermany: 197,
-        error: "No internet",
-      }}
-    />,
-  );
+it("adds up all sources and names the ones with a problem", () => {
+  const good = {
+    name: "Arbeitnow", found: 300, new: 80, updated: 20, skipped: 200, outsideGermany: 197,
+    error: null,
+  };
+  const broken = {
+    name: "Example", found: 1, new: 1, updated: 0, skipped: 0, outsideGermany: 0,
+    error: "No internet",
+  };
+  const html = renderToStaticMarkup(<FetchSummary results={[good, broken]} />);
 
-  expect(html).toContain("No internet");
-  expect(html).toContain(">80<");
-  expect(html).toContain(">197<");
-  expect(html).toContain(">3<");
+  expect(html).toContain("Example: No internet");
+  expect(html).not.toContain("Arbeitnow:");
+  for (const total of [301, 81, 20, 197, 3]) expect(html).toContain(`>${total}<`);
 });

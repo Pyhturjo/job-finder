@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import { DeleteDataForm } from "@/components/delete-data-form";
+import { PageFrame } from "@/components/page-frame";
+import { SettingsForm } from "@/components/settings-form";
+import { linkStyle } from "@/components/styles";
+import { getProfile } from "@/server/profile";
+import { getPageDb } from "@/server/request-db";
+
+export const metadata: Metadata = { title: "Settings" };
+
+export default async function SettingsPage() {
+  const profile = await getProfile(await getPageDb());
+
+  return (
+    <PageFrame
+      title="Settings"
+      intro="The jobs list uses these when you choose “Only jobs that fit my settings”."
+    >
+      <SettingsForm profile={profile} />
+
+      <section aria-labelledby="data" className="mt-12 max-w-2xl border-t border-slate-200 pt-6">
+        <h2 id="data" className="text-lg font-semibold">
+          My data
+        </h2>
+        <p className="mt-2">
+          <a href="/settings/export" download className={linkStyle}>
+            Export my data
+          </a>{" "}
+          as a file with all jobs, notes and settings.
+        </p>
+        <details className="mt-4">
+          <summary className="w-fit cursor-pointer font-medium">Delete everything</summary>
+          <p className="mt-2">
+            This removes all jobs, notes, history, companies and settings. You can&apos;t undo
+            it, so export your data first.
+          </p>
+          <DeleteDataForm />
+        </details>
+      </section>
+    </PageFrame>
+  );
+}

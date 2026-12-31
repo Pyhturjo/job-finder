@@ -1,7 +1,8 @@
 import { decodeCharacters } from "./html";
 
 export type TextBlock =
-  | { type: "heading" | "paragraph"; text: string }
+  | { type: "heading"; text: string }
+  | { type: "paragraph"; text: string }
   | { type: "list"; items: string[] };
 
 // Splits a job post into headings, paragraphs and lists. The result holds plain

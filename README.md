@@ -2,7 +2,18 @@
 
 A web app that finds working student (Werkstudent) software jobs in Germany and tracks applications.
 
-**Status:** Version 1 is being built. See [PROGRESS.md](PROGRESS.md) for what is finished.
+Student jobs in Germany have their own rules: weekly hours, German level, enrolment. Job boards hide these in the text. This app reads them from every post, so you can filter by them.
+
+**Status:** Version 1 is built and is being checked with real jobs. See [PROGRESS.md](PROGRESS.md).
+
+## What it does
+
+- Gets jobs from Arbeitnow and from company pages on Personio, Recruitee, Greenhouse, Lever and Ashby
+- Reads the hours, German level, skills, city and deadline from each post. When a post is unclear, it says "not stated"
+- Shows a job once when it comes from two sources
+- Keeps your status, notes and history for each job
+- Compares cities by number of jobs, German level and skills
+- Lets you paste jobs from any other page
 
 ## Run it on your computer
 
@@ -17,12 +28,27 @@ Then open http://localhost:3000. Press Ctrl + C to stop the app.
 
 Your jobs are saved in the `data` folder on your computer. Run the app in one window only, because this database can't be opened twice.
 
+There is no login yet, so don't put the app online.
+
 ## Run the tests
 
 ```
 npm test
 ```
 
+The tests use saved samples in `tests/fixtures` and need no internet.
+
+## Where things are
+
+| Folder | What is in it |
+|---|---|
+| `src/app` | the pages |
+| `src/components` | parts of the pages |
+| `src/lib/sources` | one file for each job source |
+| `src/lib/parse` | functions that read facts from a post |
+| `src/server` | database reads and writes |
+| `src/db` | the tables |
+
 ## Built with
 
-Next.js, React, TypeScript, Tailwind CSS, PostgreSQL (PGlite on your own computer), Drizzle ORM and Vitest.
+Next.js, React, TypeScript, Tailwind CSS, PostgreSQL (PGlite on your own computer), Drizzle ORM, Zod and Vitest.
