@@ -11,6 +11,7 @@ export type RawJob = {
   url: string | null; // null only for pasted jobs
   descriptionHtml: string;
   employmentType: string | null;
+  tags: string[]; // extra words from the source, such as "Software Development"
   minHours: number | null;
   maxHours: number | null;
   postedAt: Date | null;

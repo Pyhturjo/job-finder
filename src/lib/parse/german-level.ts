@@ -22,6 +22,7 @@ const exactLevel = /(?<![\p{L}\p{N}])[ABC][12](?![\p{L}\p{N}])/gu;
 // The order matters: "gute Grundkenntnisse" is basic, "sehr gute" is not "gute".
 const wordLevels: [RegExp, GermanLevel][] = [
   [/grundkenntnisse|grundlegend|basic|basis/i, "A2"],
+  [/(?:nahezu|fast)\s+muttersprach|near[\s-]native/i, "C1"],
   [/muttersprach|native|mother\s+tongue/i, "C2"],
   [
     /fließend|fliessend|verhandlungssicher|fluen(?:t|cy)|sehr\s+gut|very\s+good|excellent|ausgezeichnet/i,

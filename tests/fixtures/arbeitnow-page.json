@@ -1,0 +1,53 @@
+{
+  "data": [
+    {
+      "slug": "werkstudent-softwareentwicklung-berlin-100001",
+      "company_name": "Beispiel Software GmbH",
+      "title": "Werkstudent Softwareentwicklung (m/w/d)",
+      "description": "<h2>Deine Aufgaben</h2>\n<ul>\n<li>Du entwickelst unsere Web-App mit React &amp; TypeScript</li>\n<li>Du schreibst Tests</li>\n</ul>\n<p>Du bist immatrikuliert und arbeitest bis zu 20 Stunden pro Woche.</p><p>Sehr gutes Deutsch in Wort und Schrift.</p>",
+      "remote": false,
+      "url": "https://www.arbeitnow.com/jobs/companies/beispiel-software-gmbh/werkstudent-softwareentwicklung-berlin-100001",
+      "tags": ["Software Development"],
+      "job_types": ["Student college", "parttime fixed term"],
+      "location": "Berlin, Berlin, Deutschland",
+      "created_at": 1798714891
+    },
+    {
+      "slug": "working-student-backend-munich-100002",
+      "company_name": "Sample Labs",
+      "title": "Working Student Backend",
+      "description": "&lt;p&gt;You are enrolled at a university and we are looking for you.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Python &amp;amp; Postgres&lt;/li&gt;&lt;li&gt;German is a plus&lt;/li&gt;&lt;/ul&gt;",
+      "remote": true,
+      "url": "https://www.arbeitnow.com/jobs/companies/sample-labs/working-student-backend-munich-100002",
+      "tags": [],
+      "job_types": [],
+      "location": "Munich",
+      "created_at": 1798710000
+    },
+    {
+      "slug": "working-student-finance-amsterdam-100003",
+      "company_name": "Example B.V.",
+      "title": "Working Student Finance",
+      "description": "<p>Join our finance team.</p>",
+      "remote": false,
+      "url": "https://www.arbeitnow.com/jobs/companies/example-bv/working-student-finance-amsterdam-100003",
+      "tags": ["Finance"],
+      "job_types": ["Student college"],
+      "location": "Amsterdam, Netherlands",
+      "created_at": 1798700000
+    },
+    {
+      "slug": "broken-job-100004",
+      "company_name": "No Title GmbH",
+      "title": null,
+      "location": "Hamburg"
+    }
+  ],
+  "links": {
+    "first": "https://www.arbeitnow.com/api/job-board-api?page=1",
+    "last": null,
+    "prev": null,
+    "next": "https://www.arbeitnow.com/api/job-board-api?page=2"
+  },
+  "meta": { "current_page": 1, "per_page": 300 }
+}

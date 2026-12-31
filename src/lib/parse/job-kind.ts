@@ -4,7 +4,7 @@ import { wholeWord } from "./words";
 export type JobKind = (typeof jobKinds)[number];
 
 const studentJob =
-  /werkstudent|working\s+student|student\s+assistant|studentische[rn]?\s+hilfskr[aä]ft/i;
+  /werkstudent|working\s+student|student\s+assistant|studentische[rn]?\s+(?:hilfskr[aä]ft|assisten|mitarbeit|aushilfe)/i;
 const hiwi = wholeWord("hiwi");
 const internship = /praktikum|praktika|internship/i;
 const intern = wholeWord("interns?");

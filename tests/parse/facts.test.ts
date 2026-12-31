@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseJob } from "@/lib/parse";
 import { readDeadline } from "@/lib/parse/deadline";
 import { isSameJob, type JobIdentity } from "@/lib/parse/duplicates";
-import { readCity, readRemote } from "@/lib/parse/place";
+import { readCity, readIsInGermany, readRemote } from "@/lib/parse/place";
 import { readSkills } from "@/lib/parse/skills";
 import { readMinSemestersLeft, readNeedsEnrolment } from "@/lib/parse/student-rules";
 
@@ -34,10 +34,28 @@ describe("readCity", () => {
     ["Bavaria, Nuremberg", "Nürnberg"],
     ["Frankfurt", "Frankfurt am Main"],
     ["Garching bei München", "Garching bei München"],
+    ["Berlijn, Berlijn, Duitsland", "Berlin"],
+    ["Berlin Office", "Berlin"],
+    ["Café Glockenbach München, Bayern, Deutschland", "München"],
+    ["Stuttgart & Remote", "Stuttgart"],
+    ["33100, Nordrhein-Westfalen, Deutschland", null],
     ["Remote", null],
     ["Germany", null],
     [null, null],
   ])("%s -> %s", (location, city) => expect(readCity(location)).toBe(city));
+});
+
+describe("readIsInGermany", () => {
+  it.each<[string | null, boolean | null]>([
+    ["Berlin", true],
+    ["Gilching, Bayern, Germany", true],
+    ["London or Berlin", true],
+    ["Amsterdam, Netherlands", false],
+    ["Zurich HQ", false],
+    ["Bernau", null],
+    ["Remote", null],
+    [null, null],
+  ])("%s -> %s", (location, answer) => expect(readIsInGermany(location)).toBe(answer));
 });
 
 describe("readRemote", () => {
@@ -55,6 +73,7 @@ describe("student rules", () => {
   it("finds enrolment", () => {
     expect(readNeedsEnrolment("Du bist immatrikuliert")).toBe(true);
     expect(readNeedsEnrolment("You are enrolled at a German university")).toBe(true);
+    expect(readNeedsEnrolment("Currently enrolled as a university student")).toBe(true);
     expect(readNeedsEnrolment("Join our team")).toBeNull();
   });
 
@@ -118,6 +137,7 @@ it("parseJob reads a whole post", () => {
     location: "Munich, Germany",
     isRemote: null,
     employmentType: null,
+    tags: [],
     minHours: null,
     maxHours: null,
     text: [
@@ -152,6 +172,7 @@ it("parseJob trusts hours from the source more than the text", () => {
     location: null,
     isRemote: null,
     employmentType: null,
+    tags: [],
     minHours: 10,
     maxHours: 16,
     text: "20 hours per week",

@@ -1,5 +1,5 @@
 const enrolment =
-  /immatrikul|eingeschriebene?|enrol+ed\s+(?:as|at|in|student)|enrol+ment\s+certificate|(?:certificate|proof)\s+of\s+enrol+ment/i;
+  /immatrikul|eingeschriebene?|enrol+ed\s+(?:as|at|in|student)|(?:currently|be|are)\s+enrol+ed|enrol+ment\s+certificate|(?:certificate|proof)\s+of\s+enrol+ment/i;
 
 // true = the post asks for it, null = the post does not say it.
 export function readNeedsEnrolment(text: string): true | null {

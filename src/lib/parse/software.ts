@@ -2,7 +2,7 @@ import { wholeWord } from "./words";
 
 // These contain a software word but are other kinds of work.
 const otherWork =
-  /(geschäfts|personal|organisations|unternehmens)entwickl\p{L}*|business\s+develop\p{L}*|(civil|mechanical|sales)\s+engineer\p{L}*/giu;
+  /(geschäfts|personal|organisations|unternehmens|projekt)entwickl\p{L}*|business\s+develop\p{L}*|(civil|mechanical|sales)\s+engineer\p{L}*/giu;
 
 const clearWords = [
   /software/i,

@@ -11,10 +11,9 @@ import { readMinSemestersLeft, readNeedsEnrolment } from "./student-rules";
 
 type ParseInput = Pick<
   RawJob,
-  "title" | "location" | "isRemote" | "employmentType" | "minHours" | "maxHours"
+  "title" | "location" | "isRemote" | "employmentType" | "tags" | "minHours" | "maxHours"
 > & {
   text: string; // the description without HTML
-  tags?: string[];
 };
 
 // Reads every fact we can find in a post. null always means "not stated".

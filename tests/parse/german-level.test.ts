@@ -24,6 +24,8 @@ describe("stated level", () => {
     ["Grundkenntnisse in Deutsch", "A2"],
     ["Gute Grundkenntnisse in Deutsch", "A2"],
     ["Fluent English and basic German", "A2"],
+    ["Du sprichst nahezu muttersprachlich Deutsch", "C1"],
+    ["Sehr gutes Deutsch in Wort und Schrift", "C1"],
     ["Native German speaker", "C2"],
     // The exact level is clearer than "good".
     ["Good German skills. We expect German at B1 level.", "B1"],
