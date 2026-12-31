@@ -10,6 +10,8 @@ const otherWork = new RegExp(
     "(?:data|daten)[\\s-]?(?:protection|schutz|center|erfassung|pflege)\\p{L}*",
     "master\\s+data",
     "technical\\s+data",
+    "web-?(?:site|shop|seiten?)[\\s-]?(?:management|pflege|redaktion|content)", // texts and pictures
+    "(?:im\\s+)?bereich\\s+entwicklung", // can be any product
     "fertigungsbereich\\s+backend", // a part of a chip factory
   ].join("|"),
   "giu",
@@ -55,7 +57,11 @@ const titleOnlyWords = [
 const machineWork =
   /antrieb|e\/e|edrive|schraub|werkstatt|erprobung|validierung|schnelltest|projektleitung|produktion|motor|fahrzeug|karosserie|elektris|elektronik|elektrotechnik|mechan|mechatronik|maschine|konstruktion|werkstoff|sensor|hochvolt|messtechnik|bauingenieur|wasserbau|steuergerät|forschung|versuch|agrar|landing gear|hardware|normung|benchmarking|vertriebs|sicherheitstechnik|(?<!\p{L})(?:cad|chassis|bau)(?!\p{L})/iu;
 
-export function isSoftwareJob(title: string, tags: string[] = []): boolean {
+// "Webneo GmbH: Werkstudent Design" is no web job. The name comes before the ":".
+const companyFirst = /^.*(?<!\p{L})(?:GmbH|AG|SE|KG|mbH)(?!\p{L})[^:]*:\s+/u;
+
+export function isSoftwareJob(fullTitle: string, tags: string[] = []): boolean {
+  const title = fullTitle.replace(companyFirst, "");
   if (sellingWork.test(title) && !makingWork.test(title)) return false;
 
   const cleanTitle = title.replace(otherWork, " ");

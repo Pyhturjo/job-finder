@@ -101,9 +101,21 @@ function isBare(clause: string): boolean {
   return rest.length === 0;
 }
 
+// "German and English (B2 each)" gives the level once for both.
+const levelForEach =
+  /(?<!\p{L})(?:jeweils|each)\s+(?:\p{L}+\.?\s+){0,3}([ABC][12])(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])([ABC][12])\s+(?:jeweils|each)(?!\p{L})/iu;
+
 function readSentence(original: string): Finding[] {
-  const sentence = original.replace(writtenAndSpoken, "$1/");
+  const sentence = original
+    .replace(writtenAndSpoken, "$1/")
+    .replace(/(?<!\p{L})deutschen?\s+und\s+englischen?\s+sprachkenntnisse/giu, "Deutsch- und Englischkenntnisse")
+    .replace(/(?<!\p{L})englischen?\s+und\s+deutschen?\s+sprachkenntnisse/giu, "Englisch- und Deutschkenntnisse");
   if (either.test(sentence)) return [{ level: "none", exact: true }];
+
+  const each = levelForEach.exec(sentence);
+  if (each && german.test(sentence) && !notRequired.test(sentence)) {
+    return [{ level: (each[1] ?? each[2]).toUpperCase() as GermanLevel, exact: true }];
+  }
 
   // Split "fluent English and basic German" so each language keeps its own level.
   const parts = sentence.split(/(,|;|(?<!\p{L})(?:und|and|sowie|as well as|but|aber)(?!\p{L})|&)/iu);
@@ -155,6 +167,8 @@ function splitSentences(text: string): string[] {
   return text
     // "Deutsch (Schweizerdeutsch von Vorteil)" is about another language.
     .replace(/\([^)\n]*(?:schweizerdeutsch|swiss)[^)\n]*\)/giu, "")
+    // Some posts break lines in the middle: "sehr gute", then "Deutschkenntnisse".
+    .replace(/(?<=(?<!\p{L})(?:sehr|gute[nrs]?|flie(?:ß|ss)ende[nrs]?|verhandlungssichere[nrs]?|very|good|fluent))\s*\n\s*(?=\p{L})/giu, " ")
     .replace(/(?<!\p{L})(mind|min|max|ca|bzw|inkl|e\.g|i\.e|z\.\s?b)\./giu, "$1")
     .split(/\n|[.!?•](?=\s|$)/u);
 }

@@ -11,7 +11,7 @@ const limit = `(?:(${atMost}|${atLeast})\\s*(?:of\\s+|von\\s+)?)?`;
 const between = `\\s*${unit}?\\s*(?:-|–|—|bis|to|und|and)\\s*(?:zu\\s+)?(?:(?:${atMost})\\s*)?`;
 const amount = `${limit}(?<![\\d.,])${number}(\\+)?(?:${between}${number})?`;
 const perWeek =
-  "(?:(?:\\s+zeit)?\\s*\\(?(?:\\/|pro|per|a|je|each|in\\s+der|die)\\s*(?:woche|wo\\.|week|wk)|\\s*(?:wöchentlich|weekly))(?!\\p{L})";
+  "(?:(?:\\s+zeit)?\\s*\\(?(?:\\/|pro|per|a|je|each|in\\s+der|die)\\s*(?:wochen?|wo\\.|week|wk)|\\s*(?:wöchentlich|weekly))(?!\\p{L})";
 
 const patterns = [
   // "15-20 Stunden pro Woche", "max. 20 hours a week"

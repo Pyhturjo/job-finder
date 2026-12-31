@@ -8,7 +8,7 @@ Student jobs in Germany have their own rules: weekly hours, German level, enrolm
 
 ## What it does
 
-- Gets jobs from Arbeitnow, Arbeitsagentur (the German state job agency), Adzuna and from company pages on Personio, Recruitee, Greenhouse, Lever, Ashby, SmartRecruiters and Workday
+- Gets jobs from Arbeitnow, Arbeitsagentur (the German state job agency), Adzuna and from company pages on Personio, Recruitee, Greenhouse, Lever, Ashby and SmartRecruiters
 - Reads the hours, German level, skills, city and deadline from each post. When a post is unclear, it says "not stated"
 - Shows a job once when it comes from two sources
 - Keeps your status, notes and history for each job

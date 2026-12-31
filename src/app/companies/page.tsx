@@ -20,7 +20,7 @@ export default async function CompaniesPage() {
   return (
     <PageFrame
       title="Companies"
-      intro="Follow a company to get jobs from its own careers page. This works for pages on Personio, Recruitee, Greenhouse, Lever, Ashby, SmartRecruiters and Workday. From the last two, only student software jobs are saved, because these companies are very big."
+      intro="Follow a company to get jobs from its own careers page. This works for pages on Personio, Recruitee, Greenhouse, Lever, Ashby and SmartRecruiters. From SmartRecruiters, only student software jobs are saved, because its companies are very big."
     >
       <FollowCompanyForm />
 

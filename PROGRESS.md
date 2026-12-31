@@ -15,7 +15,7 @@
 - [x] Task 10: paste a job
 - [x] Task 11: city comparison and Settings
 - [x] Extra: posts older than 60 days are left out, with a link to show them
-- [x] Extra: SmartRecruiters and Workday, for very big companies
+- [x] Extra: SmartRecruiters, for very big companies (Bosch to begin with)
 - [x] Extra: buttons that open a search on LinkedIn and Indeed, and a paste box that fills in the title, company and city
 - [x] Extra: two more job boards, Arbeitsagentur and Adzuna (Adzuna needs a key and is not tried with real data yet)
 
@@ -23,13 +23,27 @@
 - [x] Fetching twice adds no duplicates (real second run: 0 new, 741 updated)
 - [x] One broken source doesn't stop the others (tested with samples)
 - [x] At least 30 real student software jobs, or the app shows why there are fewer (more than 30 on 31 December 2026, after adding companies)
-- [ ] 20 jobs checked by hand, at least 17 right (needs a real run)
+- [x] 20 jobs checked, at least 17 right (third group: 18 of 20, see "The 20-job check")
 - [x] Status and notes are still there after fetching again (tested with samples)
 - [x] All tests pass and the list works on a phone-size screen
 
 ## Next task
 
-- [ ] Fetch real jobs, check 20 of them by hand and fix what is wrong. Version 2 starts after that.
+- [ ] Add the free Adzuna key and look at its first real jobs.
+- [ ] Try "Show in English" in Chrome.
+- [ ] Version 2 starts after that.
+
+## The 20-job check
+
+Claude did this check for me on 31 December 2026. The plan says to do it by hand, so I should still look at a few jobs myself. For each job, the original post was compared with the app: is it a student software job, and are the hours and the German level right? All 60 posts could be opened.
+
+| Group | Fully right | Wrong |
+| --- | --- | --- |
+| 1 | 16 of 20 | Not software: E/E project management (Rheinmetall), chip factory assistant and display testing (Bosch), electrical engineering and automation (b.offshore) |
+| 2, other jobs after the first fixes | 16 of 20 | Not software: vehicle safety database (Honda), website texts (BSH), AI marketing and sales (BearingPoint). German level: BearingPoint and SIGNAL IDUNA said "very good", the app guessed B2 |
+| 3, other jobs after the second fixes | 18 of 20 | Not software: ventilation development (Ventomaxx). Hours: "15h/Wochen" was not understood (Bosch) |
+
+The mistakes with a clear rule are fixed and have a test. Still in the list: b.offshore, Honda and BearingPoint, because their titles look like software jobs. Some AI and digitalization jobs are half office work, so read the tasks before applying.
 
 ## Wishes for later
 
@@ -57,14 +71,15 @@
 - **2026-12-31:** Filters for hours and German level keep jobs that don't state them, because they may fit.
 - **2026-12-31:** After each fetch, the saved Arbeitnow posts are read again. So a better reading rule also corrects older jobs.
 - **2026-12-31:** All Arbeitnow pages are read (17 today, 20 at most), not only 5 as planned. New jobs can be on any page, so stopping early missed some.
-- **2026-12-31:** The starter list has 42 companies. Most of the new ones had an open student job in software, data or AI on this day. Some of these posts are several years old and may be kept open all the time, so check the date.
+- **2026-12-31:** The starter list has 40 companies. Most of the new ones had an open student job in software, data or AI on this day. Some of these posts are several years old and may be kept open all the time, so check the date.
 - **2026-12-31:** A post can be translated to English on the job page. The browser does it on the computer (Translator API in Chrome and Edge), so it is free and the text is not sent to a service. The original text stays available.
 - **2026-12-31:** Arbeitsagentur, the job board of the state job agency, is a source. The app uses the same address as the agency's website. It is not an official offer for other apps and no clear permission was found, so it can stop working. The app asks for one page per second at most.
 - **2026-12-31:** The agency lists about 3,500 working student jobs without their texts. A text costs one request, so the app loads it only for student software jobs that are new or changed, 150 per run at most.
 - **2026-12-31:** Adzuna is a source when a free key is in `.env.local`. It sends only the first lines of a post, so its copy of a job is shown last, and many facts are "not stated". Its rules ask for a link to Adzuna next to each job.
 - **2026-12-31:** A job from the agency or Adzuna is closed when it is missing in two good runs, the same as for companies.
 - **2026-12-31:** "Entwicklung" and "Engineering" alone are not enough for a software job any more, because the agency has many car and machine jobs with these words.
-- **2026-12-31:** SmartRecruiters and Workday are read for a few very big companies. Only student software jobs are loaded there, because each text costs one request. SmartRecruiters' guide mentions a key, but its public job lists open without one.
+- **2026-12-31:** SmartRecruiters is read for a few very big companies. Only student software jobs are loaded there, because each text costs one request. SmartRecruiters' guide mentions a key, but its public job lists open without one.
+- **2026-12-31:** Workday (Airbus, ZEISS) was built, tried and removed. Its website answers a browser but refuses the app from the first request on (error 429). Pretending to be a browser would go around that block, so the app doesn't do it.
 - **2026-12-31:** A job older than 60 days is left out of the list, the count and the city page. Jobs you applied to, saved or pasted always stay. The day the job was posted counts.
 - **2026-12-31:** LinkedIn and Indeed are not read by the app, because their rules don't allow it. The app opens your search there, and you paste the jobs you like.
 - **2026-12-31:** "Sort by best score" comes with the scores in Version 2.

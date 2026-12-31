@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { readWeeklyHours } from "@/lib/parse/hours";
 
 it.each<[string, number | null, number | null]>([
+  ["Dauer: 12 Monate - 15h/Wochen", 15, 15],
   ["20 Stunden/Woche", 20, 20],
   ["15-20 h per week", 15, 20],
   ["15 – 20 Stunden pro Woche", 15, 20],

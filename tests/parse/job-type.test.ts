@@ -55,7 +55,6 @@ describe("isSoftwareJob", () => {
     "Werkstudium in der Webentwicklung",
     "Working Student Web Development (f/m/x)",
     "Werkstudent (m/w/d) Anwendungsentwicklung",
-    "Werkstudent im Bereich Entwicklung 10-25 h / Woche",
     "Werkstudent Python-Programmierung",
     "Werkstudent Design Systeme/Entwicklung (m/w/d/x)",
     "Werkstudent KI & Prozessautomatisierung (m/w/d)",
@@ -125,4 +124,19 @@ describe("readLanguage", () => {
   it("returns null when it can't tell", () => {
     expect(readLanguage("React, Node.js")).toBeNull();
   });
+});
+
+it.each([
+  ["Webneo GmbH - Wir sind Marketing: Werkstudent Designer – Mediengestalter Digital und Print", false],
+  ["Werkstudent/-in CE Website-Management (m/w/d)", false],
+  ["webit! Gesellschaft für neue Medien mbH: Werkstudent für Frontend-Webentwicklung", true],
+  ["GISA GmbH: Werkstudent:in SAP Entwicklung (m/w/d)*", true],
+  ["Werkstudent/in Webdesign", true],
+])("company names and website texts: %s", (title, expected) => {
+  expect(isSoftwareJob(title)).toBe(expected);
+});
+
+it("does not count a plain \"Bereich Entwicklung\"", () => {
+  expect(isSoftwareJob("Werkstudent (m/w/d) im Bereich Entwicklung 10-25 h / Woche")).toBe(false);
+  expect(isSoftwareJob("Werkstudent im Bereich Entwicklung Webanwendung")).toBe(true);
 });

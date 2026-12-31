@@ -86,3 +86,14 @@ describe("not stated", () => {
     expect(readGermanLevel(text, "en")).toEqual({ level: null, source: "unknown" });
   });
 });
+
+describe("sentences from real posts", () => {
+  it.each([
+    ["Sehr gute deutsche und englische Sprachkenntnisse runden dein Profil ab", "C1"],
+    ["Gute englische und deutsche Sprachkenntnisse", "B2"],
+    ["Du kannst dich gut auf Deutsch und Englisch verständigen (jeweils mindestens B2 Niveau)", "B2"],
+    ["verfügst über sehr gute\nDeutschkenntnisse in Wort und Schrift", "C1"],
+  ])("%s", (text, level) => {
+    expect(readGermanLevel(text, "de")).toEqual({ level, source: "stated" });
+  });
+});

@@ -23,7 +23,6 @@ export const jobSources = [
   "ashby",
   "recruitee",
   "smartrecruiters",
-  "workday",
   "manual",
 ] as const;
 export const companySystems = [
@@ -33,7 +32,6 @@ export const companySystems = [
   "ashby",
   "recruitee",
   "smartrecruiters",
-  "workday",
 ] as const;
 export const jobKinds = ["student", "internship", "full_time", "other"] as const;
 export const languageLevels = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
