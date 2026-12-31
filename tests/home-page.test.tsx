@@ -24,7 +24,7 @@ it("shows what a fetch did, also when it stopped early", () => {
   const html = renderToStaticMarkup(
     <FetchSummary
       result={{
-        found: 300, new: 80, updated: 20, skipped: 200, outsideGermany: 197,
+        name: "Arbeitnow", found: 300, new: 80, updated: 20, skipped: 200, outsideGermany: 197,
         error: "No internet",
       }}
     />,

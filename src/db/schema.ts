@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   check,
   date,
@@ -107,6 +108,11 @@ export const jobs = pgTable(
     lastSeenAt: time("last_seen_at").notNull().defaultNow(),
     closedAt: time("closed_at"),
     hidden: boolean("hidden").notNull().default(false),
+    // The same job can come from two sources. The copy points to the main job,
+    // and the jobs list shows only main jobs.
+    mainJobId: integer("main_job_id").references((): AnyPgColumn => jobs.id, {
+      onDelete: "set null",
+    }),
   },
   (table) => [
     // The database refuses to save the same job twice.
@@ -116,6 +122,8 @@ export const jobs = pgTable(
       table.externalId,
     ),
     index("jobs_posted_at").on(table.postedAt),
+    index("jobs_company_id").on(table.companyId),
+    index("jobs_main_job_id").on(table.mainJobId),
   ],
 );
 

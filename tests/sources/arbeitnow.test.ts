@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { htmlToText } from "@/lib/parse/html";
 import { readArbeitnowPage } from "@/lib/sources/arbeitnow";
-import { createGetJson } from "@/lib/sources/http";
+import { createHttp, firstThatExists, HttpError } from "@/lib/sources/http";
 import page from "../fixtures/arbeitnow-page.json";
 
 describe("readArbeitnowPage", () => {
@@ -44,12 +44,12 @@ it("htmlToText removes scripts and keeps the lines", () => {
   );
 });
 
-describe("createGetJson", () => {
+describe("createHttp", () => {
   // Answers with these status codes, one after the other.
   function setup(...codes: number[]) {
     const pauses: number[] = [];
     let calls = 0;
-    const getJson = createGetJson(
+    const { getJson } = createHttp(
       async () => Response.json({ ok: true }, { status: codes[calls++] }),
       async (ms) => void pauses.push(ms),
     );
@@ -79,4 +79,13 @@ describe("createGetJson", () => {
     await expect(getJson("https://example.com")).rejects.toThrow("404");
     expect(calls()).toBe(1);
   });
+});
+
+it("firstThatExists tries the next address only when a page is missing", async () => {
+  const load = (status: number) => async (url: string) => {
+    if (url === "a") throw new HttpError(status);
+    return url;
+  };
+  expect(await firstThatExists(["a", "b"], load(404))).toBe("b");
+  await expect(firstThatExists(["a", "b"], load(500))).rejects.toThrow("500");
 });

@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { openPglite, type OpenDatabase } from "@/db/client";
 import { applications, fetchRuns, jobs } from "@/db/schema";
+import type { Http } from "@/lib/sources/http";
 import { fetchArbeitnow } from "@/server/fetch-jobs";
 import page from "./fixtures/arbeitnow-page.json";
 
@@ -15,13 +16,17 @@ beforeEach(async () => {
 });
 afterAll(() => database.close());
 
+// Runs the real code with our own pages, so the test needs no internet.
+const fetchPages = (getJson: Http["getJson"]) =>
+  fetchArbeitnow(database.db, { getJson, getText: () => Promise.reject(new Error("Not used")) });
+
 const lastPage = { ...page, links: { ...page.links, next: null } };
 
 it("saves jobs in Germany with their facts", async () => {
-  const result = await fetchArbeitnow(database.db, async () => lastPage);
+  const result = await fetchPages(async () => lastPage);
 
   expect(result).toEqual({
-    found: 4, new: 2, updated: 0, skipped: 2, outsideGermany: 1, error: null,
+    name: "Arbeitnow", found: 4, new: 2, updated: 0, skipped: 2, outsideGermany: 1, error: null,
   });
   const [job] = await database.db
     .select()
@@ -41,7 +46,7 @@ it("saves jobs in Germany with their facts", async () => {
 });
 
 it("adds no duplicates and keeps your own changes when fetching twice", async () => {
-  await fetchArbeitnow(database.db, async () => lastPage);
+  await fetchPages(async () => lastPage);
   const [job] = await database.db.select().from(jobs);
   await database.db.update(jobs).set({ hidden: true }).where(eq(jobs.id, job.id));
   await database.db
@@ -52,7 +57,7 @@ it("adds no duplicates and keeps your own changes when fetching twice", async ()
   changed.data.forEach((item) => {
     if (item.slug === job.externalId) item.title = "New title";
   });
-  const second = await fetchArbeitnow(database.db, async () => changed);
+  const second = await fetchPages(async () => changed);
 
   expect(second).toMatchObject({ new: 0, updated: 2 });
   expect(await database.db.$count(jobs)).toBe(2);
@@ -65,14 +70,14 @@ it("adds no duplicates and keeps your own changes when fetching twice", async ()
 
 it("saves a job once when a page lists it twice", async () => {
   const doubled = { ...lastPage, data: [...page.data, ...page.data] };
-  await fetchArbeitnow(database.db, async () => doubled);
+  await fetchPages(async () => doubled);
 
   expect(await database.db.$count(jobs)).toBe(2);
 });
 
 it("reads at most 5 pages", async () => {
   const urls: string[] = [];
-  await fetchArbeitnow(database.db, async (url) => {
+  await fetchPages(async (url) => {
     urls.push(url);
     const slug = `job-${urls.length}`;
     return { ...page, data: [{ ...page.data[0], slug }] };
@@ -83,7 +88,7 @@ it("reads at most 5 pages", async () => {
 
 it("stops at a page that has no new jobs", async () => {
   let calls = 0;
-  await fetchArbeitnow(database.db, async () => {
+  await fetchPages(async () => {
     calls += 1;
     return page;
   });
@@ -93,7 +98,7 @@ it("stops at a page that has no new jobs", async () => {
 
 it("explains the problem when the data has a new format", async () => {
   vi.spyOn(console, "error").mockImplementationOnce(() => {});
-  const result = await fetchArbeitnow(database.db, async () => ({ hello: "world" }));
+  const result = await fetchPages(async () => ({ hello: "world" }));
 
   expect(result.error).toContain("changed the format");
 });
@@ -101,7 +106,7 @@ it("explains the problem when the data has a new format", async () => {
 it("keeps the first page and writes down the error when page 2 fails", async () => {
   vi.spyOn(console, "error").mockImplementationOnce(() => {});
   let calls = 0;
-  const result = await fetchArbeitnow(database.db, async () => {
+  const result = await fetchPages(async () => {
     calls += 1;
     if (calls === 2) throw new Error("No internet");
     return page;

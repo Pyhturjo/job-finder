@@ -1,0 +1,20 @@
+{
+  "jobs": [
+    {
+      "id": 8046316003,
+      "title": "Query Engine Developer ",
+      "absolute_url": "https://job-boards.greenhouse.io/beispiel/jobs/8046316003?gh_jid=8046316003",
+      "location": { "name": "Munich, Germany" },
+      "content": "&lt;h2&gt;About you&lt;/h2&gt;\n&lt;ul&gt;&lt;li&gt;You know C++ &amp;amp; SQL&lt;/li&gt;&lt;/ul&gt;",
+      "first_published": "2026-11-20T07:34:49-05:00",
+      "updated_at": "2026-12-22T05:57:40-05:00",
+      "departments": [{ "id": 1, "name": "Engineering", "child_ids": [], "parent_id": null }],
+      "metadata": [
+        { "id": 1, "name": "Employment Type", "value": "Working Student", "value_type": "single_select" },
+        { "id": 2, "name": "Remote possible", "value": false, "value_type": "yes_no" }
+      ]
+    },
+    { "id": 1, "title": "No content" }
+  ],
+  "meta": { "total": 2 }
+}

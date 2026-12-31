@@ -1,0 +1,27 @@
+import { z } from "zod";
+
+// Field checks that several job sources share.
+export const filledText = z.string().trim().min(1);
+export const httpsLink = z.url({ protocol: /^https$/ });
+
+export const dateText = z
+  .string()
+  // Recruitee writes "2026-12-31 08:41:59 UTC".
+  .transform((text) => new Date(text.replace(/^(\S+) (\S+) UTC$/, "$1T$2Z")))
+  .refine((date) => !Number.isNaN(date.getTime()));
+
+// Joins the filled-in values, for example "working_student, part-time".
+export function joinText(...values: (string | null | undefined)[]): string | null {
+  return values.filter(Boolean).join(", ") || null;
+}
+
+export function filledOnly(...values: (string | null | undefined)[]): string[] {
+  return values.filter((value): value is string => Boolean(value));
+}
+
+// "Hybrid" is neither remote nor on-site, so it stays unknown.
+export function readWorkplace(type: string | null | undefined): boolean | null {
+  const name = type?.toLowerCase().replace(/[^a-z]/g, "");
+  if (name === "remote") return true;
+  return name === "onsite" ? false : null;
+}

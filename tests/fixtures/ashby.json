@@ -1,0 +1,39 @@
+{
+  "jobs": [
+    {
+      "id": "e19f19f8-ef00-4426-bf97-0827feffa1ad",
+      "title": "Frontend Intern ",
+      "department": "Tech",
+      "team": "Web",
+      "employmentType": "Intern",
+      "location": "London",
+      "secondaryLocations": [
+        {
+          "location": "Berlin",
+          "address": { "postalAddress": { "addressCountry": "Germany", "addressLocality": "Berlin" } }
+        }
+      ],
+      "publishedAt": "2026-12-21T13:19:51.059+00:00",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Hybrid",
+      "address": { "postalAddress": { "addressCountry": "United Kingdom" } },
+      "jobUrl": "https://jobs.ashbyhq.com/beispiel/e19f19f8-ef00-4426-bf97-0827feffa1ad",
+      "descriptionHtml": "<p>Work on our website with TypeScript.</p>"
+    },
+    {
+      "id": "a2",
+      "title": "Hidden job",
+      "employmentType": "FullTime",
+      "location": "Berlin",
+      "secondaryLocations": [],
+      "isListed": false,
+      "isRemote": null,
+      "workplaceType": null,
+      "address": null,
+      "jobUrl": "https://jobs.ashbyhq.com/beispiel/a2",
+      "descriptionHtml": "<p>Not public.</p>"
+    },
+    { "id": "a3", "title": "Broken" }
+  ]
+}

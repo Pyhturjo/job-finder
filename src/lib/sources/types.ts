@@ -7,6 +7,7 @@ export type RawJob = {
   title: string;
   company: string;
   location: string | null;
+  isInGermany: boolean | null; // null = the source does not say the country
   isRemote: boolean | null; // null = not stated
   url: string | null; // null only for pasted jobs
   descriptionHtml: string;

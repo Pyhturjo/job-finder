@@ -47,7 +47,7 @@ describe("tables", () => {
       { ...sampleJob, externalId: "job-3", jobKind: "full_time" },
     ]);
 
-    expect(await countJobs(database.db)).toEqual({ all: 3, studentSoftware: 1 });
+    expect(await countJobs(database.db)).toEqual({ all: 3, student: 2, studentSoftware: 1 });
   });
 
   it("refuses to save the same job twice", async () => {
@@ -119,7 +119,7 @@ it("uses a local folder when DATABASE_URL is empty, and keeps the data", async (
     await first.close();
 
     const second = await openDatabase("", folder);
-    expect(await countJobs(second.db)).toEqual({ all: 1, studentSoftware: 1 });
+    expect(await countJobs(second.db)).toEqual({ all: 1, student: 1, studentSoftware: 1 });
     await second.close();
   } finally {
     await rm(folder, { recursive: true, force: true });

@@ -1,0 +1,33 @@
+[
+  {
+    "id": "45362e9d-5498-4923-99cb-0481c3272cf5",
+    "text": "Working Student Data (m/w/d)",
+    "description": "<div>Your role</div>",
+    "lists": [{ "text": "Your mission", "content": "<li>Build reports with Python</li>" }],
+    "additional": "<div>Apply now</div>",
+    "hostedUrl": "https://jobs.lever.co/beispiel/45362e9d-5498-4923-99cb-0481c3272cf5",
+    "createdAt": 1787843517593,
+    "country": "DE",
+    "workplaceType": "hybrid",
+    "categories": {
+      "commitment": "Working Student",
+      "department": "Growth",
+      "team": "Data",
+      "location": "Munich",
+      "allLocations": ["Munich"]
+    }
+  },
+  {
+    "id": "5e1c",
+    "text": "Consultant",
+    "description": "<div>Work with us</div>",
+    "lists": [],
+    "additional": "",
+    "hostedUrl": "https://jobs.lever.co/beispiel/5e1c",
+    "createdAt": 1787843517593,
+    "country": "SE",
+    "workplaceType": "onsite",
+    "categories": { "commitment": "Full Time", "location": "Stockholm", "allLocations": ["Stockholm"] }
+  },
+  { "id": "broken" }
+]

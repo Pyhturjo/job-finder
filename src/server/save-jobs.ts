@@ -10,19 +10,20 @@ type NewJob = typeof jobs.$inferInsert;
 // When a job is already saved, only these columns get new values. Everything
 // else stays, such as "hidden" and the day we first saw the job.
 const refreshed = [
-  "title", "locationRaw", "city", "isRemote", "url", "descriptionHtml", "descriptionText",
+  "companyId", "title", "locationRaw", "city", "isRemote", "url", "descriptionHtml", "descriptionText",
   "language", "jobKind", "isSoftware", "minHours", "maxHours", "germanLevel", "germanSource",
   "needsEnrolment", "minSemestersLeft", "skills", "postedAt", "deadlineAt", "lastSeenAt",
   "closedAt",
 ] as const satisfies (keyof NewJob)[];
 
-function toRow(job: RawJob, now: Date): NewJob {
+function toRow(job: RawJob, companyId: number | null, now: Date): NewJob {
   const text = htmlToText(job.descriptionHtml);
   return {
     source: job.source,
     externalId: job.externalId,
     title: job.title,
     companyName: job.company,
+    companyId,
     locationRaw: job.location,
     url: job.url,
     descriptionHtml: job.descriptionHtml,
@@ -42,11 +43,12 @@ export async function saveJobs(
   db: Database,
   source: RawJob["source"],
   rawJobs: RawJob[],
+  companyId: number | null = null,
 ): Promise<{ new: number; updated: number }> {
   const now = new Date();
   // A page can list the same job twice, so we keep one of each.
   const rows = [
-    ...new Map(rawJobs.map((job) => toRow(job, now)).map((row) => [keyOf(row), row])).values(),
+    ...new Map(rawJobs.map((job) => toRow(job, companyId, now)).map((row) => [keyOf(row), row])).values(),
   ];
   if (rows.length === 0) return { new: 0, updated: 0 };
 
