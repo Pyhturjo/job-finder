@@ -29,7 +29,7 @@
 
 ## Next task
 
-- [ ] Add the new starter companies and fetch. Look at the jobs from workingstudentjobs.de.
+- [ ] Look at some of the new jobs, above all the ones from workingstudentjobs.de.
 - [ ] Try "Show in English" in Chrome.
 - [ ] Say what should change in the new look.
 - [ ] Version 2 starts after that.
@@ -87,6 +87,7 @@ The mistakes with a clear rule are fixed and have a test. Still in the list: b.o
 - **2026-12-31:** "Sort by best score" comes with the scores in Version 2.
 
 - **2026-12-31:** Data model: the yes/no column `is_remote` became `workplace` with three values: `remote`, `hybrid` and `onsite`. Empty means the post does not say it. The jobs list can filter by all four. Two migrations copy the old values first and then drop the old column. "Mobile work" and "home office possible" count as hybrid, because the office is still part of the job.
+- **2026-12-31:** workingstudentjobs.de says "onsite" too often. I compared 31 of its on-site jobs with the original posts we also have: 2 were on-site, 9 were hybrid or remote, and 20 did not say it. So its "onsite" is saved as "not stated".
 - **2026-12-31:** When a new migration file arrives while the app runs, the app updates the open database by itself. No restart is needed.
 - **2026-12-31:** New look: one dark bar, blue for everything you can press, yellow for the most important number, and white cards. All colors are in `src/app/globals.css`, and the shared buttons, fields and cards are in `src/components/styles.ts`, so one change there changes every screen.
 - **2026-12-31:** The filters I need most are chips above the list. They are plain links, so the filter stays in the page address and works with the back button.

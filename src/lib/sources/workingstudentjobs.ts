@@ -91,6 +91,8 @@ const isThesis = /thesis|abschlussarbeit|(?:bachelor|master)(?:arbeit|and)/i;
 export function readStudentJobsPage(json: unknown): JobFeed & { next: string | null } {
   const { data, links } = pageSchema.parse(json);
   const feed = readItems(data, jobSchema, (job) => {
+    // They also write "onsite" when the post says nothing, so we don't trust it.
+    const workplace = readWorkplaceField(job.working_mode);
     const hours = job.details?.hours_per_week;
     return {
       source: "workingstudentjobs",
@@ -99,7 +101,7 @@ export function readStudentJobsPage(json: unknown): JobFeed & { next: string | n
       company: job.company?.name?.trim() || "Company not stated",
       location: job.location?.city?.trim() || null,
       isInGermany: true, // the website lists jobs in Germany only
-      workplace: readWorkplaceField(job.working_mode),
+      workplace: workplace === "onsite" ? null : workplace,
       url: job.apply_url,
       descriptionHtml: textToHtml(describe(job)),
       employmentType: isThesis.test(job.title) ? null : "working student",

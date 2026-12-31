@@ -109,6 +109,13 @@ describe("workingstudentjobs.de", () => {
     expect(jobs[0].known?.german).toEqual({ level: "B2", source: "guessed" });
   });
 
+  it("does not trust its word for on-site", () => {
+    const { jobs } = readStudentJobsPage({
+      ...studentJobs, data: [{ ...studentJobs.data[0], working_mode: "onsite" }],
+    });
+    expect(jobs[0].workplace).toBeNull();
+  });
+
   it("only asks the real website for the next page", () => {
     expect(page.next).toBe("abc");
     const url = new URL(studentJobsUrl(page.next));
