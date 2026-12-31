@@ -1,7 +1,7 @@
 import { eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { applications, jobs } from "@/db/schema";
-import { isCompanyPage, isSameJob } from "@/lib/parse/duplicates";
+import { isSameJob, sourceRank } from "@/lib/parse/duplicates";
 
 // Finds jobs that came from two sources and links each copy to one main job.
 export async function linkDuplicates(db: Database): Promise<void> {
@@ -23,7 +23,7 @@ export async function linkDuplicates(db: Database): Promise<void> {
   // Your own status and notes must stay visible, so that job comes first.
   // After that, the company's own page is better than a job board.
   const rank = (job: (typeof rows)[number]) =>
-    (job.applicationId === null ? 2 : 0) + (isCompanyPage(job.source) ? 0 : 1);
+    (job.applicationId === null ? 10 : 0) + sourceRank(job.source);
   const byRank = [...rows].sort((a, b) => rank(a) - rank(b) || a.id - b.id);
 
   // Only jobs in the same city can be the same, so we compare inside each city.

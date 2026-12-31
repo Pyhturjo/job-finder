@@ -4,7 +4,7 @@ import { openPglite, type OpenDatabase } from "@/db/client";
 import { applications, fetchRuns, jobs } from "@/db/schema";
 import type { Http } from "@/lib/sources/http";
 import { fetchArbeitnow } from "@/server/fetch-jobs";
-import { rereadArbeitnowJobs } from "@/server/reread-jobs";
+import { rereadBoardJobs } from "@/server/reread-jobs";
 import page from "./fixtures/arbeitnow-page.json";
 
 let database: OpenDatabase;
@@ -27,7 +27,7 @@ it("saves jobs in Germany with their facts", async () => {
   const result = await fetchPages(async () => lastPage);
 
   expect(result).toEqual({
-    name: "Arbeitnow", found: 4, new: 2, updated: 0, skipped: 2, outsideGermany: 1, error: null,
+    name: "Arbeitnow", found: 4, new: 2, updated: 0, skipped: 2, outsideGermany: 1, waiting: 0, error: null,
   });
   const [job] = await database.db
     .select()
@@ -102,14 +102,14 @@ it("reads on when a page has no new jobs, because the next one can have some", a
 
 it("reads saved posts again, so a better rule also corrects older jobs", async () => {
   await fetchPages(async () => lastPage);
-  expect(await rereadArbeitnowJobs(database.db)).toBe(0);
+  expect(await rereadBoardJobs(database.db)).toBe(0);
 
   const isExample = eq(jobs.companyName, "Beispiel Software GmbH");
   await database.db
     .update(jobs)
     .set({ germanLevel: "A1", maxHours: 5, hidden: true })
     .where(isExample);
-  expect(await rereadArbeitnowJobs(database.db)).toBe(1);
+  expect(await rereadBoardJobs(database.db)).toBe(1);
   const [job] = await database.db.select().from(jobs).where(isExample);
   expect(job).toMatchObject({ germanLevel: "C1", maxHours: 20, isSoftware: true, hidden: true });
 });

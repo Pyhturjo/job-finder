@@ -1,15 +1,15 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { jobs } from "@/db/schema";
 import { parseJob } from "@/lib/parse";
 
-// Only the newest Arbeitnow pages are loaded again on each run. When a reading
+// The job boards don't send every saved job again on each run. When a reading
 // rule gets better, this gives the older saved jobs the better facts too.
-export async function rereadArbeitnowJobs(db: Database): Promise<number> {
+export async function rereadBoardJobs(db: Database): Promise<number> {
   const saved = await db
     .select()
     .from(jobs)
-    .where(and(eq(jobs.source, "arbeitnow"), isNull(jobs.closedAt)));
+    .where(and(inArray(jobs.source, ["arbeitnow", "arbeitsagentur", "adzuna"]), isNull(jobs.closedAt)));
 
   let changed = 0;
   for (const job of saved) {
@@ -19,8 +19,8 @@ export async function rereadArbeitnowJobs(db: Database): Promise<number> {
       text: job.descriptionText,
       isRemote: job.isRemote,
       employmentType: null,
-      // The tags are not saved, so the earlier answer takes their place.
-      tags: job.isSoftware ? ["Software"] : [],
+      // Arbeitnow's tags are not saved, so the earlier answer takes their place.
+      tags: job.source === "arbeitnow" && job.isSoftware ? ["Software"] : [],
       minHours: null,
       maxHours: null,
     });

@@ -88,6 +88,15 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           <h2 id="post" className="mb-3 text-xl font-semibold">
             The post
           </h2>
+          {job.source === "adzuna" && (
+            <p className="mb-3 text-sm text-slate-600">
+              These are only the first lines, from{" "}
+              <a href="https://www.adzuna.de" target="_blank" rel="noreferrer" className={linkStyle}>
+                Jobs by Adzuna
+              </a>
+              . Press &quot;Open and apply&quot; to read the whole post.
+            </p>
+          )}
           <JobText blocks={htmlToBlocks(job.descriptionHtml)} language={job.language} />
         </section>
 

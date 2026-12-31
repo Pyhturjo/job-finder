@@ -14,6 +14,7 @@
 - [x] Task 9: Greenhouse, Lever and Ashby
 - [x] Task 10: paste a job
 - [x] Task 11: city comparison and Settings
+- [x] Extra: two more job boards, Arbeitsagentur and Adzuna (Adzuna needs a key and is not tried with real data yet)
 
 ### "Done when" checks for Version 1
 - [x] Fetching twice adds no duplicates (real second run: 0 new, 741 updated)
@@ -52,8 +53,13 @@
 - **2026-12-31:** Filters for hours and German level keep jobs that don't state them, because they may fit.
 - **2026-12-31:** After each fetch, the saved Arbeitnow posts are read again. So a better reading rule also corrects older jobs.
 - **2026-12-31:** All Arbeitnow pages are read (17 today, 20 at most), not only 5 as planned. New jobs can be on any page, so stopping early missed some.
-- **2026-12-31:** The starter list has 38 companies. The 24 new ones had an open student job in software, data or AI on this day. Some of these posts are several years old and may be kept open all the time, so check the date.
+- **2026-12-31:** The starter list has 39 companies. The 25 new ones had an open student job in software, data or AI on this day. Some of these posts are several years old and may be kept open all the time, so check the date.
 - **2026-12-31:** A post can be translated to English on the job page. The browser does it on the computer (Translator API in Chrome and Edge), so it is free and the text is not sent to a service. The original text stays available.
+- **2026-12-31:** Arbeitsagentur, the job board of the state job agency, is a source. The app uses the same address as the agency's website. It is not an official offer for other apps and no clear permission was found, so it can stop working. The app asks for one page per second at most.
+- **2026-12-31:** The agency lists about 3,500 working student jobs without their texts. A text costs one request, so the app loads it only for student software jobs that are new or changed, 150 per run at most.
+- **2026-12-31:** Adzuna is a source when a free key is in `.env.local`. It sends only the first lines of a post, so its copy of a job is shown last, and many facts are "not stated". Its rules ask for a link to Adzuna next to each job.
+- **2026-12-31:** A job from the agency or Adzuna is closed when it is missing in two good runs, the same as for companies.
+- **2026-12-31:** "Entwicklung" and "Engineering" alone are not enough for a software job any more, because the agency has many car and machine jobs with these words.
 - **2026-12-31:** SmartRecruiters is not used. Its job API asks for a key, and the companies checked had no clear student software jobs.
 - **2026-12-31:** "Sort by best score" comes with the scores in Version 2.
 

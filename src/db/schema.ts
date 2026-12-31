@@ -15,6 +15,8 @@ import {
 // Allowed values for some columns. TypeScript warns if we use anything else.
 export const jobSources = [
   "arbeitnow",
+  "arbeitsagentur",
+  "adzuna",
   "personio",
   "greenhouse",
   "lever",

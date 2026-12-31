@@ -253,6 +253,7 @@ describe("fetching from companies", () => {
     const results = await fetchAll(
       database.db,
       makeHttp(async (url) => {
+        if (url.includes("arbeitsagentur")) return { maxErgebnisse: 0 };
         if (url.includes("arbeitnow")) return { ...arbeitnow, links: { next: null } };
         if (url.includes("/alt?")) throw new HttpError(404);
         return lever;
@@ -261,6 +262,7 @@ describe("fetching from companies", () => {
 
     expect(results.map((result) => [result.name, result.new, result.error !== null])).toEqual([
       ["Arbeitnow", 2, false],
+      ["Arbeitsagentur", 0, false],
       ["Alt", 0, true],
       ["Beispiel", 1, false],
     ]);

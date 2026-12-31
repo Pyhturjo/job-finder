@@ -103,6 +103,7 @@ export const starterCompanies: (CompanyAddress & { name: string })[] = [
   { name: "empit", system: "personio", slug: "empit" },
   { name: "engomo", system: "personio", slug: "engomo" },
   { name: "FarmAct", system: "personio", slug: "farmact" },
+  { name: "FELD M", system: "personio", slug: "feld-m" },
   { name: "HABRIC", system: "personio", slug: "habric" },
   { name: "Highberg", system: "personio", slug: "schickler" },
   { name: "Mandarin Medien", system: "personio", slug: "mandarin-medien" },

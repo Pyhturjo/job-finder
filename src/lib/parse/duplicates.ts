@@ -42,7 +42,9 @@ export function isSameJob(a: JobIdentity, b: JobIdentity): boolean {
   );
 }
 
-// The company's own page is better than a job board or a pasted job.
-export function isCompanyPage(source: RawJob["source"]): boolean {
-  return source !== "arbeitnow" && source !== "manual";
+// Which copy should you see? A smaller number is better. The company's own page
+// comes first. Adzuna comes last, because it has only the first lines of a post.
+export function sourceRank(source: RawJob["source"]): number {
+  if (source === "adzuna") return 2;
+  return source === "arbeitnow" || source === "arbeitsagentur" || source === "manual" ? 1 : 0;
 }

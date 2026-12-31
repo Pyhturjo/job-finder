@@ -1,0 +1,36 @@
+{
+  "ergebnisliste": [
+    {
+      "referenznummer": "10001-1000000001-S",
+      "stellenangebotsTitel": "Werkstudent Softwareentwicklung (m/w/d)",
+      "firma": "Beispiel Software GmbH",
+      "datumErsteVeroeffentlichung": "2026-12-11",
+      "aenderungsdatum": "2026-12-11T13:18:17.206",
+      "stellenlokationen": [
+        { "adresse": { "plz": "00000", "ort": "Nürnberg, Mittelfranken", "region": "BAYERN", "land": "DEUTSCHLAND" } }
+      ]
+    },
+    {
+      "referenznummer": "10001-1000000002-S",
+      "stellenangebotsTitel": "Werkstudent Marketing (m/w/d)",
+      "firma": "Muster Handel AG",
+      "datumErsteVeroeffentlichung": "2026-12-12",
+      "aenderungsdatum": "2026-12-12T08:00:00.000",
+      "stellenlokationen": []
+    },
+    {
+      "referenznummer": "10001-1000000003-S",
+      "stellenangebotsTitel": "Working Student Python Developer",
+      "datumErsteVeroeffentlichung": "2026-12-13",
+      "aenderungsdatum": "2026-12-13T08:00:00.000",
+      "stellenlokationen": [
+        { "adresse": { "ort": "Kiel", "land": "DEUTSCHLAND" } },
+        { "adresse": { "ort": "Hamburg", "land": "DEUTSCHLAND" } }
+      ]
+    },
+    { "referenznummer": "10001-1000000004-S" }
+  ],
+  "maxErgebnisse": 4,
+  "page": 1,
+  "size": 100
+}

@@ -19,16 +19,18 @@ it("shows the number of jobs and the fetch button", () => {
 
 it("adds up all sources and names the ones with a problem", () => {
   const good = {
-    name: "Arbeitnow", found: 300, new: 80, updated: 20, skipped: 200, outsideGermany: 197,
+    name: "Arbeitnow", found: 300, new: 80, updated: 20, skipped: 200, outsideGermany: 197, waiting: 0,
     error: null,
   };
   const broken = {
-    name: "Example", found: 1, new: 1, updated: 0, skipped: 0, outsideGermany: 0,
+    name: "Example", found: 1, new: 1, updated: 0, skipped: 0, outsideGermany: 0, waiting: 12,
     error: "No internet",
   };
   const html = renderToStaticMarkup(<FetchSummary results={[good, broken]} />);
 
   expect(html).toContain("Example: No internet");
   expect(html).not.toContain("Arbeitnow:");
+  expect(html).toContain("12 more jobs are waiting");
+  expect(html).toContain("Adzuna was left out");
   for (const total of [301, 81, 20, 197, 3]) expect(html).toContain(`>${total}<`);
 });

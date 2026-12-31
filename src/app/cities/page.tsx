@@ -37,7 +37,7 @@ export default async function CitiesPage() {
   return (
     <PageFrame
       title="Cities"
-      intro="Where are the student software jobs? This page counts only the jobs saved in this app, from Arbeitnow, the companies you follow and jobs you added. The real market is bigger."
+      intro="Where are the student software jobs? This page counts only the jobs saved in this app, from the job boards, the companies you follow and jobs you added. The real market is bigger."
     >
       {total === 0 ? (
         <p>

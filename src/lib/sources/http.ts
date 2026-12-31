@@ -12,7 +12,7 @@ export class HttpError extends Error {
 }
 
 export type Http = {
-  getJson: (url: string) => Promise<unknown>;
+  getJson: (url: string, headers?: Record<string, string>) => Promise<unknown>;
   getText: (url: string) => Promise<string>;
 };
 
@@ -26,7 +26,11 @@ function websiteOf(url: string): string {
 export function createHttp(load: typeof fetch = fetch, pause = wait): Http {
   const visited = new Set<string>();
 
-  async function request<T>(url: string, read: (response: Response) => Promise<T>): Promise<T> {
+  async function request<T>(
+    url: string,
+    read: (response: Response) => Promise<T>,
+    headers: Record<string, string> = {},
+  ): Promise<T> {
     const website = websiteOf(url);
     for (let attempt = 0; ; attempt += 1) {
       if (visited.has(website)) await pause(PAUSE_MS);
@@ -35,6 +39,7 @@ export function createHttp(load: typeof fetch = fetch, pause = wait): Http {
       try {
         const response = await load(url, {
           cache: "no-store",
+          headers,
           signal: AbortSignal.timeout(TIMEOUT_MS),
         });
         if (!response.ok) throw new HttpError(response.status);
@@ -49,7 +54,7 @@ export function createHttp(load: typeof fetch = fetch, pause = wait): Http {
   }
 
   return {
-    getJson: (url) => request(url, (response) => response.json()),
+    getJson: (url, headers) => request(url, (response) => response.json(), headers),
     getText: (url) => request(url, (response) => response.text()),
   };
 }

@@ -1,7 +1,7 @@
 import type { FetchResult } from "@/server/fetch-jobs";
 
 export function FetchSummary({ results }: { results: FetchResult[] }) {
-  const sum = (field: "found" | "new" | "updated" | "skipped" | "outsideGermany") =>
+  const sum = (field: "found" | "new" | "updated" | "skipped" | "outsideGermany" | "waiting") =>
     results.reduce((total, result) => total + result[field], 0);
   const failed = results.filter((result) => result.error);
   const rows: [string, number][] = [
@@ -11,6 +11,9 @@ export function FetchSummary({ results }: { results: FetchResult[] }) {
     ["Left out: outside Germany", sum("outsideGermany")],
     ["Left out: could not be read", sum("skipped") - sum("outsideGermany")],
   ];
+
+  const waiting = sum("waiting");
+  const hasAdzuna = results.some((result) => result.name === "Adzuna");
 
   return (
     <div>
@@ -34,6 +37,17 @@ export function FetchSummary({ results }: { results: FetchResult[] }) {
           </div>
         ))}
       </dl>
+      {waiting > 0 && (
+        <p className="mt-3 text-sm">
+          {waiting} more {waiting === 1 ? "job is" : "jobs are"} waiting. Press &quot;Fetch
+          jobs&quot; again to get {waiting === 1 ? "it" : "them"}.
+        </p>
+      )}
+      {!hasAdzuna && (
+        <p className="mt-3 text-sm text-slate-600">
+          Adzuna was left out, because there is no key for it in the file .env.local.
+        </p>
+      )}
     </div>
   );
 }

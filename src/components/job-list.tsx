@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { formatDate, formatGerman, formatHours, sourceLabels } from "@/lib/labels";
+import { formatDate, formatGerman, formatHours } from "@/lib/labels";
 import type { JobRow } from "@/server/jobs";
+import { SourceNote } from "./source-note";
 import { StatusForm } from "./status-form";
 import { linkStyle } from "./styles";
 
@@ -31,14 +32,7 @@ export function JobList({ jobs }: { jobs: JobRow[] }) {
             <p className="text-sm text-slate-600">
               {formatDate(job.postedAt ?? job.firstSeenAt)}
               {job.closedAt && <strong className="text-red-700"> · Closed</strong>}
-              {job.source === "arbeitnow" && job.url && (
-                <>
-                  {" · via "}
-                  <a href={job.url} target="_blank" rel="noreferrer" className={linkStyle}>
-                    {sourceLabels.arbeitnow}
-                  </a>
-                </>
-              )}
+              <SourceNote source={job.source} url={job.url} />
             </p>
           </div>
           <ul className="text-sm">

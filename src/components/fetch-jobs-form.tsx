@@ -19,12 +19,13 @@ export function FetchJobsForm() {
       <div aria-live="polite" className="mt-3">
         {isRunning && (
           <p className={hintStyle}>
-            This can take a minute or two. Please keep this page open.
+            This takes about 2 to 5 minutes. Please keep this page open.
           </p>
         )}
         {!isRunning && !state && (
           <p className={hintStyle}>
-            Gets new jobs from Arbeitnow and from the companies you follow.
+            Gets new jobs from Arbeitnow, the state job agency (Arbeitsagentur), Adzuna and the
+            companies you follow.
           </p>
         )}
         {!isRunning && state && "results" in state && <FetchSummary results={state.results} />}
