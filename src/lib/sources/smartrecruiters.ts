@@ -23,6 +23,7 @@ const jobSchema = z.object({
     city: z.string().nullish(),
     country: z.string().nullish(),
     remote: z.boolean().nullish(),
+    hybrid: z.boolean().nullish(),
   }),
   typeOfEmployment: z.object({ label: z.string().nullish() }).nullish(),
   jobAd: z.object({
@@ -49,7 +50,7 @@ export function readSmartRecruitersJob(json: unknown, company: string): RawJob {
     location: job.location.city ?? null,
     isInGermany: job.location.country ? job.location.country.toLowerCase() === "de" : null,
     // "false" can also mean that nobody filled in this field.
-    isRemote: job.location.remote ? true : null,
+    workplace: job.location.hybrid ? "hybrid" : job.location.remote ? "remote" : null,
     url: job.postingUrl,
     descriptionHtml: parts
       .map((part) => part?.text && `<h3>${part.title ?? ""}</h3>${part.text}`)

@@ -46,7 +46,7 @@ export function AddJobForm() {
   });
 
   return (
-    <form action={action} className="max-w-2xl space-y-4">
+    <form action={action} className="space-y-4">
       <label className={labelStyle}>
         Text of the post
         <textarea
@@ -59,7 +59,7 @@ export function AddJobForm() {
         {errorFor("description")}
       </label>
       {isFilled && (
-        <p role="status" className="text-sm text-slate-600">
+        <p role="status" className="text-sm rounded-lg bg-brand-soft px-3 py-2 text-brand-dark">
           The fields below were filled in from your text. Please check them.
         </p>
       )}

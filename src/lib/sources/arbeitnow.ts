@@ -36,7 +36,7 @@ export function readArbeitnowPage(json: unknown): JobFeed & { hasNext: boolean }
     isInGermany: null,
     // Arbeitnow says "false" for almost every job, also for posts that offer
     // remote work. So "false" only means that we don't know.
-    isRemote: job.remote ? true : null,
+    workplace: job.remote ? "remote" : null,
     url: job.url,
     descriptionHtml: repairHtml(job.description),
     employmentType: job.job_types.join(", ") || null,

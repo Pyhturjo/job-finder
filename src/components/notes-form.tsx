@@ -26,7 +26,7 @@ export function NotesForm({ jobId, notes }: { jobId: number; notes: string }) {
         </button>
         <p
           role="status"
-          className={`text-sm ${state?.isError ? "text-red-700" : "text-slate-600"}`}
+          className={`text-sm ${state?.isError ? "text-red-700" : "text-muted"}`}
         >
           {!isSaving && state?.message}
         </p>

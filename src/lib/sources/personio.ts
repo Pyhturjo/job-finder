@@ -64,7 +64,7 @@ export function readPersonioXml(xml: string, company: string, pageUrl: string): 
       filledOnly(position.office, ...(position.additionalOffices?.office ?? [])).join(" | ") ||
       null,
     isInGermany: null,
-    isRemote: null,
+    workplace: null,
     url: position.applyUrl ?? new URL(`/job/${position.id}`, pageUrl).href,
     descriptionHtml: descriptionOf(position),
     employmentType: joinText(position.employmentType, position.schedule),

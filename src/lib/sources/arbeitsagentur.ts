@@ -80,8 +80,7 @@ export function readAgencyJob(item: AgencyItem, json: unknown): RawJob {
     company: item.firma?.trim() || "Company not stated",
     location: cities.slice(0, 5).join(" / ") || null,
     isInGermany: countries.length === 0 ? null : countries.includes("DEUTSCHLAND"),
-    // The agency only says if home office is possible, not if the job is remote.
-    isRemote: null,
+    workplace: null,
     url: `https://www.arbeitsagentur.de/jobsuche/jobdetail/${encodeURIComponent(item.referenznummer)}`,
     descriptionHtml: textToHtml(text),
     employmentType: null,

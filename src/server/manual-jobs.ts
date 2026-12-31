@@ -32,7 +32,7 @@ export async function addPastedJob(
       company: input.company,
       location: input.location,
       isInGermany: null,
-      isRemote: null,
+      workplace: null,
       url: input.url,
       descriptionHtml: textToHtml(input.description),
       employmentType: null,

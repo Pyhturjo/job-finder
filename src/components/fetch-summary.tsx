@@ -31,7 +31,7 @@ export function FetchSummary({ results }: { results: FetchResult[] }) {
       <dl className="max-w-sm space-y-1 text-sm">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4">
-            <dt className="text-slate-600">{label}</dt>
+            <dt className="text-muted">{label}</dt>
             <dd className="font-medium tabular-nums">{value}</dd>
           </div>
         ))}

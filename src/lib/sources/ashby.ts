@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { readIsInGermany } from "@/lib/parse/place";
-import { dateText, filledOnly, filledText, httpsLink, readWorkplace } from "./fields";
+import { dateText, filledOnly, filledText, httpsLink, readWorkplaceField } from "./fields";
 import type { Http } from "./http";
 import { type JobFeed, readItems } from "./read-items";
 
@@ -53,7 +53,7 @@ export function readAshby(json: unknown, company: string): JobFeed {
           ? false
           : null,
       // Ashby also says "isRemote" for hybrid jobs, so the workplace type wins.
-      isRemote: job.workplaceType ? readWorkplace(job.workplaceType) : (job.isRemote ?? null),
+      workplace: readWorkplaceField(job.workplaceType) ?? (job.isRemote ? "remote" : null),
       url: job.jobUrl,
       descriptionHtml: job.descriptionHtml,
       employmentType: job.employmentType ?? null,

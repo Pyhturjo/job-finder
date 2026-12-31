@@ -8,6 +8,10 @@ import { FetchSummary } from "@/components/fetch-summary";
 vi.mock("@/components/database-status", () => ({
   DatabaseStatus: () => <p>12 student software jobs</p>,
 }));
+vi.mock("@/components/home-lists", () => ({
+  NewestJobs: () => <p>Newest jobs</p>,
+  MyApplications: () => <p>My applications</p>,
+}));
 vi.mock("@/app/actions", () => ({ fetchJobs: async () => null }));
 
 it("shows the number of jobs and the fetch button", () => {

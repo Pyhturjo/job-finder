@@ -1,3 +1,4 @@
+import type { RawJob } from "@/lib/sources/types";
 import { wholeWord } from "./words";
 
 // Other spellings of the same city.
@@ -148,15 +149,32 @@ const fullyRemote =
 const notRemote =
   /(?<!\p{L})(?:no|not|kein|keine|nicht)\s+(?:a\s+)?(?:remote|home[\s-]?office)|on[\s-]?site\s+only|(?:nur|ausschließlich)\s+vor\s+ort/iu;
 
-// null means the post does not say it clearly.
-export function readRemote(
+// "Hybrid" alone can also be a car or a cloud, so it needs a word about work.
+const partlyRemote = new RegExp(
+  [
+    "hybrid\\p{L}*[\\s-]+(?:\\p{L}+\\s+)?(?:arbeit|work|office|setup|zusammenarbeit|team)",
+    "(?:arbeite[nt]?|work(?:ing)?)\\s+hybrid",
+    "mobile[smnr]?\\s+(?:arbeit|work)|mobilarbeit|mobile\\s+office",
+    "home[\\s-]?office|work(?:ing)?\\s+from\\s+home",
+    "(?:teilweise|partly|partially)\\s+remote|remote[\\s-]?(?:arbeit|work|days?|tage?|anteil|option)",
+  ].join("|"),
+  "iu",
+);
+const atTheOffice =
+  /anwesenheit\s+vor\s+ort|präsenz(?:pflicht|tätigkeit)|vor\s+ort\s+im\s+büro|on[\s-]?site\s+(?:position|role|job)|in[\s-]person\s+(?:position|role|job)/iu;
+
+// Remote, hybrid (home and office) or on-site. null = the post does not say it.
+export function readWorkplace(
   title: string,
   location: string | null,
   text: string,
-): boolean | null {
-  if (notRemote.test(text)) return false;
+): RawJob["workplace"] {
+  if (notRemote.test(text)) return "onsite";
 
   const headline = `${title}\n${location ?? ""}`;
-  if (remoteWord.test(headline) && !hybridWord.test(headline)) return true;
-  return fullyRemote.test(text) ? true : null;
+  if (hybridWord.test(headline)) return "hybrid";
+  if (remoteWord.test(headline)) return "remote";
+  if (fullyRemote.test(text)) return "remote";
+  if (partlyRemote.test(text)) return "hybrid";
+  return atTheOffice.test(text) ? "onsite" : null;
 }

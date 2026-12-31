@@ -33,6 +33,7 @@ export const companySystems = [
   "recruitee",
   "smartrecruiters",
 ] as const;
+export const workplaces = ["remote", "hybrid", "onsite"] as const;
 export const jobKinds = ["student", "internship", "full_time", "other"] as const;
 export const languageLevels = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 // "none" means the post says German is not required.
@@ -90,7 +91,7 @@ export const jobs = pgTable(
     }),
     locationRaw: text("location_raw"),
     city: text("city"),
-    isRemote: boolean("is_remote"),
+    workplace: text("workplace", { enum: workplaces }),
     url: text("url"),
     descriptionHtml: text("description_html").notNull(),
     descriptionText: text("description_text").notNull(),

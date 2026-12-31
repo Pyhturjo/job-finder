@@ -1,4 +1,4 @@
-import type { jobSources } from "@/db/schema";
+import type { jobSources, workplaces } from "@/db/schema";
 import type { GermanResult } from "@/lib/parse/german-level";
 
 // Every job source returns its jobs in this shape.
@@ -9,7 +9,7 @@ export type RawJob = {
   company: string;
   location: string | null;
   isInGermany: boolean | null; // null = the source does not say the country
-  isRemote: boolean | null; // null = not stated
+  workplace: (typeof workplaces)[number] | null; // null = not stated
   url: string | null; // null only for pasted jobs
   descriptionHtml: string;
   employmentType: string | null;

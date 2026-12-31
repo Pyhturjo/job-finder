@@ -1,50 +1,37 @@
 import Link from "next/link";
-import { formatDate, formatGerman, formatHours } from "@/lib/labels";
+import { formatDate } from "@/lib/labels";
 import type { JobRow } from "@/server/jobs";
+import { JobFacts } from "./job-facts";
 import { SourceNote } from "./source-note";
 import { StatusForm } from "./status-form";
-import { linkStyle } from "./styles";
-
-function factsOf(job: JobRow): string[] {
-  const place = [job.city, job.isRemote && "Remote"].filter(Boolean).join(", ");
-  const hours = formatHours(job.minHours, job.maxHours);
-  const german = formatGerman({ level: job.germanLevel, source: job.germanSource });
-  return [
-    place || "City not stated",
-    hours === "not stated" ? "Hours not stated" : hours,
-    `German ${german}`,
-  ];
-}
+import { cardStyle, focusStyle } from "./styles";
 
 export function JobList({ jobs }: { jobs: JobRow[] }) {
   return (
-    <ul className="divide-y divide-slate-200 border-y border-slate-200">
+    <ul className="space-y-3">
       {jobs.map((job) => (
         <li
           key={job.id}
-          className="grid gap-x-6 gap-y-2 py-4 md:grid-cols-[minmax(0,1fr)_12rem_8rem] md:items-start"
+          className={`grid gap-4 transition-colors hover:border-brand lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center ${cardStyle}`}
         >
           <div className="min-w-0">
-            <Link href={`/jobs/${job.id}`} className={`font-medium break-words ${linkStyle}`}>
+            <Link
+              href={`/jobs/${job.id}`}
+              className={`text-lg leading-snug font-semibold break-words hover:text-brand ${focusStyle}`}
+            >
               {job.title}
             </Link>
-            <p className="break-words">{job.companyName}</p>
-            <p className="text-sm text-slate-600">
+            <p className="mt-0.5 break-words">{job.companyName}</p>
+            <div className="mt-3">
+              <JobFacts job={job} />
+            </div>
+            <p className="mt-3 text-sm text-muted">
               {formatDate(job.postedAt ?? job.firstSeenAt)}
               {job.closedAt && <strong className="text-red-700"> · Closed</strong>}
               <SourceNote source={job.source} url={job.url} />
             </p>
           </div>
-          <ul className="text-sm">
-            {factsOf(job).map((fact) => (
-              <li key={fact} className={fact.endsWith("not stated") ? "text-slate-600" : ""}>
-                {fact}
-              </li>
-            ))}
-          </ul>
-          <div>
-            <StatusForm jobId={job.id} status={job.status} jobTitle={job.title} />
-          </div>
+          <StatusForm jobId={job.id} status={job.status} jobTitle={job.title} />
         </li>
       ))}
     </ul>

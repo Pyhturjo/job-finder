@@ -8,7 +8,7 @@ export function FollowCompanyForm() {
   const [state, action, isSaving] = useActionState(followCompany, null);
 
   return (
-    <form action={action} className="max-w-2xl">
+    <form action={action}>
       <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
         <label className={labelStyle}>
           Link to the careers page

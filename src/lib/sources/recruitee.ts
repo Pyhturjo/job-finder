@@ -51,7 +51,7 @@ export function readRecruitee(json: unknown, company: string): JobFeed {
       company,
       location: location || offer.location || null,
       isInGermany: countries.length > 0 ? countries.includes("DE") : null,
-      isRemote: offer.remote ? true : offer.on_site && !offer.hybrid ? false : null,
+      workplace: offer.remote ? "remote" : offer.hybrid ? "hybrid" : offer.on_site ? "onsite" : null,
       url: offer.careers_url,
       descriptionHtml: `${offer.description ?? ""}${offer.requirements ?? ""}`,
       employmentType: offer.employment_type_code ?? null,

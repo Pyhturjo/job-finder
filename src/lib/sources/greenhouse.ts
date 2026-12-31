@@ -31,7 +31,7 @@ export function readGreenhouse(json: unknown, company: string): JobFeed {
       company,
       location: job.location?.name?.trim() || null,
       isInGermany: null,
-      isRemote: null,
+      workplace: null,
       url: job.absolute_url,
       // Greenhouse sends its HTML as text: "&lt;p&gt;" and not "<p>".
       descriptionHtml: decodeCharacters(job.content),

@@ -1,5 +1,6 @@
 import type { applicationStatuses, jobSources } from "@/db/schema";
 import type { GermanResult } from "./parse/german-level";
+import type { RawJob } from "./sources/types";
 
 export type JobStatus = (typeof applicationStatuses)[number];
 export type JobSource = (typeof jobSources)[number];
@@ -63,7 +64,8 @@ export function formatGerman({ level, source }: GermanResult): string {
   return source === "guessed" ? `${level} (guessed)` : level;
 }
 
-export function formatRemote(isRemote: boolean | null): string {
-  if (isRemote === null) return "not stated";
-  return isRemote ? "yes" : "no";
+export const workplaceLabels = { remote: "Remote", hybrid: "Hybrid", onsite: "On-site" };
+
+export function formatWorkplace(workplace: RawJob["workplace"]): string {
+  return workplace ? workplaceLabels[workplace] : "not stated";
 }

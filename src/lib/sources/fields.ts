@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { RawJob } from "./types";
 
 // Field checks that several job sources share.
 export const filledText = z.string().trim().min(1);
@@ -19,9 +20,8 @@ export function filledOnly(...values: (string | null | undefined)[]): string[] {
   return values.filter((value): value is string => Boolean(value));
 }
 
-// "Hybrid" is neither remote nor on-site, so it stays unknown.
-export function readWorkplace(type: string | null | undefined): boolean | null {
+// Job systems write "On-site", "OnSite" or "onsite".
+export function readWorkplaceField(type: string | null | undefined): RawJob["workplace"] {
   const name = type?.toLowerCase().replace(/[^a-z]/g, "");
-  if (name === "remote") return true;
-  return name === "onsite" ? false : null;
+  return name === "remote" || name === "hybrid" || name === "onsite" ? name : null;
 }

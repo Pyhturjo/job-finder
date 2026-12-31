@@ -18,10 +18,10 @@ describe("readArbeitnowPage", () => {
       source: "arbeitnow",
       externalId: "werkstudent-softwareentwicklung-berlin-100001",
       company: "Beispiel Software GmbH",
-      isRemote: null,
+      workplace: null,
       postedAt: new Date(1798714891 * 1000),
     });
-    expect(result.jobs[1].isRemote).toBe(true);
+    expect(result.jobs[1].workplace).toBe("remote");
   });
 
   it("repairs descriptions that have their tags written as text", () => {

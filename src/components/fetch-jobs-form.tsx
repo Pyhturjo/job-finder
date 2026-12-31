@@ -3,15 +3,20 @@
 import { useActionState } from "react";
 import { fetchJobs, type FetchState } from "@/app/actions";
 import { FetchSummary } from "./fetch-summary";
-import { buttonStyle, hintStyle } from "./styles";
+import { Icon } from "./icons";
+import { buttonStyle, cardStyle, hintStyle } from "./styles";
 
 export function FetchJobsForm() {
   const [state, action, isRunning] = useActionState<FetchState>(fetchJobs, null);
 
   return (
-    <section className="mt-6">
+    <section aria-labelledby="fetch" className={cardStyle}>
+      <h2 id="fetch" className="mb-3 text-lg font-semibold">
+        Get new jobs
+      </h2>
       <form action={action}>
-        <button type="submit" disabled={isRunning} className={buttonStyle}>
+        <button type="submit" disabled={isRunning} className={`w-full ${buttonStyle}`}>
+          <Icon name="refresh" className={isRunning ? "size-5 motion-safe:animate-spin" : "size-5"} />
           {isRunning ? "Fetching jobs..." : "Fetch jobs"}
         </button>
       </form>

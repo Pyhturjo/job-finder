@@ -34,7 +34,7 @@ describe("tables", () => {
     const [job] = await database.db.insert(jobs).values(sampleJob).returning();
 
     expect(job.minHours).toBeNull();
-    expect(job.isRemote).toBeNull();
+    expect(job.workplace).toBeNull();
     expect(job.germanSource).toBe("unknown");
     expect(job.skills).toEqual([]);
     expect(await database.db.$count(jobs)).toBe(1);

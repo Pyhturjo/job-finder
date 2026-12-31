@@ -2,8 +2,10 @@ import Form from "next/form";
 import Link from "next/link";
 import { applicationStatuses, jobSources, languageLevels } from "@/db/schema";
 import { countActiveFilters, hourFilters, type JobFilters } from "@/lib/job-filters";
-import { sourceLabels, statusLabels } from "@/lib/labels";
-import { buttonStyle, fieldStyle, labelStyle, linkStyle } from "./styles";
+import { sourceLabels, statusLabels, workplaceLabels } from "@/lib/labels";
+import { Icon } from "./icons";
+import { QuickFilters } from "./quick-filters";
+import { buttonStyle, cardStyle, fieldStyle, focusStyle, labelStyle, linkStyle } from "./styles";
 
 type Option = readonly [value: string, label: string];
 
@@ -42,6 +44,7 @@ const showOptions: Option[] = [
   ["all", "All jobs"],
   ["hidden", "Jobs I have hidden"],
 ];
+const workplaceOptions: Option[] = [...Object.entries(workplaceLabels), ["unknown", "Not stated"]];
 const germanOptions: Option[] = [
   ["none", "Not required"],
   ...languageLevels.map((level) => [level, `Up to ${level}, or not stated`] as const),
@@ -64,8 +67,8 @@ export function JobFilterForm({
 
   return (
     <Form action="/jobs" key={JSON.stringify(filters)}>
-      <div className="flex items-end gap-2">
-        <label className="grow">
+      <div className="mb-3 flex items-end gap-2">
+        <label className="min-w-0 grow">
           <span className="sr-only">Search in title, company and text</span>
           <input
             type="search"
@@ -76,64 +79,77 @@ export function JobFilterForm({
           />
         </label>
         <button type="submit" className={buttonStyle}>
-          Search
+          <Icon name="search" />
+          <span className="max-sm:sr-only">Search</span>
         </button>
       </div>
 
-      <details open={active > 0} className="mt-3">
-        <summary className="w-fit cursor-pointer text-sm font-medium">
-          Filters{active > 0 && ` (${active} active)`}
+      <QuickFilters filters={filters} />
+
+      <details className="mt-3">
+        <summary
+          className={`flex min-h-10 w-fit items-center gap-2 text-sm font-medium ${focusStyle}`}
+        >
+          <Icon name="filter" className="size-4" />
+          All filters{active > 0 && ` (${active} active)`}
         </summary>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Choice name="show" label="Show" value={filters.show} options={showOptions} any={null} />
-          <Choice
-            name="status"
-            label="Status"
-            value={filters.status}
-            options={applicationStatuses.map((status) => [status, statusLabels[status]])}
-          />
-          <Choice
-            name="city"
-            label="City"
-            value={filters.city}
-            options={withChosen(cities, filters.city)}
-          />
-          <Choice name="german" label="German level" value={filters.german} options={germanOptions} />
-          <Choice
-            name="hours"
-            label="Hours a week"
-            value={filters.hours}
-            options={hourFilters.map((hours) => [hours, `I can work up to ${hours}`])}
-          />
-          <Choice
-            name="skill"
-            label="Skill"
-            value={filters.skill}
-            options={withChosen(skills, filters.skill)}
-          />
-          <Choice
-            name="source"
-            label="Source"
-            value={filters.source}
-            options={jobSources.map((source) => [source, sourceLabels[source]])}
-          />
-          <Choice name="remote" label="Remote" value={filters.remote} options={[["yes", "Remote only"]]} />
-        </div>
-        <label className="mt-3 flex w-fit items-center gap-2 text-sm">
-          <input type="checkbox" name="fit" value="yes" defaultChecked={filters.fit === "yes"} />
-          Only jobs that fit my settings
-        </label>
-        <label className="mt-2 flex w-fit items-center gap-2 text-sm">
-          <input type="checkbox" name="old" value="yes" defaultChecked={filters.old === "yes"} />
-          Also posts older than 60 days
-        </label>
-        <div className="mt-3 flex items-center gap-4">
-          <button type="submit" className={buttonStyle}>
-            Use filters
-          </button>
-          <Link href="/jobs" className={`text-sm ${linkStyle}`}>
-            Clear all
-          </Link>
+        <div className={`mt-2 ${cardStyle}`}>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Choice name="show" label="Show" value={filters.show} options={showOptions} any={null} />
+            <Choice
+              name="status"
+              label="Status"
+              value={filters.status}
+              options={applicationStatuses.map((status) => [status, statusLabels[status]])}
+            />
+            <Choice
+              name="city"
+              label="City"
+              value={filters.city}
+              options={withChosen(cities, filters.city)}
+            />
+            <Choice name="german" label="German level" value={filters.german} options={germanOptions} />
+            <Choice
+              name="hours"
+              label="Hours a week"
+              value={filters.hours}
+              options={hourFilters.map((hours) => [hours, `I can work up to ${hours}`])}
+            />
+            <Choice
+              name="skill"
+              label="Skill"
+              value={filters.skill}
+              options={withChosen(skills, filters.skill)}
+            />
+            <Choice
+              name="source"
+              label="Source"
+              value={filters.source}
+              options={jobSources.map((source) => [source, sourceLabels[source]])}
+            />
+            <Choice
+              name="workplace"
+              label="Workplace"
+              value={filters.workplace}
+              options={workplaceOptions}
+            />
+          </div>
+          <label className="mt-3 flex w-fit items-center gap-2 text-sm">
+            <input type="checkbox" className="size-4 accent-brand" name="fit" value="yes" defaultChecked={filters.fit === "yes"} />
+            Only jobs that fit my settings
+          </label>
+          <label className="mt-2 flex w-fit items-center gap-2 text-sm">
+            <input type="checkbox" className="size-4 accent-brand" name="old" value="yes" defaultChecked={filters.old === "yes"} />
+            Also posts older than 60 days
+          </label>
+          <div className="mt-3 flex items-center gap-4">
+            <button type="submit" className={buttonStyle}>
+              Use filters
+            </button>
+            <Link href="/jobs" className={`text-sm ${linkStyle}`}>
+              Clear all
+            </Link>
+          </div>
         </div>
       </details>
     </Form>

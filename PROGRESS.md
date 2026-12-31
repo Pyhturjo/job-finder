@@ -29,8 +29,9 @@
 
 ## Next task
 
-- [ ] Fetch from workingstudentjobs.de on my computer for the first time and look at the jobs.
+- [ ] Restart the app once, add the new starter companies, and fetch. Look at the jobs from workingstudentjobs.de.
 - [ ] Try "Show in English" in Chrome.
+- [ ] Say what should change in the new look.
 - [ ] Version 2 starts after that.
 
 ## The 20-job check
@@ -84,6 +85,11 @@ The mistakes with a clear rule are fixed and have a test. Still in the list: b.o
 - **2026-12-31:** A job older than 60 days is left out of the list, the count and the city page. Jobs you applied to, saved or pasted always stay. The day the job was posted counts.
 - **2026-12-31:** LinkedIn and Indeed are not read by the app, because their rules don't allow it. The app opens your search there, and you paste the jobs you like.
 - **2026-12-31:** "Sort by best score" comes with the scores in Version 2.
+
+- **2026-12-31:** Data model: the yes/no column `is_remote` became `workplace` with three values: `remote`, `hybrid` and `onsite`. Empty means the post does not say it. The jobs list can filter by all four. Two migrations copy the old values first and then drop the old column. "Mobile work" and "home office possible" count as hybrid, because the office is still part of the job.
+- **2026-12-31:** New look: one dark bar, blue for everything you can press, yellow for the most important number, and white cards. All colors are in `src/app/globals.css`, and the shared buttons, fields and cards are in `src/components/styles.ts`, so one change there changes every screen.
+- **2026-12-31:** The filters I need most are chips above the list. They are plain links, so the filter stays in the page address and works with the back button.
+- **2026-12-31:** Job lists on GitHub (heynish, wiks-sq, ryuukonami) are used to find companies, not to copy jobs. The lists have no job text, so hours and German level would be missing. Following the 28 companies directly gives the whole text. Lists that take their jobs from LinkedIn or Indeed are not used.
 
 ## Problems
 

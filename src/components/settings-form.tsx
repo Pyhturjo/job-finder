@@ -48,7 +48,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
 
   return (
     // The key gives the form fresh fields after saving, also for the menus.
-    <form action={action} key={JSON.stringify(values)} className="max-w-2xl space-y-4">
+    <form action={action} key={JSON.stringify(values)} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         {levelField("germanLevel", "My German level")}
         {levelField("englishLevel", "My English level")}
@@ -66,7 +66,10 @@ export function SettingsForm({ profile }: { profile: Profile }) {
         </p>
       </div>
       <label className="flex w-fit items-center gap-2">
-        <input type="checkbox" name="acceptRemote" defaultChecked={values.acceptRemote === "on"} />
+        <input type="checkbox"
+          name="acceptRemote"
+          className="size-4 accent-brand"
+          defaultChecked={values.acceptRemote === "on"} />
         Remote jobs in other cities are fine
       </label>
       <button type="submit" disabled={isSaving} className={buttonStyle}>

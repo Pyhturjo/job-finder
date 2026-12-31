@@ -12,6 +12,7 @@ Student jobs in Germany have their own rules: weekly hours, German level, enrolm
 - Reads the hours, German level, skills, city and deadline from each post. When a post is unclear, it says "not stated"
 - Shows a job once when it comes from two sources
 - Keeps your status, notes and history for each job
+- Filters by remote, hybrid and on-site
 - Compares cities by number of jobs, German level and skills
 - Lets you paste jobs from any other page
 
@@ -33,6 +34,8 @@ There is no login yet, so don't put the app online.
 ### About the job sources
 
 The Arbeitsagentur source uses the same address as the agency's own website. It is not an official offer for other apps, so it can stop working one day. The other sources are not affected then.
+
+Part of the starter list of companies was found through these public job lists: [werkstudent-praktikum-jobs](https://github.com/heynish/werkstudent-praktikum-jobs), [europe-tech-internships-2027](https://github.com/wiks-sq/europe-tech-internships-2027) (CC BY 4.0) and [europe-internships](https://github.com/ryuukonami/europe-internships).
 
 ## Run the tests
 

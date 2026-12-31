@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { GermanResult } from "@/lib/parse/german-level";
-import { dateText, filledText, httpsLink } from "./fields";
+import { dateText, filledText, httpsLink, readWorkplaceField } from "./fields";
 import { textToHtml } from "./plain-text";
 import { type JobFeed, readItems } from "./read-items";
 
@@ -69,14 +69,13 @@ function readGerman({ languages, details }: Item): GermanResult {
 }
 
 // The source sends facts and no text, so we write the facts as a short list.
-function describe({ skills, working_mode, details }: Item): string {
+function describe({ skills, details }: Item): string {
   const start = details?.start?.asap ? "as soon as possible" : details?.start?.date;
   const { min, max } = details?.duration_months ?? {};
   const months = min && max && min !== max ? `${min} to ${max}` : (min ?? max);
   const facts: [string, string | null | undefined][] = [
     ["Skills", skills.join(", ")],
     ["Field of study", details?.study_fields.join(", ").replaceAll("_", " ")],
-    ["Place of work", working_mode],
     ["Start", start],
     ["Duration", months ? `${months} months` : null],
   ];
@@ -100,7 +99,7 @@ export function readStudentJobsPage(json: unknown): JobFeed & { next: string | n
       company: job.company?.name?.trim() || "Company not stated",
       location: job.location?.city?.trim() || null,
       isInGermany: true, // the website lists jobs in Germany only
-      isRemote: job.working_mode === "remote" ? true : null,
+      workplace: readWorkplaceField(job.working_mode),
       url: job.apply_url,
       descriptionHtml: textToHtml(describe(job)),
       employmentType: isThesis.test(job.title) ? null : "working student",

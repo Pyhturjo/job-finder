@@ -17,7 +17,8 @@ export async function rereadBoardJobs(db: Database): Promise<number> {
       title: job.title,
       location: job.locationRaw,
       text: job.descriptionText,
-      isRemote: job.isRemote,
+      // Only Arbeitnow says "remote" itself. The rest comes from the text.
+      workplace: job.source === "arbeitnow" && job.workplace === "remote" ? "remote" : null,
       employmentType: null,
       // Arbeitnow's tags are not saved, so the earlier answer takes their place.
       tags: job.source === "arbeitnow" && job.isSoftware ? ["Software"] : [],
@@ -26,6 +27,7 @@ export async function rereadBoardJobs(db: Database): Promise<number> {
     });
     const better = {
       city: facts.city,
+      workplace: facts.workplace,
       isSoftware: facts.isSoftware,
       minHours: facts.minHours,
       maxHours: facts.maxHours,

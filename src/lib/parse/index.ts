@@ -4,14 +4,14 @@ import { readGermanLevel } from "./german-level";
 import { readWeeklyHours } from "./hours";
 import { readJobKind } from "./job-kind";
 import { readLanguage } from "./language";
-import { readCity, readRemote } from "./place";
+import { readCity, readWorkplace } from "./place";
 import { readSkills } from "./skills";
 import { isSoftwareJob } from "./software";
 import { readMinSemestersLeft, readNeedsEnrolment } from "./student-rules";
 
 type ParseInput = Pick<
   RawJob,
-  "title" | "location" | "isRemote" | "employmentType" | "tags" | "minHours" | "maxHours" | "known"
+  "title" | "location" | "workplace" | "employmentType" | "tags" | "minHours" | "maxHours" | "known"
 > & {
   text: string; // the description without HTML
 };
@@ -32,7 +32,7 @@ export function parseJob(job: ParseInput) {
     jobKind: readJobKind(title, job.employmentType),
     isSoftware: isSoftwareJob(title, job.tags),
     city: readCity(location),
-    isRemote: job.isRemote ?? readRemote(title, location, text),
+    workplace: job.workplace ?? readWorkplace(title, location, text),
     minHours: hours.min,
     maxHours: hours.max,
     germanLevel: german.level,

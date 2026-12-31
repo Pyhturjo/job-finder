@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DeleteDataForm } from "@/components/delete-data-form";
 import { PageFrame } from "@/components/page-frame";
 import { SettingsForm } from "@/components/settings-form";
-import { linkStyle } from "@/components/styles";
+import { cardStyle, linkStyle } from "@/components/styles";
 import { getProfile } from "@/server/profile";
 import { getPageDb } from "@/server/request-db";
 
@@ -16,9 +16,11 @@ export default async function SettingsPage() {
       title="Settings"
       intro="The jobs list uses these when you choose “Only jobs that fit my settings”."
     >
-      <SettingsForm profile={profile} />
+      <div className={`max-w-3xl ${cardStyle}`}>
+        <SettingsForm profile={profile} />
+      </div>
 
-      <section aria-labelledby="data" className="mt-12 max-w-2xl border-t border-slate-200 pt-6">
+      <section aria-labelledby="data" className={`mt-5 max-w-3xl ${cardStyle}`}>
         <h2 id="data" className="text-lg font-semibold">
           My data
         </h2>

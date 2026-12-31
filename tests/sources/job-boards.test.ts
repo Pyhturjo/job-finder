@@ -49,7 +49,7 @@ describe("Arbeitsagentur", () => {
       company: "Beispiel Software GmbH",
       location: "Nürnberg, Mittelfranken",
       isInGermany: true,
-      isRemote: null,
+      workplace: null,
       url: "https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1000000001-S",
       postedAt: new Date("2026-12-11"),
     });
@@ -72,7 +72,7 @@ describe("workingstudentjobs.de", () => {
   it("reads the facts and leaves out a job with an unsafe link", () => {
     expect(page.broken).toBe(1);
     expect(page.jobs[0]).toMatchObject({
-      source: "workingstudentjobs", company: "Beispiel GmbH", location: "Munich", isRemote: true,
+      source: "workingstudentjobs", company: "Beispiel GmbH", location: "Munich", workplace: "remote",
       minHours: 15, maxHours: 20, url: "https://www.workingstudentjobs.de/apply/a1?ref=job-finder",
       known: { german: { level: "C1", source: "stated" }, needsEnrolment: true },
     });
@@ -82,7 +82,7 @@ describe("workingstudentjobs.de", () => {
 
   it("does not count a thesis as a working student job", () => {
     expect(page.jobs[1]).toMatchObject({
-      employmentType: null, isRemote: null, company: "Company not stated",
+      employmentType: null, workplace: "hybrid", company: "Company not stated",
       known: { german: { level: "none", source: "stated" }, needsEnrolment: null },
     });
   });

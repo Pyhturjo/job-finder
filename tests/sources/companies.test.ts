@@ -68,11 +68,11 @@ it("Recruitee: reads hours, and finds the place in Germany", () => {
   const feed = readRecruitee(recruitee, "Beispiel");
   expect(feed.broken).toBe(1);
   expect(feed.jobs[0]).toMatchObject({
-    location: "Berlin", isInGermany: true, isRemote: null, minHours: 16, maxHours: 20,
+    location: "Berlin", isInGermany: true, workplace: "hybrid", minHours: 16, maxHours: 20,
     postedAt: new Date("2026-12-31T08:41:59Z"),
   });
   expect(feed.jobs[1]).toMatchObject({
-    isInGermany: false, isRemote: false, minHours: null, maxHours: null,
+    isInGermany: false, workplace: "onsite", minHours: null, maxHours: null,
   });
 });
 
@@ -88,18 +88,18 @@ it("Greenhouse: turns the text back into HTML and reads the job type", () => {
 it("Lever: joins the parts of the post and reads the country", () => {
   const feed = readLever(lever, "Beispiel");
   expect(feed.broken).toBe(1);
-  expect(feed.jobs[0]).toMatchObject({ isInGermany: true, isRemote: null, location: "Munich" });
+  expect(feed.jobs[0]).toMatchObject({ isInGermany: true, workplace: "hybrid", location: "Munich" });
   expect(htmlToText(feed.jobs[0].descriptionHtml)).toBe(
     "Your role\n\nYour mission\n\n• Build reports with Python\n\nApply now",
   );
-  expect(feed.jobs[1]).toMatchObject({ isInGermany: false, isRemote: false });
+  expect(feed.jobs[1]).toMatchObject({ isInGermany: false, workplace: "onsite" });
 });
 
 it("Ashby: leaves out unlisted jobs and does not call hybrid jobs remote", () => {
   const feed = readAshby(ashby, "Beispiel");
   expect(feed).toMatchObject({ broken: 1, jobs: [{ title: "Frontend Intern" }] });
   expect(feed.jobs[0]).toMatchObject({
-    location: "London | Berlin", isInGermany: true, isRemote: null, employmentType: "Intern",
+    location: "London | Berlin", isInGermany: true, workplace: "hybrid", employmentType: "Intern",
   });
 });
 

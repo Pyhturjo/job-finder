@@ -39,7 +39,7 @@ describe("SmartRecruiters", () => {
     expect(feed.jobs).toEqual([
       expect.objectContaining({
         source: "smartrecruiters", company: "Beispiel AG", location: "Reutlingen",
-        isInGermany: true, isRemote: null, descriptionHtml: "<h3>Aufgaben</h3><p>Python</p>",
+        isInGermany: true, workplace: null, descriptionHtml: "<h3>Aufgaben</h3><p>Python</p>",
         postedAt: new Date("2026-12-01T10:00:00Z"),
       }),
     ]);

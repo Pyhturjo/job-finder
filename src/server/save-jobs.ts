@@ -10,7 +10,7 @@ type NewJob = typeof jobs.$inferInsert;
 // When a job is already saved, only these columns get new values. Everything
 // else stays, such as "hidden" and the day we first saw the job.
 const refreshed = [
-  "companyId", "title", "locationRaw", "city", "isRemote", "url", "descriptionHtml", "descriptionText",
+  "companyId", "title", "locationRaw", "city", "workplace", "url", "descriptionHtml", "descriptionText",
   "language", "jobKind", "isSoftware", "minHours", "maxHours", "germanLevel", "germanSource",
   "needsEnrolment", "minSemestersLeft", "skills", "postedAt", "deadlineAt", "lastSeenAt",
   "closedAt",

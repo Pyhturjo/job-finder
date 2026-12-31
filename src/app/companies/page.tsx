@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { FollowCompanyForm } from "@/components/follow-company-form";
 import { PageFrame } from "@/components/page-frame";
-import { linkStyle, quietButtonStyle } from "@/components/styles";
+import { cardStyle, focusStyle, linkStyle, quietButtonStyle } from "@/components/styles";
 import { formatTime, sourceLabels } from "@/lib/labels";
 import { careersPage, starterCompanies } from "@/lib/sources/companies";
 import { listCompanies } from "@/server/companies";
@@ -22,7 +22,9 @@ export default async function CompaniesPage() {
       title="Companies"
       intro="Follow a company to get jobs from its own careers page. This works for pages on Personio, Recruitee, Greenhouse, Lever, Ashby and SmartRecruiters. From SmartRecruiters, only student software jobs are saved, because its companies are very big."
     >
-      <FollowCompanyForm />
+      <div className={cardStyle}>
+        <FollowCompanyForm />
+      </div>
 
       {rows.length === 0 && (
         <p className="mt-6">
@@ -38,18 +40,18 @@ export default async function CompaniesPage() {
         </form>
       )}
 
-      <ul className="mt-8 divide-y divide-slate-200 border-y border-slate-200 empty:hidden">
+      <ul className="mt-6 grid gap-3 empty:hidden lg:grid-cols-2">
         {rows.map(({ company, openJobs }) => (
           <li
             key={company.id}
-            className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 py-4"
+            className={`flex flex-wrap items-start justify-between gap-x-6 gap-y-3 ${cardStyle}`}
           >
             <div className="min-w-0">
-              <p className="font-medium break-words">
+              <p className="text-lg font-semibold break-words">
                 {company.name}
-                {!company.active && <span className="text-slate-600"> (paused)</span>}
+                {!company.active && <span className="text-muted"> (paused)</span>}
               </p>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-muted">
                 <a
                   href={careersPage(company)}
                   target="_blank"
@@ -82,7 +84,7 @@ export default async function CompaniesPage() {
                 </button>
               </form>
               <details className="text-sm">
-                <summary className="cursor-pointer py-1.5" aria-label={`Remove ${company.name}`}>
+                <summary className={`flex min-h-11 items-center px-2 text-muted hover:text-ink ${focusStyle}`} aria-label={`Remove ${company.name}`}>
                   Remove
                 </summary>
                 <form action={unfollowCompany} className="mt-1 max-w-48">

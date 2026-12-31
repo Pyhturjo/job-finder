@@ -3,7 +3,7 @@ import Link from "next/link";
 import { JobFilterForm } from "@/components/job-filter-form";
 import { JobList } from "@/components/job-list";
 import { PageFrame } from "@/components/page-frame";
-import { linkStyle } from "@/components/styles";
+import { cardStyle, linkStyle, quietButtonStyle } from "@/components/styles";
 import { countActiveFilters, jobsUrl, readFilters } from "@/lib/job-filters";
 import { MAX_AGE_DAYS } from "@/server/job-age";
 import { countJobs, listFilterOptions, listJobs } from "@/server/jobs";
@@ -27,7 +27,7 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
     <PageFrame title="Jobs">
       <JobFilterForm filters={filters} {...options} />
 
-      <p role="status" className="mt-6 mb-3 text-sm text-slate-600">
+      <p role="status" className="mt-4 mb-3 text-sm text-muted">
         {total === 1 ? "1 job" : `${total} jobs`}, newest first
         {oldAndLeftOut > 0 && (
           <>
@@ -51,7 +51,7 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
       {rows.length > 0 && <JobList jobs={rows} />}
 
       {rows.length === 0 && isFiltered && (
-        <p>
+        <p className={cardStyle}>
           No job matches your search.{" "}
           <Link href="/jobs" className={linkStyle}>
             Clear all filters
@@ -59,7 +59,7 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
         </p>
       )}
       {rows.length === 0 && !isFiltered && (
-        <p>
+        <p className={cardStyle}>
           {counts.all === 0 ? "No jobs are saved yet. " : "No student software jobs were found yet. "}
           <Link href="/" className={linkStyle}>
             Fetch jobs
@@ -73,9 +73,9 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
       )}
 
       {pages > 1 && (
-        <nav aria-label="Pages" className="mt-6 flex items-center gap-4">
+        <nav aria-label="Pages" className="mt-6 flex items-center justify-center gap-4">
           {page > 1 && (
-            <Link href={jobsUrl({ ...filters, page: page - 1 })} className={linkStyle}>
+            <Link href={jobsUrl({ ...filters, page: page - 1 })} className={quietButtonStyle}>
               Previous
             </Link>
           )}
@@ -83,7 +83,7 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
             Page {page} of {pages}
           </span>
           {page < pages && (
-            <Link href={jobsUrl({ ...filters, page: page + 1 })} className={linkStyle}>
+            <Link href={jobsUrl({ ...filters, page: page + 1 })} className={quietButtonStyle}>
               Next
             </Link>
           )}

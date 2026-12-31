@@ -85,14 +85,16 @@ describe("jobs list", () => {
 
   it("filters by every field", async () => {
     await addJob({
-      title: "A", city: "Berlin", isRemote: true, germanLevel: "none", minHours: 10,
+      title: "A", city: "Berlin", workplace: "remote", germanLevel: "none", minHours: 10,
       skills: ["React"], source: "lever",
     });
     await addJob({ title: "B", city: "Bonn", germanLevel: "B2", minHours: 20 });
     await addJob({ title: "C 100%", germanLevel: null, descriptionText: "We use React" });
 
     expect(await titles({ city: "Berlin" })).toEqual(["A"]);
-    expect(await titles({ remote: "yes" })).toEqual(["A"]);
+    expect(await titles({ workplace: "remote" })).toEqual(["A"]);
+    expect(await titles({ workplace: "hybrid" })).toEqual([]);
+    expect(await titles({ workplace: "unknown" })).not.toContain("A");
     expect(await titles({ skill: "React" })).toEqual(["A"]);
     expect(await titles({ source: "lever" })).toEqual(["A"]);
     expect(await titles({ german: "none" })).toEqual(["A"]);
@@ -113,7 +115,7 @@ describe("jobs list", () => {
       cities: ["Berlin"], germanLevel: "B1", maxHours: 16, acceptRemote: true,
     });
     await addJob({ title: "Fits", city: "Berlin", germanLevel: "A2", minHours: 10 });
-    await addJob({ title: "Remote", city: "Bonn", isRemote: true });
+    await addJob({ title: "Remote", city: "Bonn", workplace: "remote" });
     await addJob({ title: "Not stated" });
     await addJob({ title: "Wrong city", city: "Bonn" });
     await addJob({ title: "Too much German", city: "Berlin", germanLevel: "C1" });
@@ -271,6 +273,7 @@ describe("fetching from companies", () => {
       database.db,
       makeHttp(async (url) => {
         if (url.includes("arbeitsagentur")) return { maxErgebnisse: 0 };
+        if (url.includes("workingstudentjobs")) return { data: [], links: {} };
         if (url.includes("arbeitnow")) return { ...arbeitnow, links: { next: null } };
         if (url.includes("/alt?")) throw new HttpError(404);
         return lever;
@@ -280,6 +283,7 @@ describe("fetching from companies", () => {
     expect(results.map((result) => [result.name, result.new, result.error !== null])).toEqual([
       ["Arbeitnow", 2, false],
       ["Arbeitsagentur", 0, false],
+      ["workingstudentjobs.de", 0, false],
       ["Alt", 0, true],
       ["Beispiel", 1, false],
     ]);

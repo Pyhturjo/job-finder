@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { applicationStatuses, jobSources, languageLevels } from "@/db/schema";
+import { applicationStatuses, jobSources, languageLevels, workplaces } from "@/db/schema";
 
 export const shownJobs = ["software", "student", "internship", "all", "hidden"] as const;
 export const germanFilters = ["none", ...languageLevels, "unknown"] as const;
+export const workplaceFilters = [...workplaces, "unknown"] as const;
 export const hourFilters = ["10", "15", "20"] as const;
 
 // A wrong value in the page address is ignored, so an old link still works.
@@ -15,7 +16,7 @@ const filterSchema = z.object({
   show: z.enum(shownJobs).catch("software").default("software"),
   status: choice(applicationStatuses),
   city: words,
-  remote: choice(["yes"]),
+  workplace: choice(workplaceFilters),
   german: choice(germanFilters),
   hours: choice(hourFilters),
   skill: words,

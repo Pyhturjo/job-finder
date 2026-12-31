@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseJob } from "@/lib/parse";
 import { readDeadline } from "@/lib/parse/deadline";
 import { isSameJob, type JobIdentity } from "@/lib/parse/duplicates";
-import { readCity, readIsInGermany, readRemote } from "@/lib/parse/place";
+import { readCity, readIsInGermany, readWorkplace } from "@/lib/parse/place";
 import { readSkills } from "@/lib/parse/skills";
 import { readMinSemestersLeft, readNeedsEnrolment } from "@/lib/parse/student-rules";
 
@@ -69,14 +69,21 @@ describe("readIsInGermany", () => {
   ])("%s -> %s", (location, answer) => expect(readIsInGermany(location)).toBe(answer));
 });
 
-describe("readRemote", () => {
-  it("knows yes, no and not stated", () => {
-    expect(readRemote("Working Student (Remote)", "Berlin", "")).toBe(true);
-    expect(readRemote("Working Student", "Berlin", "Work 100% remote")).toBe(true);
-    expect(readRemote("Werkstudent", "Berlin", "Leider kein Homeoffice")).toBe(false);
-    expect(readRemote("Werkstudent", "Berlin", "Ein tolles Team")).toBeNull();
-    expect(readRemote("Student (hybrid / remote)", "Berlin", "")).toBeNull();
-    expect(readRemote("Remote Sensing Student", "Berlin", "")).toBeNull();
+describe("readWorkplace", () => {
+  it.each<[string, string, string, string | null]>([
+    ["Working Student (Remote)", "Berlin", "", "remote"],
+    ["Working Student", "Berlin", "Work 100% remote", "remote"],
+    ["Student (hybrid / remote)", "Berlin", "", "hybrid"],
+    ["Werkstudent", "Berlin", "Flexible Arbeitszeiten und mobiles Arbeiten", "hybrid"],
+    ["Werkstudent", "Berlin", "Zwei Tage Homeoffice pro Woche", "hybrid"],
+    ["Working Student", "Berlin", "We offer a hybrid work model", "hybrid"],
+    ["Werkstudent", "Berlin", "Leider kein Homeoffice", "onsite"],
+    ["Werkstudent", "Berlin", "Eigeninitiative und Anwesenheit vor Ort in München", "onsite"],
+    ["Werkstudent", "Berlin", "Ein tolles Team", null],
+    ["Werkstudent", "Berlin", "Software für hybride Antriebe und Hybrid Cloud", null],
+    ["Remote Sensing Student", "Berlin", "", null],
+  ])("%s, %s: %s", (title, city, text, expected) => {
+    expect(readWorkplace(title, city, text)).toBe(expected);
   });
 });
 
@@ -146,7 +153,7 @@ it("parseJob reads a whole post", () => {
   const result = parseJob({
     title: "Werkstudent (m/w/d) Webentwicklung",
     location: "Munich, Germany",
-    isRemote: null,
+    workplace: null,
     employmentType: null,
     tags: [],
     minHours: null,
@@ -165,7 +172,7 @@ it("parseJob reads a whole post", () => {
     jobKind: "student",
     isSoftware: true,
     city: "München",
-    isRemote: null,
+    workplace: null,
     minHours: 15,
     maxHours: 20,
     germanLevel: "B2",
@@ -181,7 +188,7 @@ it("parseJob trusts hours from the source more than the text", () => {
   const result = parseJob({
     title: "Working Student",
     location: null,
-    isRemote: null,
+    workplace: null,
     employmentType: null,
     tags: [],
     minHours: 10,

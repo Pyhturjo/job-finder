@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { Icon } from "@/components/icons";
+import { JobFacts } from "@/components/job-facts";
 import { JobText } from "@/components/job-text";
 import { NotesForm } from "@/components/notes-form";
 import { StatusForm } from "@/components/status-form";
-import { buttonStyle, linkStyle, quietButtonStyle } from "@/components/styles";
-import {
-  formatDate, formatGerman, formatHours, formatRemote, formatTime, sourceLabels, statusLabels,
-} from "@/lib/labels";
+import { buttonStyle, cardStyle, linkStyle } from "@/components/styles";
+import { formatDate, formatTime, sourceLabels, statusLabels } from "@/lib/labels";
 import { htmlToBlocks } from "@/lib/parse/blocks";
 import { getJob } from "@/server/jobs";
 import { getPageDb } from "@/server/request-db";
@@ -32,106 +33,133 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
   const { job, application, events, copies } = saved;
 
   const facts: [string, string][] = [
-    ["City", job.city ?? "not stated"],
-    ["Remote", formatRemote(job.isRemote)],
-    ["Hours", formatHours(job.minHours, job.maxHours)],
-    ["German level", formatGerman({ level: job.germanLevel, source: job.germanSource })],
     ["Enrolment needed", job.needsEnrolment ? "yes" : "not stated"],
     ["Semesters left", job.minSemestersLeft ? `at least ${job.minSemestersLeft}` : "not stated"],
     ["Deadline", formatDate(job.deadlineAt)],
     ["Posted", formatDate(job.postedAt)],
-    ["Skills", job.skills.join(", ") || "none found"],
   ];
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-2xl font-bold break-words">{job.title}</h1>
-      <p className="mt-1 text-lg">{job.companyName}</p>
+    <main className="mx-auto max-w-6xl px-4 pt-6 pb-12">
+      <Link href="/jobs" className={`text-sm ${linkStyle}`}>
+        All jobs
+      </Link>
+      <h1 className="mt-3 max-w-4xl text-3xl leading-tight font-semibold tracking-tight break-words">
+        {job.title}
+      </h1>
+      <p className="mt-1 mb-4 text-lg">{job.companyName}</p>
+      <JobFacts job={job} />
+      {job.germanSource === "guessed" && (
+        <p className="mt-2 text-sm text-muted">
+          The post needs German but does not name a level, so B2 is a guess.
+        </p>
+      )}
       {job.closedAt && (
-        <p className="mt-2 font-medium text-red-700">
+        <p className="mt-3 font-medium text-red-700">
           This job is closed since {formatDate(job.closedAt)}.
         </p>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        {job.url && (
-          <a href={job.url} target="_blank" rel="noreferrer" className={buttonStyle}>
-            Open and apply
-          </a>
-        )}
-        <StatusForm jobId={job.id} status={application?.status ?? "new"} jobTitle={job.title} />
-        <form action={changeHidden}>
-          <input type="hidden" name="jobId" value={job.id} />
-          <input type="hidden" name="hidden" value={job.hidden ? "no" : "yes"} />
-          <button type="submit" className={quietButtonStyle}>
-            {job.hidden ? "Show in the list again" : "Hide this job"}
-          </button>
-        </form>
-      </div>
+      <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div className="space-y-5 lg:order-last">
+          <section aria-label="Apply" className={`space-y-3 ${cardStyle}`}>
+            {job.url && (
+              <a
+                href={job.url}
+                target="_blank"
+                rel="noreferrer"
+                className={`w-full ${buttonStyle}`}
+              >
+                Open and apply
+                <Icon name="out" />
+              </a>
+            )}
+            <StatusForm jobId={job.id} status={application?.status ?? "new"} jobTitle={job.title} />
+            <form action={changeHidden}>
+              <input type="hidden" name="jobId" value={job.id} />
+              <input type="hidden" name="hidden" value={job.hidden ? "no" : "yes"} />
+              <button type="submit" className={`text-sm ${linkStyle}`}>
+                {job.hidden ? "Show in the list again" : "Hide this job"}
+              </button>
+            </form>
+          </section>
 
-      <dl className="mt-6 grid gap-x-8 gap-y-3 border-y border-slate-200 py-4 sm:grid-cols-2 lg:grid-cols-3">
-        {facts.map(([label, value]) => (
-          <div key={label}>
-            <dt className="text-sm text-slate-600">{label}</dt>
-            <dd className={value === "not stated" ? "text-slate-600" : "font-medium"}>{value}</dd>
+          <dl className={`grid grid-cols-2 gap-3 ${cardStyle}`}>
+            {facts.map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-sm text-muted">{label}</dt>
+                <dd className={value === "not stated" ? "text-muted" : "font-medium"}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className={cardStyle}>
+            <NotesForm jobId={job.id} notes={application?.notes ?? ""} />
           </div>
-        ))}
-      </dl>
-      {job.germanSource === "guessed" && (
-        <p className="mt-2 text-sm text-slate-600">
-          The post is in German but does not name a level, so B2 is a guess.
-        </p>
-      )}
+        </div>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <section aria-labelledby="post">
-          <h2 id="post" className="mb-3 text-xl font-semibold">
-            The post
-          </h2>
-          {job.source === "workingstudentjobs" && (
-            <p className="mb-3 text-sm text-slate-600">
-              workingstudentjobs.de shares only these facts. Press &quot;Open and apply&quot; to
-              read the whole post.
-            </p>
-          )}
-          <JobText blocks={htmlToBlocks(job.descriptionHtml)} language={job.language} />
-        </section>
-
-        <div className="space-y-8">
-          <NotesForm jobId={job.id} notes={application?.notes ?? ""} />
-
-          <section aria-labelledby="history">
-            <h2 id="history" className="font-semibold">
-              History
+        <div className="space-y-5">
+          <section aria-labelledby="post" className={cardStyle}>
+            <h2 id="post" className="text-xl font-semibold">
+              The post
             </h2>
-            <ul className="mt-2 space-y-1 text-sm">
-              {events.map((event) => (
-                <li key={event.id}>
-                  {formatTime(event.happenedAt)}: {statusLabels[event.toStatus]}
-                </li>
-              ))}
-              <li>{formatTime(job.firstSeenAt)}: Added to Job Finder</li>
-            </ul>
+            {job.skills.length > 0 && (
+              <ul aria-label="Skills" className="mt-3 flex flex-wrap gap-2">
+                {job.skills.map((skill) => (
+                  <li
+                    key={skill}
+                    className="rounded-md bg-brand-soft px-2 py-1 text-sm font-medium text-brand-dark"
+                  >
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {job.source === "workingstudentjobs" && (
+              <p className="mt-3 text-sm text-muted">
+                workingstudentjobs.de shares only these facts. Press &quot;Open and apply&quot; to
+                read the whole post.
+              </p>
+            )}
+            <div className="mt-4">
+              <JobText blocks={htmlToBlocks(job.descriptionHtml)} language={job.language} />
+            </div>
           </section>
 
-          <section aria-labelledby="sources">
-            <h2 id="sources" className="font-semibold">
-              Found on
-            </h2>
-            <ul className="mt-2 space-y-1 text-sm">
-              {[job, ...copies].map((copy) => (
-                <li key={copy.id}>
-                  {copy.url ? (
-                    <a href={copy.url} target="_blank" rel="noreferrer" className={linkStyle}>
-                      via {sourceLabels[copy.source]}
-                    </a>
-                  ) : (
-                    sourceLabels[copy.source]
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <section aria-labelledby="history" className={cardStyle}>
+              <h2 id="history" className="font-semibold">
+                History
+              </h2>
+              <ul className="mt-2 space-y-1 text-sm">
+                {events.map((event) => (
+                  <li key={event.id}>
+                    {formatTime(event.happenedAt)}: {statusLabels[event.toStatus]}
+                  </li>
+                ))}
+                <li>{formatTime(job.firstSeenAt)}: Added to Job Finder</li>
+              </ul>
+            </section>
+
+            <section aria-labelledby="sources" className={cardStyle}>
+              <h2 id="sources" className="font-semibold">
+                Found on
+              </h2>
+              <ul className="mt-2 space-y-1 text-sm">
+                {[job, ...copies].map((copy) => (
+                  <li key={copy.id}>
+                    {copy.url ? (
+                      <a href={copy.url} target="_blank" rel="noreferrer" className={linkStyle}>
+                        {sourceLabels[copy.source]}
+                      </a>
+                    ) : (
+                      sourceLabels[copy.source]
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
         </div>
       </div>
     </main>

@@ -5,6 +5,7 @@ import {
 import type { Database } from "@/db/client";
 import { applicationEvents, applications, germanLevels, jobs } from "@/db/schema";
 import type { JobFilters } from "@/lib/job-filters";
+import type { JobStatus } from "@/lib/labels";
 import { isRecent, jobDate } from "./job-age";
 import type { Profile } from "./profile";
 
@@ -37,6 +38,17 @@ export async function countJobs(db: Database): Promise<JobCounts> {
   return { all, student, studentSoftware };
 }
 
+// How many jobs have each status, for the start page.
+export async function countByStatus(db: Database): Promise<Partial<Record<JobStatus, number>>> {
+  const rows = await db
+    .select({ status: applications.status, total: count() })
+    .from(applications)
+    .innerJoin(jobs, eq(jobs.id, applications.jobId))
+    .where(and(isNull(jobs.mainJobId), eq(jobs.hidden, false)))
+    .groupBy(applications.status);
+  return Object.fromEntries(rows.map((row) => [row.status, row.total]));
+}
+
 // "B1" keeps every job that needs B1 or less. Jobs that don't state a level
 // stay too, because they may fit.
 function needsAtMost(level: (typeof germanLevels)[number]): SQL | undefined {
@@ -55,7 +67,7 @@ function fitsProfile(profile: Profile): SQL | undefined {
       ? or(
           isNull(jobs.city),
           inArray(jobs.city, cities),
-          acceptRemote ? eq(jobs.isRemote, true) : undefined,
+          acceptRemote ? eq(jobs.workplace, "remote") : undefined,
         )
       : undefined,
     germanLevel ? needsAtMost(germanLevel) : undefined,
@@ -100,7 +112,9 @@ function toCondition(filters: JobFilters, profile: Profile): SQL | undefined {
     filters.q ? matchesSearch(filters.q) : undefined,
     filters.status ? eq(status, filters.status) : undefined,
     filters.city ? eq(jobs.city, filters.city) : undefined,
-    filters.remote ? eq(jobs.isRemote, true) : undefined,
+    filters.workplace === "unknown"
+      ? isNull(jobs.workplace)
+      : filters.workplace && eq(jobs.workplace, filters.workplace),
     german === "unknown" ? isNull(jobs.germanLevel) : undefined,
     german === "none" ? eq(jobs.germanLevel, "none") : undefined,
     german && german !== "unknown" && german !== "none" ? needsAtMost(german) : undefined,
@@ -137,7 +151,7 @@ export async function listJobs(db: Database, filters: JobFilters, profile: Profi
       title: jobs.title,
       companyName: jobs.companyName,
       city: jobs.city,
-      isRemote: jobs.isRemote,
+      workplace: jobs.workplace,
       minHours: jobs.minHours,
       maxHours: jobs.maxHours,
       germanLevel: jobs.germanLevel,

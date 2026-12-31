@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { filledOnly, filledText, httpsLink, readWorkplace } from "./fields";
+import { filledOnly, filledText, httpsLink, readWorkplaceField } from "./fields";
 import { firstThatExists, type Http } from "./http";
 import { type JobFeed, readItems } from "./read-items";
 
@@ -39,7 +39,7 @@ export function readLever(json: unknown, company: string): JobFeed {
       // The country is about the first place only, so other places need a look.
       isInGermany:
         posting.country === "DE" ? true : posting.country && hasOnePlace ? false : null,
-      isRemote: readWorkplace(posting.workplaceType),
+      workplace: readWorkplaceField(posting.workplaceType),
       url: posting.hostedUrl,
       descriptionHtml: [posting.description, ...lists, posting.additional].join(""),
       employmentType: commitment ?? null,

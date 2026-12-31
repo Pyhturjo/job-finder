@@ -2,18 +2,19 @@
 
 import { useState } from "react";
 import { searchLinks } from "@/lib/search-links";
-import { fieldStyle, labelStyle, quietButtonStyle } from "./styles";
+import { Icon } from "./icons";
+import { cardStyle, fieldStyle, labelStyle, quietButtonStyle } from "./styles";
 
 export function SearchElsewhere({ cities }: { cities: string[] }) {
   const [words, setWords] = useState("Werkstudent Software");
   const [city, setCity] = useState(cities[0] ?? "");
 
   return (
-    <section aria-labelledby="search-elsewhere" className="mb-10 max-w-2xl">
+    <section aria-labelledby="search-elsewhere" className={cardStyle}>
       <h2 id="search-elsewhere" className="text-xl font-semibold">
         1. Find a job on LinkedIn or Indeed
       </h2>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <div className="mt-4 grid gap-3">
         <label className={labelStyle}>
           Words, for example with a skill
           <input
@@ -39,16 +40,17 @@ export function SearchElsewhere({ cities }: { cities: string[] }) {
           </datalist>
         </label>
       </div>
-      <p className="mt-3 flex flex-wrap gap-3">
+      <p className="mt-4 grid gap-2">
         {searchLinks(words.trim(), city.trim()).map(({ name, url }) => (
           <a
             key={name}
             href={url}
             target="_blank"
             rel="noreferrer"
-            className={`inline-block ${quietButtonStyle}`}
+            className={quietButtonStyle}
           >
             Search on {name}
+            <Icon name="out" className="size-4" />
           </a>
         ))}
       </p>
