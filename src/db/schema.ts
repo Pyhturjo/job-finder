@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import type { CvChoices, CvContent } from "@/lib/tailor";
 import {
   type AnyPgColumn,
   boolean,
@@ -6,6 +7,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -207,6 +209,13 @@ export const profile = pgTable(
     degree: text("degree"),
     expectedGraduation: date("expected_graduation"),
     enrolledFrom: date("enrolled_from"),
+    // For the top of the CV and the letter. These never leave this computer.
+    fullName: text("full_name"),
+    email: text("email"),
+    phone: text("phone"),
+    address: text("address"),
+    links: text("links").array().notNull().default([]),
+    availableFrom: date("available_from"),
   },
   (table) => [check("profile_only_one_row", sql`${table.id} = 1`)],
 );
@@ -231,4 +240,41 @@ export const cvItems = pgTable(
     sortOrder: integer("sort_order").notNull().default(0),
   },
   (table) => [index("cv_items_kind").on(table.kind, table.sortOrder)],
+);
+
+export const documentLanguages = ["en", "de"] as const;
+
+// The CV you made for one job. "content" is exactly what the PDF shows.
+export const cvVersions = pgTable(
+  "cv_versions",
+  {
+    id: id(),
+    createdAt: createdAt(),
+    updatedAt: time("updated_at").notNull().defaultNow(),
+    jobId: integer("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    language: text("language", { enum: documentLanguages }).notNull(),
+    content: jsonb("content").$type<CvContent>().notNull(),
+    changes: jsonb("changes").$type<CvChoices>().notNull(),
+    keywordBefore: integer("keyword_before").notNull(),
+    keywordAfter: integer("keyword_after").notNull(),
+    pages: integer("pages").notNull(),
+  },
+  (table) => [unique("cv_versions_job_language").on(table.jobId, table.language)],
+);
+
+export const coverLetters = pgTable(
+  "cover_letters",
+  {
+    id: id(),
+    createdAt: createdAt(),
+    updatedAt: time("updated_at").notNull().defaultNow(),
+    jobId: integer("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    language: text("language", { enum: documentLanguages }).notNull(),
+    body: text("body").notNull(),
+  },
+  (table) => [unique("cover_letters_job_language").on(table.jobId, table.language)],
 );

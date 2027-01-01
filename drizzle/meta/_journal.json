@@ -43,6 +43,13 @@
       "when": 1798794122919,
       "tag": "0005_nice_skills",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798794767506,
+      "tag": "0006_documents",
+      "breakpoints": true
     }
   ]
 }

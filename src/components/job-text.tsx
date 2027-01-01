@@ -1,26 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { noTranslator, withTranslator } from "@/lib/browser-translator";
 import type { TextBlock } from "@/lib/parse/blocks";
 import { translateBlocks } from "@/lib/translate-blocks";
 import { hintStyle, quietButtonStyle } from "./styles";
-
-// Chrome and Edge can translate on the computer itself, for free. TypeScript
-// does not know this feature yet, so we describe the part we use.
-type BrowserTranslator = {
-  translate: (text: string) => Promise<string>;
-  destroy: () => void;
-};
-type TranslatorFeature = {
-  create: (options: {
-    sourceLanguage: string;
-    targetLanguage: string;
-    signal: AbortSignal;
-    monitor: (monitor: EventTarget) => void;
-  }) => Promise<BrowserTranslator>;
-};
-
-const MAX_WAIT_MS = 5 * 60_000;
 
 function Blocks({ blocks }: { blocks: TextBlock[] }) {
   return blocks.map((block, index) => {
@@ -42,9 +26,13 @@ function Blocks({ blocks }: { blocks: TextBlock[] }) {
   });
 }
 
-type Props = { blocks: TextBlock[]; language: "de" | "en" | null };
+type Props = { blocks: TextBlock[]; language: "de" | "en" | null; emptyText?: string };
 
-export function JobText({ blocks, language }: Props) {
+export function JobText({
+  blocks,
+  language,
+  emptyText = "This post has no text. Open the original post to read it.",
+}: Props) {
   const [english, setEnglish] = useState<TextBlock[] | null>(null);
   const [showEnglish, setShowEnglish] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
@@ -52,31 +40,11 @@ export function JobText({ blocks, language }: Props) {
 
   async function translate() {
     setProblem(null);
-    const feature = (globalThis as { Translator?: TranslatorFeature }).Translator;
-    if (!feature) {
-      setProblem(
-        "This browser can't translate here. Use Chrome or Edge on a computer.",
-      );
-      return;
-    }
-
-    setProgress("Preparing the translation. The first time can take a few minutes.");
-    let translator: BrowserTranslator | null = null;
     try {
-      translator = await feature.create({
-        sourceLanguage: "de",
-        targetLanguage: "en",
-        signal: AbortSignal.timeout(MAX_WAIT_MS),
-        monitor: (monitor) =>
-          monitor.addEventListener("downloadprogress", (event) => {
-            const percent = Math.round((event as ProgressEvent).loaded * 100);
-            setProgress(`Downloading the language files: ${percent}%`);
-          }),
-      });
-      const { translate: run } = translator;
-      const result = await translateBlocks(blocks, run.bind(translator), (percent) =>
-        setProgress(`Translating: ${percent}%`),
+      const result = await withTranslator("de", "en", setProgress, (run) =>
+        translateBlocks(blocks, run, (percent) => setProgress(`Translating: ${percent}%`)),
       );
+      if (!result) return setProblem(noTranslator);
       setEnglish(result);
       setShowEnglish(true);
     } catch (error) {
@@ -85,12 +53,11 @@ export function JobText({ blocks, language }: Props) {
         "The translation did not work. You can right-click the page in Chrome and choose Translate to English.",
       );
     } finally {
-      translator?.destroy();
       setProgress(null);
     }
   }
 
-  if (blocks.length === 0) return <p>This post has no text. Open the original post to read it.</p>;
+  if (blocks.length === 0) return <p>{emptyText}</p>;
 
   const isEnglishShown = showEnglish && english !== null;
   return (

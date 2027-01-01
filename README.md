@@ -4,7 +4,7 @@ A web app that finds working student (Werkstudent) software jobs in Germany and 
 
 Student jobs in Germany have their own rules: weekly hours, German level, enrolment. Job boards hide these in the text. This app reads them from every post, so you can filter by them.
 
-**Status:** Version 1 (find and track jobs) is finished. Version 2 (match jobs with a CV) has begun. See [PROGRESS.md](PROGRESS.md).
+**Status:** Version 1 (find and track jobs) is finished. Version 2 (match jobs with a CV and write applications) is built and being tested with real jobs. See [PROGRESS.md](PROGRESS.md).
 
 ## What it does
 
@@ -17,6 +17,12 @@ Student jobs in Germany have their own rules: weekly hours, German level, enrolm
 - Lets you paste jobs from any other page
 - Keeps a master CV with everything you have done, and compares it with every job: a score from 0 to 100 with all its reasons, and the skills that are missing
 - Fills in the master CV from a PDF or Word file, on your own computer, and lets you check it before saving
+- Makes a CV for one job from the master CV: it suggests what to show first, you say yes or no to each change, and new skills, numbers, dates or language levels are refused
+- Saves that CV as a PDF with one column and real text, in English or as a German "tabellarischer Lebenslauf"
+- Writes a draft of the cover letter in English or German from your CV and the post, with gaps for what only you can know
+- Explains a German post: the facts in English, the tasks, the requirements and the exact words about the German level
+
+All of this runs on your computer, without a paid service.
 
 ## Run it on your computer
 
@@ -62,4 +68,4 @@ The tests use saved samples in `tests/fixtures` and need no internet.
 
 ## Built with
 
-Next.js, React, TypeScript, Tailwind CSS, PostgreSQL (PGlite on your own computer), Drizzle ORM, Zod and Vitest.
+Next.js, React, TypeScript, Tailwind CSS, PostgreSQL (PGlite on your own computer), Drizzle ORM, Zod, react-pdf, unpdf and Vitest. The PDFs use the font IBM Plex Sans (its license is in `assets/fonts`).

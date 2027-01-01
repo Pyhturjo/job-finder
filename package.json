@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
+    "@react-pdf/renderer": "^4.9.2",
     "drizzle-orm": "^0.45.4",
     "fast-xml-parser": "^5.12.2",
     "next": "16.5.3",

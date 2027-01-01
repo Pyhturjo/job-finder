@@ -1,31 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cache } from "react";
 import { Icon } from "@/components/icons";
 import { JobAge } from "@/components/job-age";
 import { JobFacts } from "@/components/job-facts";
 import { JobText } from "@/components/job-text";
 import { MatchReport } from "@/components/match-report";
 import { NotesForm } from "@/components/notes-form";
+import { PostHelper } from "@/components/post-helper";
 import { StatusForm } from "@/components/status-form";
-import { buttonStyle, cardStyle, linkStyle } from "@/components/styles";
+import { buttonStyle, cardStyle, linkStyle, quietButtonStyle } from "@/components/styles";
 import { formatDate, formatTime, githubListPage, sourceLabels, statusLabels } from "@/lib/labels";
 import { matchJob } from "@/lib/match";
 import { htmlToBlocks } from "@/lib/parse/blocks";
-import { getJob } from "@/server/jobs";
+import { loadJob } from "@/server/job-page";
 import { getMe } from "@/server/match";
 import { getProfile } from "@/server/profile";
 import { getPageDb } from "@/server/request-db";
 import { changeHidden } from "../actions";
-
-// The title and the page both need the job. "cache" reads it only once.
-const loadJob = cache(async (idText: string) => {
-  const id = Number(idText);
-  // PostgreSQL numbers end at 2147483647, so a bigger id can't exist.
-  if (!/^\d{1,10}$/.test(idText) || id > 2_147_483_647) return null;
-  return getJob(await getPageDb(), id);
-});
 
 export async function generateMetadata({ params }: PageProps<"/jobs/[id]">): Promise<Metadata> {
   const saved = await loadJob((await params).id);
@@ -84,6 +76,14 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
                 <Icon name="out" />
               </a>
             )}
+            <Link href={`/jobs/${job.id}/cv`} className={`w-full ${quietButtonStyle}`}>
+              <Icon name="cv" className="size-4" />
+              Tailor my CV
+            </Link>
+            <Link href={`/jobs/${job.id}/letter`} className={`w-full ${quietButtonStyle}`}>
+              <Icon name="letter" className="size-4" />
+              Cover letter
+            </Link>
             <StatusForm jobId={job.id} status={application?.status ?? "new"} jobTitle={job.title} />
             <form action={changeHidden}>
               <input type="hidden" name="jobId" value={job.id} />
@@ -110,6 +110,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
 
         <div className="space-y-5">
           <MatchReport match={match} />
+          {job.language === "de" && <PostHelper job={job} />}
           <section aria-labelledby="post" className={cardStyle}>
             <h2 id="post" className="text-xl font-semibold">
               The post

@@ -132,3 +132,8 @@ export function readSkills(text: string): string[] {
 
   return [...found].sort((a, b) => a.localeCompare(b, "en"));
 }
+
+// How a post writes a skill: "Postgres" for PostgreSQL. null: it doesn't name it.
+export function findSpelling(skill: string, text: string): string | null {
+  return matchers.find(({ name }) => name === skill)?.pattern.exec(text)?.[0] ?? null;
+}

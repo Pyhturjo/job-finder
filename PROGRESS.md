@@ -32,10 +32,21 @@
 - [x] Upload a CV (PDF or Word): the app fills in the CV page, and I check it before it is saved (tested with sample CVs)
 - [x] Task 2: match score, free and without AI: 0 to 100 for each student job, with every reason, and "Best match first" in the jobs list
 
+- [x] Task 3: Tailor my CV: suggestions with yes or no, own wording, "5 of 6 requirements shown" before and after, a warning for gaps longer than 3 months
+- [x] Task 4 and 5: English CV and German "tabellarischer Lebenslauf" as PDF
+- [x] Task 6: cover letter draft in English and German
+- [x] Task 7: German post helper
+
+### "Done when" checks for Version 2
+- [ ] 20 real jobs rated by me (strong, maybe, no) and compared with the scores
+- [x] The same job and CV don't call the AI twice: there is no AI, so nothing costs money
+- [x] Tests prove that invented skills, numbers and language levels are refused
+- [x] Both PDFs pass the PDF test with a sample CV: text can be copied in the right order, ä ö ü ß are right, one page
+- [ ] The same PDF test with my real CV
+
 ## Next task
 
-- [ ] Rate 20 real jobs myself (strong, maybe, no) and compare with the scores.
-- [ ] After that, all without paid AI: 3. Tailor my CV, 4. English PDF, 5. German PDF, 6. cover letter from a template, 7. German post helper.
+- [ ] Rate 20 real jobs, make one real CV in each language, and say what is wrong. Version 3 starts after that.
 
 ## The 20-job check
 
@@ -55,7 +66,6 @@ I learn Python for the backend first, and JavaScript, TypeScript, React and Node
 
 ## Wishes for later
 
-- **Version 2, keyword list:** for each job, list the keywords from the post in its exact words, in three groups: in the CV, have it but not shown, and missing. Missing keywords must never go into the CV.
 - **Job alert emails (later):** read the LinkedIn and Indeed job alerts from a separate mailbox, made only for them. Not started.
 - **After the last version, lessons:** explain step by step how each part was built and why, so that every part of the project can be explained. The decisions below are the material for it.
 
@@ -115,6 +125,12 @@ I learn Python for the backend first, and JavaScript, TypeScript, React and Node
 - **2027-01-01:** Related skills count: Django includes Python (full points), MySQL is close to PostgreSQL (half points). The lists are in `src/lib/match.ts`. The page never says that I have a skill that is not in my CV.
 - **2027-01-01:** When a post names fewer than three skills, the missing ones count a quarter. Otherwise a post that only says "Python" would always be at the top.
 - **2027-01-01:** Scores are not saved. They are worked out when a page opens, so they are right as soon as I change my CV or settings.
+- **2027-01-01:** Tailoring, the letter and the post helper work with fixed rules, not with AI, so they are free. They can choose, sort and check, but they can't write new sentences. I write those myself, and the app checks them.
+- **2027-01-01:** The CV for a job is saved as a copy. When the master CV changes later, the app says that the saved one is old.
+- **2027-01-01:** German texts are saved with the last German CV and used again for the next job, so each text is translated once. The translation runs in Chrome or Edge on the computer.
+- **2027-01-01:** In the English CV, job titles and names can't be changed. In the German CV they can be translated. The app can't check if a translated title is right, so I have to read it.
+- **2027-01-01:** New library: @react-pdf/renderer (free, MIT license), as planned. It makes the PDF.
+- **2027-01-01:** A photo and a birth date are not in the CV. They are optional in Germany.
 
 ## Problems
 

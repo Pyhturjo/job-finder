@@ -19,8 +19,8 @@ export function htmlToBlocks(html: string): TextBlock[] {
     const line = decodeCharacters(text).replace(/\s+/g, " ").trim();
     text = "";
     if (!line) return;
-    // Some posts type their own "•" and don't use a real list.
-    const typedItem = line.match(/^[•·▪‣]\s*(.+)$/u);
+    // Some posts type their own "•" or "- " and don't use a real list.
+    const typedItem = line.match(/^(?:[•·▪‣]\s*|[-–*]\s+)(.+)$/u);
     if (kind === "item" || typedItem) {
       const item = typedItem ? typedItem[1] : line;
       const last = blocks.at(-1);
@@ -53,4 +53,18 @@ export function htmlToBlocks(html: string): TextBlock[] {
   }
   finish();
   return blocks;
+}
+
+// The parts of a post: each heading with the texts below it. A short line right
+// before a list is a heading too, because many posts only make it bold.
+export function toSections(blocks: TextBlock[]): { heading: string; texts: string[] }[] {
+  const sections: { heading: string; texts: string[] }[] = [{ heading: "", texts: [] }];
+  for (const [index, block] of blocks.entries()) {
+    const isHeading =
+      block.type === "heading" ||
+      (block.type === "paragraph" && block.text.length < 80 && blocks[index + 1]?.type === "list");
+    if (isHeading) sections.push({ heading: block.text, texts: [] });
+    else sections[sections.length - 1].texts.push(...(block.type === "list" ? block.items : [block.text]));
+  }
+  return sections;
 }

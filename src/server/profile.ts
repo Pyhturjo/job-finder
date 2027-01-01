@@ -14,7 +14,7 @@ export async function getProfile(db: Database): Promise<Profile> {
   return created;
 }
 
-export async function saveProfile(db: Database, input: ProfileInput): Promise<void> {
+export async function saveProfile(db: Database, input: Partial<ProfileInput>): Promise<void> {
   await db
     .insert(profile)
     .values(input)

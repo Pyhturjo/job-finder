@@ -9,6 +9,7 @@ const paths = {
   settings: "M4 7h10M18 7h2M4 17h2M10 17h10M16 9a2 2 0 100-4 2 2 0 000 4zM8 19a2 2 0 100-4 2 2 0 000 4z",
   search: "M11 18a7 7 0 100-14 7 7 0 000 14zM16 16l5 5",
   cv: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6",
+  letter: "M4 6h16v12H4zM4 7l8 6 8-6",
   up: "M12 19V5M6 11l6-6 6 6",
   down: "M12 5v14M6 13l6 6 6-6",
   check: "M5 13l4 4L19 7",

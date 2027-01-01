@@ -58,3 +58,22 @@ export const profileSchema = z.object({
   expectedGraduation: optionalDate,
   enrolledFrom: optionalDate,
 });
+
+// The top of your CV.
+export const contactSchema = z.object({
+  fullName: z.string().trim().min(1, "Please fill in your name.").max(200),
+  email: z
+    .union([z.literal(""), z.email("This is not an email address.")])
+    .transform((text) => text || null),
+  phone: optionalLine,
+  address: optionalLine,
+  links: z
+    .string()
+    .max(2000)
+    .transform((text) => text.split(/\s+/).filter(Boolean))
+    .refine(
+      (links) => links.every((link) => z.url({ protocol: /^https$/ }).safeParse(link).success),
+      "Each link must start with https://",
+    ),
+  availableFrom: optionalDate,
+});

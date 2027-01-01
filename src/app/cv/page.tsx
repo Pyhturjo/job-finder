@@ -32,6 +32,10 @@ export default async function CvPage() {
           <Icon name="up" className="size-4" />
           Upload my CV
         </Link>
+        <Link href="/cv/contact" className={quietButtonStyle}>
+          <Icon name="letter" className="size-4" />
+          Name and contact details
+        </Link>
       </div>
       <div className="grid gap-5 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
         <nav aria-label="Parts of the CV" className={`lg:sticky lg:top-4 ${cardStyle}`}>

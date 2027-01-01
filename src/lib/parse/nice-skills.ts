@@ -1,4 +1,4 @@
-import { htmlToBlocks } from "./blocks";
+import { htmlToBlocks, toSections } from "./blocks";
 import { readSkills } from "./skills";
 import { wholeWord } from "./words";
 
@@ -31,17 +31,11 @@ export function readNiceSkills(title: string, html: string, skills: string[]): s
   if (skills.length === 0) return [];
   let must = `${title}\n`;
   let nice = "";
-  let isNiceSection = false;
 
-  const blocks = htmlToBlocks(html);
-  for (const [index, block] of blocks.entries()) {
-    const isHeading =
-      block.type === "heading" ||
-      (block.type === "paragraph" && block.text.length < 80 && blocks[index + 1]?.type === "list");
-    if (isHeading) isNiceSection = niceSentence.test(block.text) || niceFromHere.test(block.text);
-
-    for (const text of block.type === "list" ? block.items : [block.text]) {
-      const parts = split(text, isNiceSection);
+  for (const { heading, texts } of toSections(htmlToBlocks(html))) {
+    const isNice = niceSentence.test(heading) || niceFromHere.test(heading);
+    for (const text of [heading, ...texts]) {
+      const parts = split(text, isNice);
       must += parts.must;
       nice += parts.nice;
     }

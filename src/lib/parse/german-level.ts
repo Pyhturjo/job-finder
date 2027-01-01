@@ -177,6 +177,16 @@ function splitSentences(text: string): string[] {
 const usesGerman =
   /(?<!\p{L})(?:speak|(?:communicat\p{L}*|work|proficien\p{L}*|skills)\s+in)\s+(?:both\s+)?(?:english\s+(?:and|&)\s+)?german(?=\s*(?:$|[,;)]|(?:and|&)\s+english))/iu;
 
+// The sentence of the post that names the German level, in its own words.
+export function findGermanSentence(text: string, level: GermanLevel | null): string | null {
+  const sentences = text.split(/\n|(?<=[.!?•])\s/u).map((sentence) => sentence.replace(/^[\s•·▪‣*–-]+/u, "").trim());
+  return (
+    sentences.find((sentence) => readSentence(sentence).some((found) => found.level === level)) ??
+    sentences.find((sentence) => usesGerman.test(sentence)) ??
+    null
+  );
+}
+
 export function readGermanLevel(
   text: string,
   language: PostLanguage | null,
