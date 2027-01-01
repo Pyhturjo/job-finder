@@ -1,6 +1,7 @@
 import { and, desc, inArray, isNotNull, isNull } from "drizzle-orm";
 import { type Database, getDb } from "@/db/client";
 import { fetchRuns } from "@/db/schema";
+import { isCopyWaiting } from "./copy-data";
 import { fetchAll, type FetchResult } from "./fetch-jobs";
 
 export type FetchStatus = {
@@ -71,5 +72,8 @@ export function startFetch(): void {
 
 export async function startFetchIfDue(): Promise<void> {
   if (runner.isRunning) return;
-  if (isDue(await lastGoodFetch(await getDb()), runner.lastTry)) startFetch();
+  const db = await getDb();
+  // First your own data goes online. New jobs would be in its way.
+  if (await isCopyWaiting(db)) return;
+  if (isDue(await lastGoodFetch(db), runner.lastTry)) startFetch();
 }

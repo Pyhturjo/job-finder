@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
@@ -8,7 +9,9 @@ import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { migrate as migratePglite } from "drizzle-orm/pglite/migrator";
 import { Pool } from "pg";
 import journal from "../../drizzle/meta/_journal.json";
+import { buildDatabaseUrl, explainProblem } from "./online-url";
 import * as schema from "./schema";
+import { supabaseCertificates } from "./supabase-ca";
 
 // The rest of the app uses this type, so it doesn't matter which database runs.
 export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
@@ -33,17 +36,32 @@ export async function openPglite(folder?: string): Promise<OpenDatabase> {
 
 // A normal PostgreSQL server, for example Supabase.
 export async function openPostgres(url: string): Promise<OpenDatabase> {
-  const pool = new Pool({ connectionString: url });
-  const db = drizzlePostgres(pool, { schema });
-  await migratePostgres(db, { migrationsFolder });
-  return { db, close: () => pool.end() };
+  const isSupabase = /\.supabase\.(?:com|co)$/.test(new URL(url).hostname);
+  const pool = new Pool({
+    connectionString: url,
+    max: 5,
+    connectionTimeoutMillis: 15_000,
+    ssl: isSupabase ? { ca: supabaseCertificates } : undefined,
+  });
+  // A connection that breaks while nobody uses it must not stop the app.
+  pool.on("error", (error) => console.error("A database connection was lost:", error.message));
+  try {
+    const db = drizzlePostgres(pool, { schema });
+    await migratePostgres(db, { migrationsFolder });
+    return { db, close: () => pool.end() };
+  } catch (error) {
+    await pool.end();
+    throw error;
+  }
 }
 
 export function openDatabase(
   url = process.env.DATABASE_URL,
   folder = localFolder,
 ): Promise<OpenDatabase> {
-  return url ? openPostgres(url) : openPglite(folder);
+  return url
+    ? openPostgres(buildDatabaseUrl(url, process.env.DATABASE_PASSWORD))
+    : openPglite(folder);
 }
 
 // Next.js reloads files while we work on them. Keeping the open database on
@@ -51,6 +69,7 @@ export function openDatabase(
 const store = globalThis as typeof globalThis & {
   jobFinderDatabase?: Promise<OpenDatabase>;
   jobFinderMigrations?: number;
+  jobFinderUrl?: string;
 };
 
 // The database stays open during a reload, so new migrations have to run on it
@@ -70,8 +89,28 @@ async function updateTables(opening: Promise<OpenDatabase>): Promise<OpenDatabas
   }
 }
 
+// Opens the database on this computer, next to the online one. Null when there is none.
+export async function openLocalCopy(folder = localFolder): Promise<OpenDatabase | null> {
+  return hasLocalCopy(folder) ? openPglite(folder) : null;
+}
+
+export function hasLocalCopy(folder = localFolder): boolean {
+  return existsSync(path.join(folder, "PG_VERSION"));
+}
+
 export async function getDb(): Promise<Database> {
   const count = journal.entries.length;
+  // Next.js reads .env.local again when it changes. Then the other database is needed.
+  const url = process.env.DATABASE_URL ?? "";
+  if (store.jobFinderDatabase && store.jobFinderUrl !== undefined && store.jobFinderUrl !== url) {
+    const old = store.jobFinderDatabase;
+    store.jobFinderDatabase = old
+      .then((open) => open.close())
+      .catch(() => {})
+      .then(() => openDatabase());
+    store.jobFinderMigrations = count;
+  }
+  store.jobFinderUrl = url;
   if (store.jobFinderDatabase && store.jobFinderMigrations !== count) {
     store.jobFinderDatabase = updateTables(store.jobFinderDatabase);
   }
@@ -82,6 +121,8 @@ export async function getDb(): Promise<Database> {
   } catch (error) {
     // Forget the failed attempt so the next request can try again.
     store.jobFinderDatabase = undefined;
+    const reason = process.env.DATABASE_URL && explainProblem(error);
+    if (reason) console.error(reason);
     throw error;
   }
 }

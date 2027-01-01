@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { DeleteDataForm } from "@/components/delete-data-form";
 import { PageFrame } from "@/components/page-frame";
 import { SettingsForm } from "@/components/settings-form";
@@ -29,6 +30,12 @@ export default async function SettingsPage() {
             Export my data
           </a>{" "}
           as a file with all jobs, notes, settings and your CV.
+        </p>
+        <p className="mt-2">
+          <Link href="/settings/online" className={linkStyle}>
+            Online database
+          </Link>{" "}
+          for using the app away from this computer.
         </p>
         <details className="mt-4">
           <summary className="w-fit cursor-pointer font-medium">Delete everything</summary>

@@ -70,6 +70,8 @@ const createdAt = () =>
 
 const time = (name: string) => timestamp(name, { withTimezone: true });
 
+// "enableRLS" closes a table for everyone except its owner, which is this app.
+// Without it, the public address of an online database could show your data.
 export const companies = pgTable(
   "companies",
   {
@@ -88,7 +90,7 @@ export const companies = pgTable(
     lastError: text("last_error"),
   },
   (table) => [unique("companies_system_slug").on(table.system, table.slug)],
-);
+).enableRLS();
 
 // An empty (null) value means the post does not say it.
 export const jobs = pgTable(
@@ -146,7 +148,7 @@ export const jobs = pgTable(
     index("jobs_company_id").on(table.companyId),
     index("jobs_main_job_id").on(table.mainJobId),
   ],
-);
+).enableRLS();
 
 // One application per job. The cv_version_id column comes in Version 2.
 export const applications = pgTable("applications", {
@@ -160,7 +162,7 @@ export const applications = pgTable("applications", {
   appliedAt: time("applied_at"),
   nextActionAt: time("next_action_at"),
   notes: text("notes").notNull().default(""),
-});
+}).enableRLS();
 
 // Every status change is kept, so reports can use the history later.
 export const applicationEvents = pgTable(
@@ -176,7 +178,7 @@ export const applicationEvents = pgTable(
     happenedAt: time("happened_at").notNull().defaultNow(),
   },
   (table) => [index("application_events_application_id").on(table.applicationId)],
-);
+).enableRLS();
 
 export const fetchRuns = pgTable("fetch_runs", {
   id: id(),
@@ -189,7 +191,7 @@ export const fetchRuns = pgTable("fetch_runs", {
   updated: integer("updated").notNull().default(0),
   skipped: integer("skipped").notNull().default(0),
   error: text("error"),
-});
+}).enableRLS();
 
 // Your settings. The check at the end allows only one row, with id 1.
 // "student" has a yearly number of days, "unrestricted" has no limit.
@@ -222,7 +224,7 @@ export const profile = pgTable(
     workPermit: text("work_permit", { enum: workPermits }),
   },
   (table) => [check("profile_only_one_row", sql`${table.id} = 1`)],
-);
+).enableRLS();
 
 // The master CV: everything you have really done, one row for each entry. The
 // CV for a job is made from these rows only.
@@ -244,7 +246,7 @@ export const cvItems = pgTable(
     sortOrder: integer("sort_order").notNull().default(0),
   },
   (table) => [index("cv_items_kind").on(table.kind, table.sortOrder)],
-);
+).enableRLS();
 
 export const documentLanguages = ["en", "de"] as const;
 
@@ -266,7 +268,7 @@ export const cvVersions = pgTable(
     pages: integer("pages").notNull(),
   },
   (table) => [unique("cv_versions_job_language").on(table.jobId, table.language)],
-);
+).enableRLS();
 
 export const coverLetters = pgTable(
   "cover_letters",
@@ -281,4 +283,4 @@ export const coverLetters = pgTable(
     body: text("body").notNull(),
   },
   (table) => [unique("cover_letters_job_language").on(table.jobId, table.language)],
-);
+).enableRLS();
