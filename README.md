@@ -40,9 +40,11 @@ Then open http://localhost:3000. Press Ctrl + C to stop the app.
 
 Your jobs and your CV are saved in the `data` folder on your computer. Run the app in one window only, because this database can't be opened twice.
 
-To use an online PostgreSQL database such as Supabase, copy `.env.example` to `.env.local`, fill in both values and start the app again. Then open Settings > Online database and copy your data. The app does not have a login yet, so run it only on your own computer.
+To use an online PostgreSQL database such as Supabase, copy `.env.example` to `.env.local`, fill in the two database values and start the app again. Then open Settings > Online database and copy your data.
 
-There is no login yet, so don't put the app online.
+### Login
+
+The login uses [Supabase Auth](https://supabase.com/docs/guides/auth) and lets one email address in. Make one user in your Supabase project, switch off new sign-ups, and fill in `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `ALLOWED_EMAIL` in `.env.local`. Without these three, `npm run dev` works without a login on your own computer, and everywhere else the app stays closed.
 
 ### About the job sources
 

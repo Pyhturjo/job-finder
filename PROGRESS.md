@@ -42,7 +42,9 @@
 - [x] Extra: Germany check for the CV (work permit, hours and start date, German level)
 
 ### Version 3
-- [ ] Task 1: Supabase database. The code is ready: every table has Row Level Security (only the app can read it), and Settings > Online database copies my data. Tested with sample data on a real PostgreSQL server, not yet on Supabase. My own data is not moved yet.
+- [x] Task 1: Supabase database. Every table has Row Level Security (only the app can read it), and Settings > Online database copies my data. On 1 January 2027, 5,943 entries were copied to Supabase.
+- [ ] Task 2: login with email and password, only for my email. Ready and tested with a stand-in for Supabase, not yet with my own Supabase user.
+- [x] Task 3: the login is checked in every page, server action and route, and a test fails when one forgets it
 
 ### "Done when" checks for Version 2
 - [ ] 20 real jobs rated by me (strong, maybe, no) and compared with the scores: stopped after 8, so this is open. I would apply to all 8. Their scores are 100, 100, 86, 84, 82, 72, 70 and 62, so five agree with "strong match" (75 or more) and three are below it. The job with 62 lost only 3 points for Flask and Vue.js, but 20 because it needs German without naming a level. The test CV has A2, so the rule stays as it is. The CV in the app was only a test CV, so these ratings say nothing about my real skills yet. No job with a low score was rated, so nobody knows yet if the low scores are right.
@@ -54,7 +56,7 @@
 ## Next task
 
 - [ ] Make one real CV in each language and check that it fits on one page.
-- [ ] Move my data to Supabase, then build the login. Nothing goes online before the login works.
+- [ ] Make my Supabase user and try the login. Then Vercel. Nothing goes online before the login works.
 - [ ] Version 3, decided on 1 January 2027: it starts now. The 20-job check and the PDF check wait for my real CV.
 
 ## The 20-job check

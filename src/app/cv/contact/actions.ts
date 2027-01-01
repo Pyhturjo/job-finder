@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import { contactSchema } from "@/lib/forms";
+import { requireLogin } from "@/server/auth";
 import { saveProfile } from "@/server/profile";
 
 export type ContactState = {
@@ -13,6 +14,7 @@ export type ContactState = {
 } | null;
 
 export async function saveContact(_state: ContactState, form: FormData): Promise<ContactState> {
+  await requireLogin();
   const values = Object.fromEntries(
     [...form].filter((entry): entry is [string, string] => typeof entry[1] === "string"),
   );

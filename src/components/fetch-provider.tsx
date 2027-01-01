@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { fetchJobs, fetchJobsIfDue } from "@/app/actions";
 import type { FetchStatus } from "@/server/fetch-run";
@@ -15,13 +15,17 @@ type Fetching = { status: FetchStatus | null; start: () => void };
 const FetchContext = createContext<Fetching>({ status: null, start: () => {} });
 export const useFetching = () => useContext(FetchContext);
 
-const readStatus = async (): Promise<FetchStatus> =>
-  (await fetch("/fetch-status", { cache: "no-store" })).json();
+const readStatus = async (): Promise<FetchStatus> => {
+  const answer = await fetch("/fetch-status", { cache: "no-store" });
+  if (!answer.ok) throw new Error(`The status could not be read: ${answer.status}`);
+  return answer.json();
+};
 
 // Gets new jobs by itself when you open the app and the last run is old. It is
 // around every page, so the run goes on while you look at other pages.
 export function FetchProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const isLoginPage = usePathname() === "/login";
   const [status, setStatus] = useState<FetchStatus | null>(null);
   const [isNewsOpen, setIsNewsOpen] = useState(false);
   const wasRunning = useRef(false);
@@ -47,11 +51,11 @@ export function FetchProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    void begin(fetchJobsIfDue);
-    // Only once, when the app opens.
-  }, []);
+    if (!isLoginPage) void begin(fetchJobsIfDue);
+    // When the app opens, and after the login.
+  }, [isLoginPage]);
   useEffect(() => {
-    if (!isRunning) return;
+    if (!isRunning || isLoginPage) return;
     const timer = setTimeout(update, ASK_AGAIN_MS);
     return () => clearTimeout(timer);
   });
@@ -60,7 +64,7 @@ export function FetchProvider({ children }: { children: ReactNode }) {
   return (
     <FetchContext value={{ status, start: () => void begin(fetchJobs) }}>
       <div role="status">
-        {(isRunning || (isNewsOpen && status?.results)) && (
+        {!isLoginPage && (isRunning || (isNewsOpen && status?.results)) && (
           <p className="flex flex-wrap items-center justify-center gap-x-2 bg-accent px-4 py-2 text-center text-sm text-ink">
             {isRunning ? (
               <>

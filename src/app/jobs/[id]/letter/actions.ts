@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import { documentLanguages } from "@/db/schema";
+import { requireLogin } from "@/server/auth";
 import { saveLetter } from "@/server/documents";
 
 const inputSchema = z.object({
@@ -12,6 +13,7 @@ const inputSchema = z.object({
 });
 
 export async function keepLetter(input: z.input<typeof inputSchema>): Promise<boolean> {
+  await requireLogin();
   const checked = inputSchema.safeParse(input);
   if (!checked.success) return false;
   try {

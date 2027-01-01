@@ -12,11 +12,12 @@ vi.mock("@/components/home-lists", () => ({
   NewestJobs: () => <p>Newest jobs</p>,
   MyApplications: () => <p>My applications</p>,
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }), usePathname: () => "/" }));
+vi.mock("@/server/auth", () => ({ requireLogin: async () => {} }));
 vi.mock("@/app/actions", () => ({ fetchJobs: async () => {}, fetchJobsIfDue: async () => {} }));
 
-it("shows the number of jobs and the fetch button", () => {
-  const html = renderToStaticMarkup(<HomePage />);
+it("shows the number of jobs and the fetch button", async () => {
+  const html = renderToStaticMarkup(await HomePage());
 
   expect(html).toContain("12 student software jobs");
   expect(html).toContain("Fetch jobs");

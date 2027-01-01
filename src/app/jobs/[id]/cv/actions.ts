@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import { documentLanguages } from "@/db/schema";
+import { requireLogin } from "@/server/auth";
 import { type SavedCv, saveCvVersion } from "@/server/documents";
 import { getJob } from "@/server/jobs";
 import { getProfile } from "@/server/profile";
@@ -21,6 +22,7 @@ const inputSchema = z.object({
 const failed = (message: string): SavedCv => ({ ok: false, problems: {}, message });
 
 export async function saveCv(input: z.input<typeof inputSchema>): Promise<SavedCv> {
+  await requireLogin();
   const checked = inputSchema.safeParse(input);
   if (!checked.success) return failed("This CV could not be read. Reload the page and try again.");
   const { jobId, language, choices } = checked.data;

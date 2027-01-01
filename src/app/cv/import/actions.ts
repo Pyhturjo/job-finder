@@ -10,6 +10,7 @@ import { type CvDraft, findEntries } from "@/lib/cv-import/find-entries";
 import { MAX_ENTRIES, MAX_FILE_MB } from "@/lib/cv-import/limits";
 import { CvFileError, readCvFile } from "@/lib/cv-import/read-file";
 import { findSame } from "@/lib/cv-import/find-same";
+import { requireLogin } from "@/server/auth";
 import { getCv, type ImportEntry, saveImport } from "@/server/cv";
 
 // "sameAs" is the entry of your CV that looks like this one.
@@ -21,6 +22,7 @@ export type UploadState =
 
 // Reads the file in memory. It is not saved and not sent anywhere.
 export async function uploadCv(_state: UploadState, form: FormData): Promise<UploadState> {
+  await requireLogin();
   const file = form.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a file first." };
   if (file.size > MAX_FILE_MB * 1024 * 1024) {
@@ -66,6 +68,7 @@ const importForm = z
 export async function saveCvImport(
   entries: { kind: CvKind; values: Record<string, string>; replaces: number | null }[],
 ): Promise<string> {
+  await requireLogin();
   const checked: ImportEntry[] = [];
   for (const { kind, values, replaces } of importForm.parse(entries)) {
     const input = readCvForm(kind, values);

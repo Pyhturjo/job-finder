@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import { profileSchema } from "@/lib/forms";
+import { requireLogin } from "@/server/auth";
 import { deleteAllData } from "@/server/my-data";
 import { saveProfile } from "@/server/profile";
 
@@ -17,6 +18,7 @@ export async function changeSettings(
   _state: SettingsState,
   form: FormData,
 ): Promise<SettingsState> {
+  await requireLogin();
   const values = Object.fromEntries(
     [...form].filter((entry): entry is [string, string] => typeof entry[1] === "string"),
   );
@@ -43,6 +45,7 @@ export async function changeSettings(
 export type DeleteState = { message: string; isError: boolean } | null;
 
 export async function deleteEverything(_state: DeleteState, form: FormData): Promise<DeleteState> {
+  await requireLogin();
   if (form.get("confirm") !== "DELETE") {
     return { message: "Nothing was deleted. Type DELETE in capital letters.", isError: true };
   }

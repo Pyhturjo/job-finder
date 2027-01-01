@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { CvUpload } from "@/components/cv-upload";
 import { PageFrame } from "@/components/page-frame";
+import { requireLogin } from "@/server/auth";
 
 export const metadata: Metadata = { title: "Upload my CV" };
 
-export default function ImportCvPage() {
+export default async function ImportCvPage() {
+  await requireLogin();
   return (
     <PageFrame
       title="Upload my CV"

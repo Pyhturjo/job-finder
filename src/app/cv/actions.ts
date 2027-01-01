@@ -6,6 +6,7 @@ import { z } from "zod";
 import { getDb } from "@/db/client";
 import { cvKinds } from "@/db/schema";
 import { cvFieldNames, readCvForm } from "@/lib/cv";
+import { requireLogin } from "@/server/auth";
 import { addCvItem, changeCvItem, deleteCvItem, moveCvItem } from "@/server/cv";
 
 export type CvFormState = {
@@ -20,6 +21,7 @@ const moveForm = z.object({ itemId: id, step: z.enum(["up", "down"]) });
 
 // Adds an entry or, when the form has an id, changes it.
 export async function saveCvEntry(_state: CvFormState, form: FormData): Promise<CvFormState> {
+  await requireLogin();
   const { kind, itemId } = target.parse({
     kind: form.get("kind"),
     itemId: form.get("itemId") ?? undefined,
@@ -52,6 +54,7 @@ export async function saveCvEntry(_state: CvFormState, form: FormData): Promise<
 }
 
 export async function removeCvEntry(form: FormData): Promise<void> {
+  await requireLogin();
   const { kind, itemId } = target.required().parse(Object.fromEntries(form));
   await deleteCvItem(await getDb(), itemId);
   revalidatePath("/cv", "layout");
@@ -59,6 +62,7 @@ export async function removeCvEntry(form: FormData): Promise<void> {
 }
 
 export async function moveCvEntry(form: FormData): Promise<void> {
+  await requireLogin();
   const { itemId, step } = moveForm.parse(Object.fromEntries(form));
   await moveCvItem(await getDb(), itemId, step === "up" ? -1 : 1);
   revalidatePath("/cv", "layout");

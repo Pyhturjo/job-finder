@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import { pastedJobSchema } from "@/lib/forms";
+import { requireLogin } from "@/server/auth";
 import { addPastedJob } from "@/server/manual-jobs";
 
 export type AddJobState = {
@@ -14,6 +15,7 @@ export type AddJobState = {
 } | null;
 
 export async function addJob(_state: AddJobState, form: FormData): Promise<AddJobState> {
+  await requireLogin();
   const values = Object.fromEntries(
     ["title", "company", "location", "url", "description"].map((name) => [
       name,

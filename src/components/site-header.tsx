@@ -32,7 +32,7 @@ export function SiteHeader() {
           </span>
           Job Finder
         </Link>
-        <nav
+        {pathname !== "/login" && <nav
           aria-label="Main"
           className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-6 bg-ink pb-[env(safe-area-inset-bottom)] md:static md:flex md:gap-1 md:pb-0"
         >
@@ -53,7 +53,7 @@ export function SiteHeader() {
               </Link>
             );
           })}
-        </nav>
+        </nav>}
       </div>
     </header>
   );

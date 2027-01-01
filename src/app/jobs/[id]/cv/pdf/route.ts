@@ -1,11 +1,14 @@
 import { getDb } from "@/db/client";
 import { cvWords } from "@/lib/documents/words";
+import { refuseWithoutLogin } from "@/server/auth";
 import { renderCv } from "@/server/cv-pdf";
 import { getCvVersion } from "@/server/documents";
 import { getProfile } from "@/server/profile";
 
 // Shows the saved CV for this job as a PDF.
 export async function GET(request: Request, { params }: RouteContext<"/jobs/[id]/cv/pdf">) {
+  const refusal = await refuseWithoutLogin();
+  if (refusal) return refusal;
   const { id } = await params;
   const language = new URL(request.url).searchParams.get("language") === "de" ? "de" : "en";
   const db = await getDb();

@@ -7,6 +7,7 @@ import { nameFromSlug, readCareersLink } from "@/lib/sources/companies";
 import {
   addCompany, addStarterCompanies, removeCompany, setCompanyActive,
 } from "@/server/companies";
+import { requireLogin } from "@/server/auth";
 
 const id = z.coerce.number().int().positive();
 const activeForm = z.object({ companyId: id, active: z.enum(["yes", "no"]) });
@@ -20,6 +21,7 @@ export type FollowState = {
 } | null;
 
 export async function followCompany(_state: FollowState, form: FormData): Promise<FollowState> {
+  await requireLogin();
   const link = String(form.get("link") ?? "").slice(0, 2000);
   const name = String(form.get("name") ?? "").trim().slice(0, 200);
   const problem = (message: string) => ({ link, name, message, isError: true });
@@ -48,17 +50,20 @@ export async function followCompany(_state: FollowState, form: FormData): Promis
 }
 
 export async function followStarterCompanies(): Promise<void> {
+  await requireLogin();
   await addStarterCompanies(await getDb());
   revalidatePath("/", "layout");
 }
 
 export async function changeActive(form: FormData): Promise<void> {
+  await requireLogin();
   const { companyId, active } = activeForm.parse(Object.fromEntries(form));
   await setCompanyActive(await getDb(), companyId, active === "yes");
   revalidatePath("/", "layout");
 }
 
 export async function unfollowCompany(form: FormData): Promise<void> {
+  await requireLogin();
   const { companyId } = removeForm.parse(Object.fromEntries(form));
   await removeCompany(await getDb(), companyId);
   revalidatePath("/", "layout");

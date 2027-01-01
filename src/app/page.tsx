@@ -2,8 +2,10 @@ import { Suspense } from "react";
 import { DatabaseStatus } from "@/components/database-status";
 import { FetchJobsForm } from "@/components/fetch-jobs-form";
 import { MyApplications, NewestJobs } from "@/components/home-lists";
+import { requireLogin } from "@/server/auth";
 
-export default function HomePage() {
+export default async function HomePage() {
+  await requireLogin();
   return (
     <main className="pb-12">
       <div className="bg-brand text-white">

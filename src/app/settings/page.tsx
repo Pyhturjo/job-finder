@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { logOut } from "@/app/login/actions";
 import { DeleteDataForm } from "@/components/delete-data-form";
 import { PageFrame } from "@/components/page-frame";
 import { SettingsForm } from "@/components/settings-form";
-import { cardStyle, linkStyle } from "@/components/styles";
+import { cardStyle, linkStyle, quietButtonStyle } from "@/components/styles";
+import { readLoginSettings } from "@/lib/login";
 import { getProfile } from "@/server/profile";
 import { getPageDb } from "@/server/request-db";
 
@@ -37,6 +39,13 @@ export default async function SettingsPage() {
           </Link>{" "}
           for using the app away from this computer.
         </p>
+        {readLoginSettings().kind === "on" && (
+          <form action={logOut} className="mt-4">
+            <button type="submit" className={quietButtonStyle}>
+              Log out
+            </button>
+          </form>
+        )}
         <details className="mt-4">
           <summary className="w-fit cursor-pointer font-medium">Delete everything</summary>
           <p className="mt-2">

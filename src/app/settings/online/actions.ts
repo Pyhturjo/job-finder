@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getDb, openLocalCopy } from "@/db/client";
+import { requireLogin } from "@/server/auth";
 import { copyAllData, findOpenTables, hasData } from "@/server/copy-data";
 import { getFetchStatus } from "@/server/fetch-run";
 
@@ -10,6 +11,7 @@ export type CopyState = { message: string; isDone: boolean } | null;
 let isCopying = false;
 
 export async function copyToOnline(): Promise<CopyState> {
+  await requireLogin();
   const problem = (message: string) => ({ message, isDone: false });
   if (!process.env.DATABASE_URL) return problem("The app does not use an online database yet.");
   if (getFetchStatus().isRunning) {
