@@ -10,6 +10,7 @@ Student jobs in Germany have their own rules: weekly hours, German level, enrolm
 
 - Gets jobs from Arbeitnow, Arbeitsagentur (the German state job agency), workingstudentjobs.de, a public job list on GitHub and from company pages on Personio, Recruitee, Greenhouse, Lever, Ashby and SmartRecruiters
 - Reads the hours, German level, skills, city and deadline from each post. When a post is unclear, it says "not stated"
+- Looks for new jobs by itself when you open it and the last time was more than 12 hours ago
 - Shows a job once when it comes from two sources
 - Keeps your status, notes and history for each job
 - Filters by the day a job was posted, remote, hybrid or on-site, German level, hours, city, skill and more

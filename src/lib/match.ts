@@ -46,22 +46,35 @@ export type Match =
 
 // Whoever knows the left skill also works with the right ones.
 const includes: Record<string, string[]> = {
-  TypeScript: ["JavaScript"], React: ["JavaScript"], "Vue.js": ["JavaScript"], Svelte: ["JavaScript"],
-  Angular: ["TypeScript", "JavaScript"], "Node.js": ["JavaScript"], Express: ["Node.js", "JavaScript"],
-  NestJS: ["Node.js", "TypeScript", "JavaScript"], "Next.js": ["React", "JavaScript"],
-  "React Native": ["React", "JavaScript"], Django: ["Python"], Flask: ["Python"], FastAPI: ["Python"],
-  Pandas: ["Python"], NumPy: ["Python"], PyTorch: ["Python"], TensorFlow: ["Python"],
+  TypeScript: ["JavaScript"], React: ["JavaScript", "HTML"], "Vue.js": ["JavaScript", "HTML"],
+  Svelte: ["JavaScript", "HTML"], Angular: ["TypeScript", "JavaScript", "HTML"],
+  "Node.js": ["JavaScript"], Express: ["Node.js", "JavaScript"],
+  NestJS: ["Node.js", "TypeScript", "JavaScript"], "Next.js": ["React", "JavaScript", "HTML"],
+  "React Native": ["React", "JavaScript"], Django: ["Python"], Flask: ["Python"],
+  FastAPI: ["Python", "REST"], Pandas: ["Python"], NumPy: ["Python"],
+  PyTorch: ["Python", "Machine learning"], TensorFlow: ["Python", "Machine learning"],
   "scikit-learn": ["Python", "Machine learning"], pytest: ["Python"], Spring: ["Java"], JUnit: ["Java"],
-  Laravel: ["PHP"], PostgreSQL: ["SQL"], MySQL: ["SQL"], "Tailwind CSS": ["CSS"],
+  Laravel: ["PHP"], PostgreSQL: ["SQL"], MySQL: ["SQL"], "Tailwind CSS": ["CSS"], VBA: ["Excel"],
   GitHub: ["Git"], GitLab: ["Git"], Jenkins: ["CI/CD"],
 };
 
-// Skills that are close. One of them counts half for another one.
+// Skills that are similar. One of them counts half for another one.
 const similar = [
-  ["React", "Vue.js", "Angular", "Svelte"], ["Django", "Flask", "FastAPI"], ["PostgreSQL", "MySQL"],
-  ["AWS", "Azure", "Google Cloud"], ["Java", "Kotlin", "C#"], ["C", "C++"], ["PyTorch", "TensorFlow"],
-  ["Selenium", "Playwright", "Cypress"], ["Power BI", "Tableau"], ["Express", "NestJS"],
-  ["GitHub", "GitLab"], ["Kafka", "RabbitMQ"], ["Jenkins", "CI/CD"],
+  // Web pages and apps
+  ["React", "Vue.js", "Angular", "Svelte"], ["React", "Next.js"], ["JavaScript", "TypeScript"],
+  ["CSS", "Tailwind CSS"], ["React Native", "Flutter"], ["React", "React Native"],
+  ["Android", "Kotlin"], ["iOS", "Swift"],
+  // Servers
+  ["Django", "Flask", "FastAPI"], ["Node.js", "Express", "NestJS"], ["REST", "GraphQL"],
+  ["Java", "Kotlin", "C#"], ["Java", "Scala"], ["C#", ".NET"], ["C", "C++"], ["Kafka", "RabbitMQ"],
+  // Data and AI
+  ["SQL", "PostgreSQL", "MySQL"], ["Pandas", "NumPy"], ["Pandas", "Spark"], ["Databricks", "Spark"],
+  ["Databricks", "Snowflake"], ["Power BI", "Tableau"], ["LLM", "Machine learning"],
+  ["PyTorch", "TensorFlow", "scikit-learn", "Machine learning"],
+  // Cloud, tools and tests
+  ["AWS", "Azure", "Google Cloud"], ["Docker", "Kubernetes"], ["Terraform", "Ansible"],
+  ["Linux", "Bash"], ["Bash", "PowerShell"], ["GitHub", "GitLab"], ["Jenkins", "CI/CD"],
+  ["Selenium", "Playwright", "Cypress"], ["pytest", "JUnit"],
 ];
 
 const shortNames = new Set(["C", "R", "Go"]);
@@ -144,7 +157,7 @@ export function matchJob(job: JobFacts, me: Me): Match {
       name,
       max,
       points: max * average(list.map((item) => worth[item.match])),
-      reason: `${found} of ${list.length} in your CV${close ? `, ${close} close` : ""}`,
+      reason: `${found} of ${list.length} in your CV${close ? `, ${close} similar` : ""}`,
     });
   };
   addSkills("Skills you need", 40, must);

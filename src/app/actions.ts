@@ -1,27 +1,17 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { getDb } from "@/db/client";
-import { fetchAll, type FetchResult } from "@/server/fetch-jobs";
+import { startFetch, startFetchIfDue } from "@/server/fetch-run";
 
-export type FetchState = { results: FetchResult[] } | { failed: true } | null;
+// Both only start the run. The page asks /fetch-status how it is going.
+export async function fetchJobs(): Promise<void> {
+  startFetch();
+}
 
-// Two clicks, or two open tabs, share one run. Otherwise we would ask the same
-// websites for the same pages at the same time.
-let running: Promise<FetchResult[]> | null = null;
-
-export async function fetchJobs(): Promise<FetchState> {
+export async function fetchJobsIfDue(): Promise<void> {
   try {
-    running ??= getDb()
-      .then((db) => fetchAll(db))
-      .finally(() => {
-        running = null;
-      });
-    const results = await running;
-    revalidatePath("/", "layout");
-    return { results };
+    await startFetchIfDue();
   } catch (error) {
-    console.error("Fetching jobs failed:", error);
-    return { failed: true };
+    // The page itself already explains a problem with the database.
+    console.error("The last fetch could not be read:", error);
   }
 }

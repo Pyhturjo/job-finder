@@ -37,10 +37,12 @@
 - [x] Task 6: cover letter draft in English and German
 - [x] Task 7: German post helper
 - [x] Extra: application board with drag and drop, and a mark for applications without a reply after 30 days
+- [x] Extra: the app gets new jobs by itself when I open it and the last run is older than 12 hours. I can use the app during a run.
+- [x] Extra: more similar skills in the match score
 - [x] Extra: Germany check for the CV (work permit, hours and start date, German level)
 
 ### "Done when" checks for Version 2
-- [ ] 20 real jobs rated by me (strong, maybe, no) and compared with the scores: stopped after 8, so this is open. I would apply to all 8. Their scores are 100, 100, 86, 84, 82, 72, 70 and 62, so five agree with "strong match" (75 or more) and three are below it. The job with 62 lost only 3 points for Flask and Vue.js, but 20 because it needs German without naming a level. I have A2, so the rule stays as it is. No job with a low score was rated, so nobody knows yet if the low scores are right.
+- [ ] 20 real jobs rated by me (strong, maybe, no) and compared with the scores: stopped after 8, so this is open. I would apply to all 8. Their scores are 100, 100, 86, 84, 82, 72, 70 and 62, so five agree with "strong match" (75 or more) and three are below it. The job with 62 lost only 3 points for Flask and Vue.js, but 20 because it needs German without naming a level. The test CV has A2, so the rule stays as it is. The CV in the app was only a test CV, so these ratings say nothing about my real skills yet. No job with a low score was rated, so nobody knows yet if the low scores are right.
 - [x] The same job and CV don't call the AI twice: there is no AI, so nothing costs money
 - [x] Tests prove that invented skills, numbers and language levels are refused
 - [x] Both PDFs pass the PDF test with a sample CV: text can be copied in the right order, ä ö ü ß are right, one page
@@ -49,7 +51,7 @@
 ## Next task
 
 - [ ] Make one real CV in each language and check that it fits on one page.
-- [ ] Decide if Version 3 starts while the 20-job check is open.
+- [ ] Version 3, decided on 1 January 2027: it starts now. The 20-job check and the PDF check wait for my real CV.
 
 ## The 20-job check
 
@@ -137,6 +139,7 @@ I learn Python for the backend first, and JavaScript, TypeScript, React and Node
 - **2027-01-01:** The board uses the drag and drop of the browser, without a library. It doesn't work on phones, so each card also has the status menu.
 - **2027-01-01:** On a phone, the menu bar has room for six pages. The board took the place of Cities, which is now linked on the home page.
 - **2027-01-01:** The CV names a work permit only when I chose one that I have. "140 full or 280 half days" is the yearly rule for students from outside the EU ([official page](https://www.make-it-in-germany.com/en/study-vocational-training/studying-in-germany/work)).
+- **2027-01-01:** The match score knows more similar skills, such as Docker and Kubernetes or SQL and PostgreSQL. A similar skill counts half. A skill that includes the other one, such as React and JavaScript, counts fully.
 - **2027-01-01:** A photo and a birth date are not in the CV. They are optional in Germany.
 
 ## Problems

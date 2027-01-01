@@ -12,7 +12,8 @@ vi.mock("@/components/home-lists", () => ({
   NewestJobs: () => <p>Newest jobs</p>,
   MyApplications: () => <p>My applications</p>,
 }));
-vi.mock("@/app/actions", () => ({ fetchJobs: async () => null }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
+vi.mock("@/app/actions", () => ({ fetchJobs: async () => {}, fetchJobsIfDue: async () => {} }));
 
 it("shows the number of jobs and the fetch button", () => {
   const html = renderToStaticMarkup(<HomePage />);

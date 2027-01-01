@@ -75,6 +75,18 @@ describe("the score", () => {
     ]);
   });
 
+  it.each([
+    ["Kubernetes", "Docker"], ["MySQL", "PostgreSQL"], ["FastAPI", "Django"], ["Angular", "Vue.js"],
+  ])("gives half the points for %s, because the CV has %s", (skill, through) => {
+    const match = score({ skills: [skill, skill, skill] });
+    expect(match.skills[0]).toMatchObject({ match: "partly", through });
+    expect(part(match, "Skills you need")?.points).toBe(20);
+  });
+  it("does not mix up skills that are far apart", () => {
+    const { skills } = score({ skills: ["Java", "SAP", "AWS", "Swift", "Figma"] });
+    expect(skills.map((skill) => skill.match)).toEqual(["no", "no", "no", "no", "no"]);
+  });
+
   it("separates a must from a plus", () => {
     const match = score({ skills: ["Java", "Python"], niceSkills: ["Python"] });
     expect(part(match, "Skills you need")?.reason).toBe("0 of 1 in your CV");

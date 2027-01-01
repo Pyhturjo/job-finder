@@ -81,11 +81,11 @@ export function MatchReport({ match }: { match: Match }) {
           }
         />
         <SkillGroup
-          title="Close"
-          help="Use the post's word too, but only if you really know it."
+          title="Similar"
+          help="Not the same skill, but one of yours is near to it, so it counts too."
           skills={close}
           describe={({ through, match }) =>
-            match === "yes" ? `your CV says ${through}, which uses it` : `your CV says ${through}`
+            match === "yes" ? `your CV says ${through}, which uses it: full points` : `your CV says ${through}: half points`
           }
         />
         <SkillGroup

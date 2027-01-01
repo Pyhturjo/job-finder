@@ -4,6 +4,7 @@ import { openPglite, type OpenDatabase } from "@/db/client";
 import { applications, fetchRuns, jobs } from "@/db/schema";
 import type { Http } from "@/lib/sources/http";
 import { fetchArbeitnow } from "@/server/fetch-jobs";
+import { isDue, lastGoodFetch } from "@/server/fetch-run";
 import { rereadBoardJobs } from "@/server/reread-jobs";
 import page from "./fixtures/arbeitnow-page.json";
 
@@ -134,4 +135,27 @@ it("keeps the first page and writes down the error when page 2 fails", async () 
   const [run] = await database.db.select().from(fetchRuns);
   expect(run).toMatchObject({ source: "arbeitnow", new: 2, error: "No internet" });
   expect(run.finishedAt).not.toBeNull();
+});
+
+it("looks for new jobs by itself only when the last good run is old", async () => {
+  const now = new Date("2027-01-02T12:00:00Z");
+  const hoursAgo = (hours: number) => new Date(now.getTime() - hours * 3_600_000);
+  expect(isDue(null, null, now)).toBe(true);
+  expect(isDue(hoursAgo(11), null, now)).toBe(false);
+  expect(isDue(hoursAgo(12), null, now)).toBe(true);
+  // Without internet: not on every page, but again after an hour.
+  expect(isDue(hoursAgo(30), hoursAgo(0.5), now)).toBe(false);
+  expect(isDue(hoursAgo(30), hoursAgo(1), now)).toBe(true);
+});
+
+it("counts a run only when it was good and asked a job board", async () => {
+  const { db } = database;
+  const time = (hour: number) => new Date(Date.UTC(2027, 0, 1, hour));
+  await db.insert(fetchRuns).values([
+    { source: "arbeitnow", startedAt: time(1), finishedAt: time(2) },
+    { source: "arbeitnow", startedAt: time(3), finishedAt: time(4), error: "No internet" },
+    { source: "lever", startedAt: time(5), finishedAt: time(6) },
+    { source: "githublist", startedAt: time(7) },
+  ]);
+  expect(await lastGoodFetch(db)).toEqual(time(1));
 });
