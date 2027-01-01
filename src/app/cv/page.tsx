@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CvSection } from "@/components/cv-section";
 import { Icon } from "@/components/icons";
 import { PageFrame } from "@/components/page-frame";
-import { cardStyle, focusStyle } from "@/components/styles";
+import { buttonStyle, cardStyle, focusStyle, quietButtonStyle } from "@/components/styles";
 import { cvKinds } from "@/db/schema";
 import { cvParts } from "@/lib/cv";
 import { getCv } from "@/server/cv";
@@ -19,6 +20,10 @@ export default async function CvPage() {
       title="My CV"
       intro="Write down everything you have really done, once. Later the app chooses the best parts for each job, and it never adds anything that is not here."
     >
+      <Link href="/cv/import" className={`mb-5 ${filled === 0 ? buttonStyle : quietButtonStyle}`}>
+        <Icon name="up" className="size-4" />
+        Upload my CV
+      </Link>
       <div className="grid gap-5 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
         <nav aria-label="Parts of the CV" className={`lg:sticky lg:top-4 ${cardStyle}`}>
           <p className="font-semibold">

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { cvLanguageLevels, type cvKinds } from "@/db/schema";
+import { parseMonth } from "./months";
 
 export type CvKind = (typeof cvKinds)[number];
 type Field = "organisation" | "months" | "details" | "skills" | "links" | "level";
@@ -93,8 +94,11 @@ export const levelLabels = {
 const month = z
   .string()
   .trim()
-  .regex(/^(?:(?:19|20)\d\d-(?:0[1-9]|1[0-2]))?$/, "Write the month like this: 2026-10.")
-  .transform((text) => text || null);
+  .refine(
+    (text) => !text || parseMonth(text) !== null,
+    "Write it like this: 10/2026, or only the year.",
+  )
+  .transform((text) => parseMonth(text));
 
 // Splits a text into its lines, without empty lines and bullet signs.
 const lines = z
@@ -144,6 +148,12 @@ const allFields = z.object({
   level: z.enum(["", ...cvLanguageLevels]).transform((level) => level || null),
 });
 
+// A year without a month can only be compared with the other year.
+function isBefore(first: string, second: string): boolean {
+  const length = Math.min(first.length, second.length);
+  return first.slice(0, length) < second.slice(0, length);
+}
+
 export type CvInput = z.infer<typeof allFields>;
 
 export function readCvForm(kind: CvKind, values: Record<string, string>) {
@@ -166,8 +176,7 @@ export function readCvForm(kind: CvKind, values: Record<string, string>) {
         const value = input[field as keyof CvInput];
         if (!value || value.length === 0) problem(field, "Please fill this in.");
       }
-      if (input.endMonth && !input.startMonth) problem("startMonth", "Please add the start too.");
-      if (input.startMonth && input.endMonth && input.endMonth < input.startMonth) {
+      if (input.startMonth && input.endMonth && isBefore(input.endMonth, input.startMonth)) {
         problem("endMonth", "The end must not be before the start.");
       }
     })
@@ -178,11 +187,12 @@ export function readCvForm(kind: CvKind, values: Record<string, string>) {
 const monthFormat = new Intl.DateTimeFormat("en-GB", {
   month: "short", year: "numeric", timeZone: "UTC",
 });
-const formatMonth = (text: string) => monthFormat.format(new Date(`${text}-01T00:00:00Z`));
+const formatMonth = (text: string) =>
+  text.length === 4 ? text : monthFormat.format(new Date(`${text}-01T00:00:00Z`));
 
-// "Oct 2024 – today"
+// "Oct 2024 – today". An end without a start, such as the year of a degree, is
+// one date.
 export function formatPeriod(start: string | null, end: string | null): string | null {
-  if (!start) return null;
-  if (start === end) return formatMonth(start);
+  if (!start || start === end) return end && formatMonth(end);
   return `${formatMonth(start)} – ${end ? formatMonth(end) : "today"}`;
 }

@@ -46,7 +46,8 @@ describe("the CV form", () => {
     expect(problems("skill", { title: "Tools", skills: " , " })).toEqual(["skills"]);
     expect(problems("language", { title: "German" })).toEqual(["level"]);
     expect(problems("project", { ...project, endMonth: "2025-03" })).toEqual(["endMonth"]);
-    expect(problems("project", { ...project, startMonth: "", endMonth: "2025-03" })).toEqual(["startMonth"]);
+    expect(problems("project", { ...project, startMonth: "2025-04", endMonth: "2025" })).toBeUndefined();
+    expect(problems("project", { ...project, startMonth: "summer" })).toEqual(["startMonth"]);
     expect(problems("project", { ...project, startMonth: "2025-13" })).toEqual(["startMonth"]);
   });
 
@@ -106,5 +107,7 @@ it("writes the period in words", () => {
   expect(formatPeriod("2024-10", null)).toBe("Oct 2024 – today");
   expect(formatPeriod("2024-10", "2025-03")).toBe("Oct 2024 – Mar 2025");
   expect(formatPeriod("2024-10", "2024-10")).toBe("Oct 2024");
+  expect(formatPeriod("2019", "2023-06")).toBe("2019 – Jun 2023");
+  expect(formatPeriod(null, "2023")).toBe("2023");
   expect(formatPeriod(null, null)).toBeNull();
 });

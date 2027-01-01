@@ -66,3 +66,15 @@ export async function moveCvItem(db: Database, id: number, step: -1 | 1): Promis
     }
   });
 }
+
+export type ImportEntry = { kind: CvKind; input: CvInput; replaces: number | null };
+
+// Saves many entries together: all of them or, after a problem, none.
+export async function saveImport(db: Database, entries: ImportEntry[]): Promise<void> {
+  await db.transaction(async (tx) => {
+    for (const { kind, input, replaces } of entries) {
+      const isChanged = replaces !== null && (await changeCvItem(tx, replaces, kind, input));
+      if (!isChanged) await addCvItem(tx, kind, input);
+    }
+  });
+}

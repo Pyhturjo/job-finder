@@ -29,10 +29,11 @@
 
 ### Version 2
 - [x] Task 1: Master CV page (add, edit, move and delete), also in the export and in "Delete everything"
+- [x] Upload a CV (PDF or Word): the app fills in the CV page, and I check it before it is saved (tested with sample CVs)
 
 ## Next task
 
-- [ ] Fill in my real CV on the "My CV" page.
+- [ ] Upload my real CV on the "My CV" page and check every entry.
 - [ ] Version 2, task 2: the AI client. It needs an API key that costs money, so look at the price and decide first.
 - [ ] After that: 3. scoring, 4. score with reasons, 5. Tailor my CV, 6. English PDF, 7. German PDF, 8. cover letter, 9. German post helper.
 
@@ -104,9 +105,14 @@ I learn Python for the backend first, and JavaScript, TypeScript, React and Node
 - **2026-12-31:** Master CV: one table (`cv_items`) for all parts. `src/lib/cv.ts` says for each part which fields it has and which ones it needs, and the page, the form and the checks all read it. I added one column to the plan, `level`, so that a language level is never hidden in a text.
 - **2026-12-31:** Months are saved as text such as `2026-10`, because a CV has no days. This text also sorts in the right order.
 - **2026-12-31:** Name, phone and email are not on the CV page yet. They come with the PDF, and they are never sent to the AI.
+- **2027-01-01:** CV upload works without AI: free, and the file never leaves the computer. It uses fixed rules (headings, dates, words such as "University"), so an unusual CV needs more corrections. That is why nothing is saved before I have checked it. The file itself is not saved.
+- **2027-01-01:** New library: `unpdf` (free, MIT license), because a PDF is too complicated to read without one. Word files are read with the XML library that was already here.
+- **2027-01-01:** The upload never guesses a language level. "Fluent" can mean B2 or C2, so I choose it myself. The name, contact details and references are left out.
+- **2027-01-01:** CV dates can be only a year (`2022`), because many CVs don't name the month.
 
 ## Problems
 
+- CV upload can't read a scanned CV (a picture has no text) or the old `.doc` format. The app says what to do then.
 - Arbeitnow has few student software jobs: 5 pages (one week) had 39 student jobs, and most were in marketing, HR or finance. The company pages in tasks 8 and 9 should add more.
 - neXenio and insideM2M (Recruitee) had no open jobs on 31 December 2026. Barra Technologies (Personio) had no public job list, so it is not in the starter list.
 - "AI", "cloud" and "mobile" in a marketing or sales title no longer count as software. "Data" still does.

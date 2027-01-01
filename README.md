@@ -16,6 +16,7 @@ Student jobs in Germany have their own rules: weekly hours, German level, enrolm
 - Compares cities by number of jobs, German level and skills
 - Lets you paste jobs from any other page
 - Keeps a master CV with everything you have done, for the matching that comes next
+- Fills in the master CV from a PDF or Word file, on your own computer, and lets you check it before saving
 
 ## Run it on your computer
 
