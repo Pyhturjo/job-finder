@@ -40,7 +40,7 @@
 - [x] Extra: Germany check for the CV (work permit, hours and start date, German level)
 
 ### "Done when" checks for Version 2
-- [ ] 20 real jobs rated by me (strong, maybe, no) and compared with the scores: stopped after 7, so this is open. I would apply to all 7. Their scores are 100, 100, 86, 84, 82, 72 and 70, so five agree with "strong match" (75 or more) and two are just below it. No job with a low score was rated, so nobody knows yet if the low scores are right.
+- [ ] 20 real jobs rated by me (strong, maybe, no) and compared with the scores: stopped after 8, so this is open. I would apply to all 8. Their scores are 100, 100, 86, 84, 82, 72, 70 and 62, so five agree with "strong match" (75 or more) and three are below it. The job with 62 lost only 3 points for Flask and Vue.js, but 20 because it needs German without naming a level. I have A2, so the rule stays as it is. No job with a low score was rated, so nobody knows yet if the low scores are right.
 - [x] The same job and CV don't call the AI twice: there is no AI, so nothing costs money
 - [x] Tests prove that invented skills, numbers and language levels are refused
 - [x] Both PDFs pass the PDF test with a sample CV: text can be copied in the right order, ä ö ü ß are right, one page
