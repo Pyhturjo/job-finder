@@ -14,6 +14,7 @@ export function htmlToBlocks(html: string): TextBlock[] {
     .replace(/<(script|style|iframe)\b[\s\S]*?<\/\1\s*>/gi, "");
   let kind: "heading" | "paragraph" | "item" = "paragraph";
   let text = "";
+  let isAfterBullet = false;
 
   function finish() {
     const line = decodeCharacters(text).replace(/\s+/g, " ").trim();
@@ -21,13 +22,20 @@ export function htmlToBlocks(html: string): TextBlock[] {
     if (!line) return;
     // Some posts type their own "•" or "- " and don't use a real list.
     const typedItem = line.match(/^(?:[•·▪‣]\s*|[-–*]\s+)(.+)$/u);
-    if (kind === "item" || typedItem) {
+    // A "-" alone on its line belongs to the next line.
+    if (kind !== "item" && /^[-–•·*]$/u.test(line)) {
+      isAfterBullet = true;
+      return;
+    }
+    const isItem = kind === "item" || typedItem || isAfterBullet;
+    isAfterBullet = false;
+    if (isItem) {
       const item = typedItem ? typedItem[1] : line;
       const last = blocks.at(-1);
       if (last?.type === "list") last.items.push(item);
       else blocks.push({ type: "list", items: [item] });
     } else {
-      blocks.push({ type: kind, text: line });
+      blocks.push({ type: kind === "heading" ? "heading" : "paragraph", text: line });
     }
   }
 

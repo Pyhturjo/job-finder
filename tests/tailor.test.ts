@@ -205,6 +205,9 @@ describe("the German post helper", () => {
     });
     const pasted = "<p>Dein Profil</p><p>- Python</p><p>- Git</p><p>Wir bieten</p><p>- Obst</p>";
     expect(readPostParts(pasted)).toEqual({ tasks: [], needs: ["Python", "Git"] });
+    const mixed = "<h3>Aufgaben</h3><p>Unser Projekt ist neu.</p><p>Im Team:</p><p>-</p><p>Du testest</p><h3>Wir suchen Dich</h3><ul><li>SQL</li><li>---</li></ul><p>Warum wir?</p><ul><li>Obst</li></ul>";
+    expect(readPostParts(mixed)).toEqual({ tasks: ["Du testest"], needs: ["SQL"] });
+    expect(readPostParts("<h2>Was erwartet dich?</h2><p>Du hilfst im Support.</p>").tasks).toEqual(["Du hilfst im Support."]);
     expect(readPostParts("<p>Ruf uns an</p>")).toEqual({ tasks: [], needs: [] });
   });
   it("quotes the sentence with the German level", () => {
