@@ -1,0 +1,34 @@
+name: Daily job search
+
+on:
+  schedule:
+    # 05:23 UTC, which is 06:23 in Germany in winter and 07:23 in summer.
+    # GitHub often starts a few minutes late, mostly at full hours.
+    - cron: "23 5 * * *"
+  # Adds the "Run workflow" button on GitHub.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never two searches at the same time.
+concurrency:
+  group: daily-job-search
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run daily
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}

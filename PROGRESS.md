@@ -44,7 +44,8 @@
 ### Version 3
 - [x] Task 1: Supabase database. Every table has Row Level Security (only the app can read it), and Settings > Online database copies my data. On 1 January 2027, 5,943 entries were copied to Supabase.
 - [x] Task 2: login with email and password, only for my email. I logged in with my own Supabase user, and a wrong password is refused.
-- [ ] Task 4: put the app online with Vercel. The code is ready.
+- [x] Task 4: the app is online at https://job-finder-kappa-sable.vercel.app. I logged in there from a private window on 1 January 2027.
+- [ ] Task 5: the daily search on GitHub Actions, every morning at 05:23 UTC. The code is ready and waits for its first run.
 - [x] Extra: new look with red, near-black and warm grey, a logo, and a login form in the middle of the page. The home page starts with the best new jobs of the week
 - [x] Task 3: the login is checked in every page, server action and route, and a test fails when one forgets it
 
@@ -58,8 +59,9 @@
 ## Next task
 
 - [ ] Make one real CV in each language and check that it fits on one page.
-- [ ] Turn off new sign-ups in Supabase, then put the app online with Vercel.
-- [ ] The daily search on GitHub Actions. Until it runs, new jobs come when I open the app on my computer.
+- [ ] Turn off new sign-ups in Supabase.
+- [ ] Add DATABASE_URL and DATABASE_PASSWORD as secrets on GitHub and start the daily search once by hand.
+- [ ] After that: one email a day with the best new jobs.
 - [ ] Version 3, decided on 1 January 2027: it starts now. The 20-job check and the PDF check wait for my real CV.
 
 ## The 20-job check
@@ -151,8 +153,13 @@ I learn Python for the backend first, and JavaScript, TypeScript, React and Node
 - **2027-01-01:** The match score knows more similar skills, such as Docker and Kubernetes or SQL and PostgreSQL. A similar skill counts half. A skill that includes the other one, such as React and JavaScript, counts fully.
 - **2027-01-01:** A photo and a birth date are not in the CV. They are optional in Germany.
 
+- **2027-01-01:** The daily search fails, and GitHub sends an email, when a job board can't be read or more than half of the companies fail. One broken company is normal and shows on the Companies page.
+- **2027-01-01:** The repository is public, so everybody can read the log of the daily search. It prints only numbers and the names of the job boards.
+- **2027-01-01:** The daily search starts with `tsx`, a free tool that runs a TypeScript file directly. drizzle-kit already installed it, and now it is listed in `package.json` too.
+
 ## Problems
 
+- GitHub turns off the schedule of a public repository after 60 days without a new commit. The start page shows when the last search ran, and the button on GitHub turns it on again.
 - CV upload can't read a scanned CV (a picture has no text) or the old `.doc` format. The app says what to do then.
 - Arbeitnow has few student software jobs: 5 pages (one week) had 39 student jobs, and most were in marketing, HR or finance. The company pages in tasks 8 and 9 should add more.
 - neXenio and insideM2M (Recruitee) had no open jobs on 31 December 2026. Barra Technologies (Personio) had no public job list, so it is not in the starter list.

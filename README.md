@@ -4,13 +4,15 @@ A web app that finds working student (Werkstudent) software jobs in Germany and 
 
 Student jobs in Germany have their own rules: weekly hours, German level, enrolment. Job boards hide these in the text. This app reads them from every post, so you can filter by them.
 
-**Status:** Version 1 (find and track jobs) is finished. Version 2 (match jobs with a CV and write applications) is built and being tested with real jobs. See [PROGRESS.md](PROGRESS.md).
+**Live:** https://job-finder-kappa-sable.vercel.app (my own copy, so it opens with a login only)
+
+**Status:** Version 1 (find and track jobs) is finished. Version 2 (match jobs with a CV and write applications) is built and being tested with real jobs. Version 3 (online, with a daily search) is in progress. See [PROGRESS.md](PROGRESS.md).
 
 ## What it does
 
 - Gets jobs from Arbeitnow, Arbeitsagentur (the German state job agency), workingstudentjobs.de, a public job list on GitHub and from company pages on Personio, Recruitee, Greenhouse, Lever, Ashby and SmartRecruiters
 - Reads the hours, German level, skills, city and deadline from each post. When a post is unclear, it says "not stated"
-- Looks for new jobs by itself when you open it and the last time was more than 12 hours ago
+- Looks for new jobs every morning with GitHub Actions. On your own computer, it looks when you open it and the last time was more than 12 hours ago
 - Shows a job once when it comes from two sources
 - Keeps your status, notes and history for each job
 - Filters by the day a job was posted, remote, hybrid or on-site, German level, hours, city, skill and more
@@ -25,7 +27,7 @@ Student jobs in Germany have their own rules: weekly hours, German level, enrolm
 - Shows all applications on a board, where you drag each job from "Saved" to "Offer", and marks those without a reply after 30 days
 - Explains a German post: the facts in English, the tasks, the requirements and the exact words about the German level
 
-All of this runs on your computer, without a paid service.
+All of this runs without a paid service, on your own computer or online.
 
 ## Run it on your computer
 
@@ -54,6 +56,10 @@ The GitHub job list is [europe-tech-internships-2027](https://github.com/wiks-sq
 
 Part of the starter list of companies was found through this list and two more: [werkstudent-praktikum-jobs](https://github.com/heynish/werkstudent-praktikum-jobs) and [europe-internships](https://github.com/ryuukonami/europe-internships).
 
+### Daily search
+
+`.github/workflows/daily.yml` runs `npm run daily` every morning. It needs two repository secrets, `DATABASE_URL` and `DATABASE_PASSWORD`, with the same values as in `.env.local`. When a run fails, GitHub sends an email.
+
 ## Run the tests
 
 ```
@@ -72,6 +78,7 @@ The tests use saved samples in `tests/fixtures` and need no internet.
 | `src/lib/parse` | functions that read facts from a post |
 | `src/server` | database reads and writes |
 | `src/db` | the tables |
+| `scripts` | the daily search |
 
 ## Built with
 

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { DatabaseStatus } from "@/components/database-status";
 import { FetchJobsForm } from "@/components/fetch-jobs-form";
 import { BestJobs } from "@/components/home-lists";
+import { LastSearch } from "@/components/last-search";
 import { cardStyle, linkStyle } from "@/components/styles";
 import { requireLogin } from "@/server/auth";
 import { canFetchHere } from "@/server/fetch-run";
@@ -30,7 +31,13 @@ export default async function HomePage() {
           <BestJobs />
         </Suspense>
         <div className="space-y-5 lg:pt-10">
-          {canFetchHere() && <FetchJobsForm />}
+          {canFetchHere() ? (
+            <FetchJobsForm />
+          ) : (
+            <Suspense>
+              <LastSearch />
+            </Suspense>
+          )}
           <nav aria-label="More" className={cardStyle}>
             <h2 className="text-lg font-semibold">More ways to find jobs</h2>
             <ul className="mt-2 space-y-2">

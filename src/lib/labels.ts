@@ -113,4 +113,7 @@ export function formatGerman({ level, source }: GermanResult): string {
 // Its license asks for this link. See lib/sources/github-list.ts.
 export const githubListPage = "https://github.com/wiks-sq/europe-tech-internships-2027";
 
+// The runs of the daily search, with the "Run workflow" button.
+export const dailyRunsPage = "https://github.com/Pyhturjo/job-finder/actions/workflows/daily.yml";
+
 export const workplaceLabels = { remote: "Remote", hybrid: "Hybrid", onsite: "On-site" };

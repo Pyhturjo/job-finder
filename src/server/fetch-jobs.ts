@@ -1,6 +1,7 @@
-import { and, desc, eq, inArray, isNotNull, isNull, lt, type SQL } from "drizzle-orm";
+import { and, desc, DrizzleQueryError, eq, inArray, isNotNull, isNull, lt, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "@/db/client";
+import { explainProblem } from "@/db/online-url";
 import { companies, fetchRuns, jobs } from "@/db/schema";
 import { readIsInGermany } from "@/lib/parse/place";
 import { arbeitnowUrl, readArbeitnowPage } from "@/lib/sources/arbeitnow";
@@ -37,6 +38,10 @@ export type FetchResult = {
 };
 
 function describeError(error: unknown): string {
+  // A database error repeats the whole query, which helps nobody on a page.
+  if (error instanceof DrizzleQueryError) {
+    return explainProblem(error) ?? "The jobs could not be saved in the database.";
+  }
   if (error instanceof z.ZodError) {
     return "The website changed the format of its data, so we can't read it.";
   }
@@ -91,7 +96,8 @@ async function runSource(
     await work(result);
   } catch (error) {
     // Jobs that were saved before the error stay saved, so the numbers stay.
-    console.error(`${name}:`, error);
+    // The daily search has a public log, and it prints its own short lines there.
+    if (!process.env.GITHUB_ACTIONS) console.error(`${name}:`, error);
     result.error = describeError(error);
   }
 
