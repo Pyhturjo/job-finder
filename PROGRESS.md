@@ -44,7 +44,7 @@
 ### Version 3
 - [x] Task 1: Supabase database. Every table has Row Level Security (only the app can read it), and Settings > Online database copies my data. On 1 January 2027, 5,943 entries were copied to Supabase.
 - [x] Task 2: login with email and password, only for my email. I logged in with my own Supabase user, and a wrong password is refused.
-- [x] Task 4: the app is online at https://job-finder-kappa-sable.vercel.app. I logged in there from a private window on 1 January 2027.
+- [x] Task 4: the app is online at https://job-finder007.vercel.app. I logged in there from a private window on 1 January 2027.
 - [ ] Task 5: the daily search on GitHub Actions, every morning at 05:23 UTC. The code is ready and waits for its first run.
 - [x] Extra: new look with red, near-black and warm grey, a logo, and a login form in the middle of the page. The home page starts with the best new jobs of the week
 - [x] Task 3: the login is checked in every page, server action and route, and a test fails when one forgets it

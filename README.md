@@ -4,7 +4,7 @@ A web app that finds working student (Werkstudent) software jobs in Germany and 
 
 Student jobs in Germany have their own rules: weekly hours, German level, enrolment. Job boards hide these in the text. This app reads them from every post, so you can filter by them.
 
-**Live:** https://job-finder-kappa-sable.vercel.app (my own copy, so it opens with a login only)
+**Live:** https://job-finder007.vercel.app (my own copy, so it opens with a login only)
 
 **Status:** Version 1 (find and track jobs) is finished. Version 2 (match jobs with a CV and write applications) is built and being tested with real jobs. Version 3 (online, with a daily search) is in progress. See [PROGRESS.md](PROGRESS.md).
 
