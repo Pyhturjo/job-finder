@@ -6,7 +6,9 @@ import type { Database } from "@/db/client";
 import { applicationEvents, applications, germanLevels, jobs } from "@/db/schema";
 import { type JobFilters, postedFilters, workplaceFilters } from "@/lib/job-filters";
 import type { JobStatus } from "@/lib/labels";
+import { type Match, matchJob, type Me } from "@/lib/match";
 import { isRecent, jobDate } from "./job-age";
+import { getMe, matchColumns } from "./match";
 import type { Profile } from "./profile";
 
 export const PAGE_SIZE = 25;
@@ -186,6 +188,24 @@ export async function countChoices(db: Database, filters: JobFilters, profile: P
   return { posted, workplace };
 }
 
+const scoreOf = (match: Match) => match.score ?? -1;
+
+// The score is not in the database, because it changes with your CV. So all
+// jobs of the list are compared here. They come newest first, and "sort" keeps
+// that order for jobs with the same score.
+async function idsByMatch(db: Database, condition: SQL | undefined, me: Me): Promise<number[]> {
+  const all = await db
+    .select({ id: jobs.id, ...matchColumns })
+    .from(jobs)
+    .leftJoin(applications, eq(applications.jobId, jobs.id))
+    .where(condition)
+    .orderBy(...toOrder("newest"));
+  return all
+    .map((job) => ({ id: job.id, score: scoreOf(matchJob(job, me)) }))
+    .sort((a, b) => b.score - a.score)
+    .map((job) => job.id);
+}
+
 export type JobRow = Awaited<ReturnType<typeof listJobs>>["rows"][number];
 
 export async function listJobs(db: Database, filters: JobFilters, profile: Profile) {
@@ -205,18 +225,17 @@ export async function listJobs(db: Database, filters: JobFilters, profile: Profi
 
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(filters.page, pages);
+  const first = (page - 1) * PAGE_SIZE;
+  const me = await getMe(db, profile);
+  const byMatch = filters.sort === "match" && me.skills.size > 0;
+  const bestIds = byMatch ? (await idsByMatch(db, condition, me)).slice(first, first + PAGE_SIZE) : [];
+
   const rows = await db
     .select({
+      ...matchColumns,
       id: jobs.id,
       title: jobs.title,
       companyName: jobs.companyName,
-      city: jobs.city,
-      workplace: jobs.workplace,
-      minHours: jobs.minHours,
-      maxHours: jobs.maxHours,
-      germanLevel: jobs.germanLevel,
-      germanSource: jobs.germanSource,
-      skills: jobs.skills,
       postedAt: jobs.postedAt,
       firstSeenAt: jobs.firstSeenAt,
       closedAt: jobs.closedAt,
@@ -226,12 +245,20 @@ export async function listJobs(db: Database, filters: JobFilters, profile: Profi
     })
     .from(jobs)
     .leftJoin(applications, eq(applications.jobId, jobs.id))
-    .where(condition)
+    .where(byMatch ? inArray(jobs.id, bestIds) : condition)
     .orderBy(...toOrder(filters.sort))
     .limit(PAGE_SIZE)
-    .offset((page - 1) * PAGE_SIZE);
+    .offset(byMatch ? 0 : first);
+  if (byMatch) rows.sort((a, b) => bestIds.indexOf(a.id) - bestIds.indexOf(b.id));
 
-  return { rows, total, page, pages, oldAndLeftOut: filters.posted ? 0 : withOld - total };
+  return {
+    rows: rows.map((row) => ({ ...row, match: matchJob(row, me) })),
+    hasCv: me.skills.size > 0,
+    total,
+    page,
+    pages,
+    oldAndLeftOut: filters.posted ? 0 : withOld - total,
+  };
 }
 
 // The cities and skills for the filter menus, from the jobs in the current view.

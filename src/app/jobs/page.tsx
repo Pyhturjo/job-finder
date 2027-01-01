@@ -19,7 +19,7 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
   const filters = readFilters(await searchParams);
   const db = await getPageDb();
   const profile = await getProfile(db);
-  const [{ rows, total, page, pages, oldAndLeftOut }, choices, options, counts] = await Promise.all([
+  const [{ rows, hasCv, total, page, pages, oldAndLeftOut }, choices, options, counts] = await Promise.all([
     listJobs(db, filters, profile),
     countChoices(db, filters, profile),
     listFilterOptions(db, filters),
@@ -57,6 +57,15 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
             <SortMenu filters={filters} />
           </div>
 
+          {filters.sort === "match" && !hasCv && (
+            <p className={`mb-3 ${cardStyle}`}>
+              The app compares jobs with the skills in your CV.{" "}
+              <Link href="/cv" className={linkStyle}>
+                Add your skills to My CV
+              </Link>{" "}
+              first.
+            </p>
+          )}
           {rows.length > 0 && <JobList jobs={rows} />}
 
           {rows.length === 0 && isFiltered && (

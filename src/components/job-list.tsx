@@ -3,6 +3,7 @@ import type { JobRow } from "@/server/jobs";
 import { CompanyMark } from "./company-mark";
 import { JobAge } from "./job-age";
 import { JobFacts } from "./job-facts";
+import { MatchBadge } from "./match-badge";
 import { SourceNote } from "./source-note";
 import { StatusForm } from "./status-form";
 import { cardStyle, focusStyle } from "./styles";
@@ -34,6 +35,7 @@ export function JobList({ jobs }: { jobs: JobRow[] }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 md:col-span-2">
+            <MatchBadge score={job.match.score} />
             <JobAge postedAt={job.postedAt} firstSeenAt={job.firstSeenAt} />
             <JobFacts job={job} />
             {job.closedAt && <strong className="text-sm text-red-700">Closed</strong>}

@@ -30,12 +30,12 @@
 ### Version 2
 - [x] Task 1: Master CV page (add, edit, move and delete), also in the export and in "Delete everything"
 - [x] Upload a CV (PDF or Word): the app fills in the CV page, and I check it before it is saved (tested with sample CVs)
+- [x] Task 2: match score, free and without AI: 0 to 100 for each student job, with every reason, and "Best match first" in the jobs list
 
 ## Next task
 
-- [ ] Upload my real CV on the "My CV" page and check every entry.
-- [ ] Version 2, task 2: the AI client. It needs an API key that costs money, so look at the price and decide first.
-- [ ] After that: 3. scoring, 4. score with reasons, 5. Tailor my CV, 6. English PDF, 7. German PDF, 8. cover letter, 9. German post helper.
+- [ ] Rate 20 real jobs myself (strong, maybe, no) and compare with the scores.
+- [ ] After that, all without paid AI: 3. Tailor my CV, 4. English PDF, 5. German PDF, 6. cover letter from a template, 7. German post helper.
 
 ## The 20-job check
 
@@ -109,6 +109,12 @@ I learn Python for the backend first, and JavaScript, TypeScript, React and Node
 - **2027-01-01:** New library: `unpdf` (free, MIT license), because a PDF is too complicated to read without one. Word files are read with the XML library that was already here.
 - **2027-01-01:** The upload never guesses a language level. "Fluent" can mean B2 or C2, so I choose it myself. The name, contact details and references are left out.
 - **2027-01-01:** CV dates can be only a year (`2022`), because many CVs don't name the month.
+- **2027-01-01:** Only free tools. The plan wanted a paid AI for Version 2. I decided against it, so fixed rules compare the jobs with my CV. This misses skills written in unusual words, but it costs nothing, and my CV never leaves the computer.
+- **2027-01-01:** The points follow section 9 of the plan. The one change: "experience" counts how many of the job's skills are shown in a project or job of mine, because rating it needs an AI.
+- **2027-01-01:** A job gets at most 40 when it needs German two levels above mine, more hours than I have, or a city I don't want. A guessed German level never does this.
+- **2027-01-01:** Related skills count: Django includes Python (full points), MySQL is close to PostgreSQL (half points). The lists are in `src/lib/match.ts`. The page never says that I have a skill that is not in my CV.
+- **2027-01-01:** When a post names fewer than three skills, the missing ones count a quarter. Otherwise a post that only says "Python" would always be at the top.
+- **2027-01-01:** Scores are not saved. They are worked out when a page opens, so they are right as soon as I change my CV or settings.
 
 ## Problems
 

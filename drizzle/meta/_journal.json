@@ -36,6 +36,13 @@
       "when": 1798746195435,
       "tag": "0004_master_cv",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798794122919,
+      "tag": "0005_nice_skills",
+      "breakpoints": true
     }
   ]
 }

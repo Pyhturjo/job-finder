@@ -6,6 +6,7 @@ import { PageFrame } from "@/components/page-frame";
 import { buttonStyle, cardStyle, focusStyle, quietButtonStyle } from "@/components/styles";
 import { cvKinds } from "@/db/schema";
 import { cvParts } from "@/lib/cv";
+import { jobsUrl } from "@/lib/job-filters";
 import { getCv } from "@/server/cv";
 import { getPageDb } from "@/server/request-db";
 
@@ -18,12 +19,20 @@ export default async function CvPage() {
   return (
     <PageFrame
       title="My CV"
-      intro="Write down everything you have really done, once. Later the app chooses the best parts for each job, and it never adds anything that is not here."
+      intro="Write down everything you have really done, once. The app compares it with every job, and it never adds anything that is not here."
     >
-      <Link href="/cv/import" className={`mb-5 ${filled === 0 ? buttonStyle : quietButtonStyle}`}>
-        <Icon name="up" className="size-4" />
-        Upload my CV
-      </Link>
+      <div className="mb-5 flex flex-wrap gap-3">
+        {filled > 0 && (
+          <Link href={jobsUrl({ sort: "match" })} className={buttonStyle}>
+            <Icon name="jobs" className="size-4" />
+            See my best matches
+          </Link>
+        )}
+        <Link href="/cv/import" className={filled === 0 ? buttonStyle : quietButtonStyle}>
+          <Icon name="up" className="size-4" />
+          Upload my CV
+        </Link>
+      </div>
       <div className="grid gap-5 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
         <nav aria-label="Parts of the CV" className={`lg:sticky lg:top-4 ${cardStyle}`}>
           <p className="font-semibold">

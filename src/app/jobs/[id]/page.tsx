@@ -6,12 +6,16 @@ import { Icon } from "@/components/icons";
 import { JobAge } from "@/components/job-age";
 import { JobFacts } from "@/components/job-facts";
 import { JobText } from "@/components/job-text";
+import { MatchReport } from "@/components/match-report";
 import { NotesForm } from "@/components/notes-form";
 import { StatusForm } from "@/components/status-form";
 import { buttonStyle, cardStyle, linkStyle } from "@/components/styles";
 import { formatDate, formatTime, githubListPage, sourceLabels, statusLabels } from "@/lib/labels";
+import { matchJob } from "@/lib/match";
 import { htmlToBlocks } from "@/lib/parse/blocks";
 import { getJob } from "@/server/jobs";
+import { getMe } from "@/server/match";
+import { getProfile } from "@/server/profile";
 import { getPageDb } from "@/server/request-db";
 import { changeHidden } from "../actions";
 
@@ -32,6 +36,8 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
   const saved = await loadJob((await params).id);
   if (!saved) notFound();
   const { job, application, events, copies } = saved;
+  const db = await getPageDb();
+  const match = matchJob(job, await getMe(db, await getProfile(db)));
 
   const facts: [string, string][] = [
     ["Enrolment needed", job.needsEnrolment ? "yes" : "not stated"],
@@ -103,6 +109,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         </div>
 
         <div className="space-y-5">
+          <MatchReport match={match} />
           <section aria-labelledby="post" className={cardStyle}>
             <h2 id="post" className="text-xl font-semibold">
               The post

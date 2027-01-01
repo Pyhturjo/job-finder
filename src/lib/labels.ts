@@ -91,6 +91,7 @@ export const postedLabels = {
 
 export const sortLabels = {
   newest: "Newest first",
+  match: "Best match first",
   oldest: "Oldest first",
   german: "Least German first",
   company: "Company A to Z",

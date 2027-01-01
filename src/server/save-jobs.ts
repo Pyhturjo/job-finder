@@ -3,6 +3,7 @@ import type { Database } from "@/db/client";
 import { jobs } from "@/db/schema";
 import { parseJob } from "@/lib/parse";
 import { htmlToText } from "@/lib/parse/html";
+import { readNiceSkills } from "@/lib/parse/nice-skills";
 import type { RawJob } from "@/lib/sources/types";
 
 type NewJob = typeof jobs.$inferInsert;
@@ -12,12 +13,13 @@ type NewJob = typeof jobs.$inferInsert;
 const refreshed = [
   "companyId", "title", "locationRaw", "city", "workplace", "url", "descriptionHtml", "descriptionText",
   "language", "jobKind", "isSoftware", "minHours", "maxHours", "germanLevel", "germanSource",
-  "needsEnrolment", "minSemestersLeft", "skills", "postedAt", "deadlineAt", "lastSeenAt",
+  "needsEnrolment", "minSemestersLeft", "skills", "niceSkills", "postedAt", "deadlineAt", "lastSeenAt",
   "closedAt",
 ] as const satisfies (keyof NewJob)[];
 
 function toRow(job: RawJob, companyId: number | null, now: Date): NewJob {
   const text = htmlToText(job.descriptionHtml);
+  const facts = parseJob({ ...job, text });
   return {
     source: job.source,
     externalId: job.externalId,
@@ -31,7 +33,8 @@ function toRow(job: RawJob, companyId: number | null, now: Date): NewJob {
     postedAt: job.postedAt,
     lastSeenAt: now,
     closedAt: null, // we just saw it, so it is open
-    ...parseJob({ ...job, text }),
+    ...facts,
+    niceSkills: readNiceSkills(job.title, job.descriptionHtml, facts.skills),
   };
 }
 

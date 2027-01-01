@@ -119,6 +119,8 @@ export const jobs = pgTable(
     needsEnrolment: boolean("needs_enrolment"),
     minSemestersLeft: integer("min_semesters_left"),
     skills: text("skills").array().notNull().default([]),
+    // The ones of "skills" that the post calls a plus, not a must.
+    niceSkills: text("nice_skills").array().notNull().default([]),
     postedAt: time("posted_at"),
     deadlineAt: time("deadline_at"),
     firstSeenAt: time("first_seen_at").notNull().defaultNow(),

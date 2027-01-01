@@ -65,6 +65,12 @@ describe("not required", () => {
 describe("not stated", () => {
   it("guesses B2 for a German post and says it is a guess", () => {
     expect(readGermanLevel("Wir suchen dich", "de")).toEqual({ level: "B2", source: "guessed" });
+    for (const text of ["You communicate in German and English.", "You speak English and German"]) {
+      expect(readGermanLevel(text, "en")).toEqual({ level: "B2", source: "guessed" });
+    }
+    for (const text of ["We work in German companies", "You speak German or want to learn it", "You speak German, which is a plus"]) {
+      expect(readGermanLevel(text, "en").source).not.toBe("guessed");
+    }
   });
 
   it.each([

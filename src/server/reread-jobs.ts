@@ -2,14 +2,16 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { jobs } from "@/db/schema";
 import { parseJob } from "@/lib/parse";
+import { readNiceSkills } from "@/lib/parse/nice-skills";
 
-// The job boards don't send every saved job again on each run. When a reading
+// The job boards don't send every saved job again on each run, and nobody sends
+// the jobs you pasted. When a reading
 // rule gets better, this gives the older saved jobs the better facts too.
 export async function rereadBoardJobs(db: Database): Promise<number> {
   const saved = await db
     .select()
     .from(jobs)
-    .where(and(inArray(jobs.source, ["arbeitnow", "arbeitsagentur"]), isNull(jobs.closedAt)));
+    .where(and(inArray(jobs.source, ["arbeitnow", "arbeitsagentur", "manual"]), isNull(jobs.closedAt)));
 
   let changed = 0;
   for (const job of saved) {
@@ -25,7 +27,13 @@ export async function rereadBoardJobs(db: Database): Promise<number> {
       minHours: null,
       maxHours: null,
     });
-    const better = {
+    const skills = {
+      skills: facts.skills,
+      niceSkills: readNiceSkills(job.title, job.descriptionHtml, facts.skills),
+    };
+    // You may have typed the other facts of a pasted job yourself.
+    const better = job.source === "manual" ? skills : {
+      ...skills,
       city: facts.city,
       workplace: facts.workplace,
       isSoftware: facts.isSoftware,
@@ -34,8 +42,8 @@ export async function rereadBoardJobs(db: Database): Promise<number> {
       germanLevel: facts.germanLevel,
       germanSource: facts.germanSource,
     };
-    const isSame = (Object.keys(better) as (keyof typeof better)[]).every(
-      (key) => better[key] === job[key],
+    const isSame = Object.entries(better).every(
+      ([key, value]) => String(value) === String(job[key as keyof typeof job]),
     );
     if (isSame) continue;
     await db.update(jobs).set(better).where(eq(jobs.id, job.id));

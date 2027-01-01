@@ -14,7 +14,7 @@ export default async function SettingsPage() {
   return (
     <PageFrame
       title="Settings"
-      intro="The jobs list uses these when you choose “Only jobs that fit my settings”."
+      intro="The app uses these for the match score, and when you choose “Only jobs that fit my settings”."
     >
       <div className={`max-w-3xl ${cardStyle}`}>
         <SettingsForm profile={profile} />

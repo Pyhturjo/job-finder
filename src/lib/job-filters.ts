@@ -8,7 +8,7 @@ export const hourFilters = ["10", "15", "20"] as const;
 // Days since the job was posted. No choice means the last 60 days.
 export const postedFilters = ["1", "3", "7", "14", "30", "any"] as const;
 export const languageFilters = ["en", "de", "unknown"] as const;
-export const sortOrders = ["newest", "oldest", "german", "company"] as const;
+export const sortOrders = ["newest", "match", "oldest", "german", "company"] as const;
 
 // A wrong value in the page address is ignored, so an old link still works.
 const choice = <const T extends readonly [string, ...string[]]>(values: T) =>

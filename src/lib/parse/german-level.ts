@@ -173,6 +173,10 @@ function splitSentences(text: string): string[] {
     .split(/\n|[.!?•](?=\s|$)/u);
 }
 
+// "You communicate in German and English": German is needed, without a level.
+const usesGerman =
+  /(?<!\p{L})(?:speak|(?:communicat\p{L}*|work|proficien\p{L}*|skills)\s+in)\s+(?:both\s+)?(?:english\s+(?:and|&)\s+)?german(?=\s*(?:$|[,;)]|(?:and|&)\s+english))/iu;
+
 export function readGermanLevel(
   text: string,
   language: PostLanguage | null,
@@ -185,6 +189,9 @@ export function readGermanLevel(
   if (levels.size === 1) return { level: [...levels][0], source: "stated" };
   // The post contradicts itself, so we don't know.
   if (levels.size > 1) return { level: null, source: "unknown" };
-  if (language === "de") return { level: "B2", source: "guessed" };
+  const isUsed = splitSentences(text).some(
+    (sentence) => usesGerman.test(sentence) && !notRequired.test(sentence),
+  );
+  if (language === "de" || isUsed) return { level: "B2", source: "guessed" };
   return { level: null, source: "unknown" };
 }
