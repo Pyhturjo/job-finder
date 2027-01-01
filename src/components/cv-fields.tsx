@@ -36,7 +36,7 @@ function Field({
         "aria-invalid": error ? true : undefined,
       })}
       {error && (
-        <p id={`${id}-error`} className="mt-1 text-sm text-red-700">
+        <p id={`${id}-error`} className="mt-1 text-sm problem">
           {error}
         </p>
       )}

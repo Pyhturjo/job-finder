@@ -1,6 +1,7 @@
 import { type CookieMethodsServer, createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { cache } from "react";
 import { isAllowedEmail, type LoginSettings, readLoginSettings } from "@/lib/login";
 
@@ -48,6 +49,9 @@ export async function openAuth(settings: LoginOn): Promise<AuthClient> {
 
 // "cache" keeps the answer for one visit, so a page with many parts asks once.
 export const isLoggedIn = cache(async (): Promise<boolean> => {
+  // Ask on every visit. Without this line, Next.js can build a page once with the
+  // answer "not logged in" and then show that to everybody, also after the login.
+  await connection();
   const settings = readLoginSettings();
   if (settings.kind === "off") return true;
   if (settings.kind === "incomplete") return false;

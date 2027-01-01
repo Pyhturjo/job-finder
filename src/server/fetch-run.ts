@@ -50,10 +50,13 @@ export function getFetchStatus(): FetchStatus {
   return { isRunning, finished, results, hasFailed };
 }
 
+// On Vercel, the work stops as soon as the page is sent, and a run takes minutes.
+export const canFetchHere = () => !process.env.VERCEL;
+
 // Starts a run and does not wait for it: it takes minutes, and you can use the
 // app in the meantime. Two clicks or two open tabs share one run.
 export function startFetch(): void {
-  if (runner.isRunning) return;
+  if (runner.isRunning || !canFetchHere()) return;
   Object.assign(runner, { isRunning: true, hasFailed: false, results: null, lastTry: new Date() });
   getDb()
     .then((db) => fetchAll(db))
@@ -71,7 +74,7 @@ export function startFetch(): void {
 }
 
 export async function startFetchIfDue(): Promise<void> {
-  if (runner.isRunning) return;
+  if (runner.isRunning || !canFetchHere()) return;
   const db = await getDb();
   // First your own data goes online. New jobs would be in its way.
   if (await isCopyWaiting(db)) return;

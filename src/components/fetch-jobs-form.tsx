@@ -29,16 +29,16 @@ export function FetchJobsForm() {
           <>
             {status?.results && <FetchSummary results={status.results} />}
             {status?.hasFailed && (
-              <p role="alert" className="text-red-700">
+              <p role="alert" className="problem">
                 The jobs could not be saved. Close other windows that run this app, then start it
                 again.
               </p>
             )}
             <p className={hintStyle}>
-              The app does this by itself when you open it and the last time was more than 12 hours
-              ago. It asks Arbeitnow, the state job agency (Arbeitsagentur), workingstudentjobs.de, a{" "}
+              The app also does this by itself, twice a day at most, when you open it. Jobs come from
+              Arbeitnow, the Arbeitsagentur, workingstudentjobs.de, a{" "}
               <a href={githubListPage} target="_blank" rel="noreferrer" className={linkStyle}>
-                job list on GitHub
+                list on GitHub
               </a>{" "}
               and the companies you follow.
             </p>

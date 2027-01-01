@@ -31,10 +31,10 @@ export function LoginForm({ next }: { next: string }) {
           className={`${fieldStyle} font-normal`}
         />
       </label>
-      <button type="submit" disabled={isRunning} className={buttonStyle}>
+      <button type="submit" disabled={isRunning} className={`w-full ${buttonStyle}`}>
         {isRunning ? "Checking..." : "Log in"}
       </button>
-      <p role="alert" className="text-red-700 empty:hidden">
+      <p role="alert" className="problem empty:hidden">
         {!isRunning && state?.message}
       </p>
     </form>

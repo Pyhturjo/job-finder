@@ -35,7 +35,7 @@ export function FollowCompanyForm() {
       <button type="submit" disabled={isSaving} className={`mt-3 ${buttonStyle}`}>
         {isSaving ? "Saving..." : "Follow company"}
       </button>
-      <p role="status" className={`mt-2 ${state?.isError ? "text-red-700" : ""}`}>
+      <p role="status" className={`mt-2 ${state?.isError ? "problem" : ""}`}>
         {!isSaving && state?.message}
       </p>
     </form>

@@ -23,7 +23,7 @@ function MoveButton({
         type="submit"
         disabled={isOff}
         aria-label={`Move ${item.title} ${step}`}
-        className={`grid size-11 place-items-center rounded-lg text-muted hover:bg-page hover:text-ink disabled:opacity-30 ${focusStyle}`}
+        className={`grid size-11 place-items-center rounded text-muted hover:bg-page hover:text-ink disabled:opacity-30 ${focusStyle}`}
       >
         <Icon name={step} className="size-4" />
       </button>

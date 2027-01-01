@@ -40,6 +40,7 @@ export async function openPostgres(url: string): Promise<OpenDatabase> {
   const pool = new Pool({
     connectionString: url,
     max: 5,
+    idleTimeoutMillis: 5_000,
     connectionTimeoutMillis: 15_000,
     ssl: isSupabase ? { ca: supabaseCertificates } : undefined,
   });

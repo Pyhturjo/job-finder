@@ -43,7 +43,9 @@
 
 ### Version 3
 - [x] Task 1: Supabase database. Every table has Row Level Security (only the app can read it), and Settings > Online database copies my data. On 1 January 2027, 5,943 entries were copied to Supabase.
-- [ ] Task 2: login with email and password, only for my email. Ready and tested with a stand-in for Supabase, not yet with my own Supabase user.
+- [x] Task 2: login with email and password, only for my email. I logged in with my own Supabase user, and a wrong password is refused.
+- [ ] Task 4: put the app online with Vercel. The code is ready.
+- [x] Extra: new look with red, near-black and warm grey, a logo, and a login form in the middle of the page
 - [x] Task 3: the login is checked in every page, server action and route, and a test fails when one forgets it
 
 ### "Done when" checks for Version 2
@@ -56,7 +58,8 @@
 ## Next task
 
 - [ ] Make one real CV in each language and check that it fits on one page.
-- [ ] Make my Supabase user and try the login. Then Vercel. Nothing goes online before the login works.
+- [ ] Turn off new sign-ups in Supabase, then put the app online with Vercel.
+- [ ] The daily search on GitHub Actions. Until it runs, new jobs come when I open the app on my computer.
 - [ ] Version 3, decided on 1 January 2027: it starts now. The 20-job check and the PDF check wait for my real CV.
 
 ## The 20-job check
@@ -86,7 +89,7 @@ I learn Python for the backend first, and JavaScript, TypeScript, React and Node
 - **2026-12-31:** The repository is public, so API keys, my CV, phone number and real job data stay out of it.
 - **2026-12-31:** No code style checker (ESLint) was added, to keep the setup small.
 - **2026-12-31:** Next.js "Cache Components" is off to keep the code simpler to learn.
-- **2026-12-31:** The app updates the database tables by itself when it starts. Check this again before going online in Version 3.
+- **2026-12-31:** The app updates the database tables by itself when it starts. Checked on 1 January 2027: this stays, also on Vercel. Each update runs completely or not at all.
 - **2026-12-31:** In `german_level`, "none" means German is not required, and empty means the post does not say.
 - **2026-12-31:** When a post gives two different German levels or hours that don't fit together, the result is "unknown", not a guess.
 - **2026-12-31:** "Intern" in a title also counts as an internship, and "native" or "Muttersprache" counts as C2.
@@ -106,7 +109,7 @@ I learn Python for the backend first, and JavaScript, TypeScript, React and Node
 - **2026-12-31:** Arbeitsagentur, the job board of the state job agency, is a source. The app uses the same address as the agency's website. It is not an official offer for other apps and no clear permission was found, so it can stop working. The app asks for one page per second at most.
 - **2026-12-31:** The agency lists about 3,500 working student jobs without their texts. A text costs one request, so the app loads it only for student software jobs that are new or changed, 150 per run at most.
 - **2026-12-31:** Adzuna was built and removed again. A new key has only 25 test calls, and one fetch used 2 to 10. More calls need a plan and a payment card.
-- **2026-12-31:** workingstudentjobs.de takes its place. It [offers its list to apps](https://www.workingstudentjobs.de/developers) for free, without a key, 60 requests a minute. One fetch needs about 5 requests for about 1,400 tech jobs. Each job must link to the address it sends, and the list must not become a second job website. It sends facts and no text. It collects jobs from other websites, such as LinkedIn, by itself. **Check before Version 3:** its rules say nothing about a login, so ask them before the app goes online.
+- **2026-12-31:** workingstudentjobs.de takes its place. It [offers its list to apps](https://www.workingstudentjobs.de/developers) for free, without a key, 60 requests a minute. One fetch needs about 5 requests for about 1,400 tech jobs. Each job must link to the address it sends, and the list must not become a second job website. It sends facts and no text. It collects jobs from other websites, such as LinkedIn, by itself. Checked again on 1 January 2027: its rules allow every app except a competing job board, and this app is private, so nothing stops it behind a login.
 - **2026-12-31:** A job from the agency or workingstudentjobs.de is closed when it is missing in two good runs, the same as for companies.
 - **2026-12-31:** "Entwicklung" and "Engineering" alone are not enough for a software job any more, because the agency has many car and machine jobs with these words.
 - **2026-12-31:** SmartRecruiters is read for a few very big companies. Only student software jobs are loaded there, because each text costs one request. SmartRecruiters' guide mentions a key, but its public job lists open without one.

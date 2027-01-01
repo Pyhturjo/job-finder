@@ -48,7 +48,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
       </h1>
       <p className="mt-1 mb-4 text-lg">{job.companyName}</p>
       <JobFacts job={job} />
-      <p className="mt-2">
+      <p className="mt-1 text-muted">
         <JobAge postedAt={job.postedAt} firstSeenAt={job.firstSeenAt} />
       </p>
       {job.germanSource === "guessed" && (
@@ -57,7 +57,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         </p>
       )}
       {job.closedAt && (
-        <p className="mt-3 font-medium text-red-700">
+        <p className="mt-3 font-medium problem">
           This job is closed since {formatDate(job.closedAt)}.
         </p>
       )}
@@ -116,16 +116,9 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
               The post
             </h2>
             {job.skills.length > 0 && (
-              <ul aria-label="Skills" className="mt-3 flex flex-wrap gap-2">
-                {job.skills.map((skill) => (
-                  <li
-                    key={skill}
-                    className="rounded-md bg-brand-soft px-2 py-1 text-sm font-medium text-brand-dark"
-                  >
-                    {skill}
-                  </li>
-                ))}
-              </ul>
+              <p className="mt-2">
+                <span className="font-semibold">Skills:</span> {job.skills.join(", ")}
+              </p>
             )}
             {job.source === "githublist" && (
               <p className="mt-3 text-sm text-muted">

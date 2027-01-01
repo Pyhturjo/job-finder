@@ -57,7 +57,7 @@ function ReviewCard({ entry, change }: { entry: Entry; change: (part: Partial<En
         </p>
       )}
       {isChosen && !input.success && (
-        <p className="mt-1 text-sm text-red-700">Something is missing here. {!isOpen && "Choose Edit."}</p>
+        <p className="mt-1 text-sm problem">Something is missing here. {!isOpen && "Choose Edit."}</p>
       )}
       {note && !values.level && <p className="mt-1 text-sm">{note}</p>}
 
@@ -212,7 +212,7 @@ export function CvReview({
         >
           {isSaving ? "Saving..." : `Save ${chosen.length} to my CV`}
         </button>
-        <p role="status" className="text-red-700">
+        <p role="status" className="problem">
           {message}
         </p>
       </div>

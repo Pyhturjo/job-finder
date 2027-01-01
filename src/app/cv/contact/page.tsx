@@ -13,7 +13,7 @@ export default async function ContactPage() {
   return (
     <PageFrame
       title="Name and contact details"
-      intro="This goes at the top of your CV and your cover letter. It is saved only on this computer."
+      intro="This goes at the top of your CV and your cover letter. It is saved only in your own database."
     >
       <div className={`max-w-3xl ${cardStyle}`}>
         <ContactForm profile={profile} />

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Source_Sans_3 } from "next/font/google";
 import type { ReactNode } from "react";
 import { FetchProvider } from "@/components/fetch-provider";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
+const sourceSans = Source_Sans_3({ subsets: ["latin"], variable: "--font-source" });
 
 export const metadata: Metadata = {
   title: { default: "Job Finder", template: "%s | Job Finder" },
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={geist.variable}>
+    <html lang="en" className={sourceSans.variable}>
       <body className="min-h-screen pb-16 font-sans antialiased md:pb-0">
         <SiteHeader />
         <FetchProvider>{children}</FetchProvider>

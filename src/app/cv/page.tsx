@@ -19,7 +19,7 @@ export default async function CvPage() {
   return (
     <PageFrame
       title="My CV"
-      intro="Write down everything you have really done, once. The app compares it with every job, and it never adds anything that is not here."
+      intro="Write down everything you have done, once. The app compares it with each job and makes a CV for it. It never adds anything you did not write."
     >
       <div className="mb-5 flex flex-wrap gap-3">
         {filled > 0 && (
@@ -49,12 +49,12 @@ export default async function CvPage() {
                 <li key={kind}>
                   <a
                     href={`#${kind}`}
-                    className={`flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm hover:bg-page ${focusStyle}`}
+                    className={`flex min-h-10 items-center gap-2 rounded px-2 text-sm hover:bg-page ${focusStyle}`}
                   >
                     {total > 0 ? (
-                      <Icon name="check" className="size-4 text-emerald-700" />
+                      <Icon name="check" className="size-4 text-ink" />
                     ) : (
-                      <span className="size-4 rounded-full border border-slate-400" />
+                      <span className="size-4 rounded-full border border-stone-400" />
                     )}
                     {cvParts[kind].heading}
                     <span className="sr-only">{total > 0 ? "filled in" : "still empty"}</span>
@@ -64,8 +64,7 @@ export default async function CvPage() {
             })}
           </ul>
           <p className="mt-3 border-t border-line pt-3 text-sm text-muted">
-            Your CV is saved only on this computer, in the <code>data</code> folder. It does not go
-            to GitHub.
+            Your CV is saved only in your own database. It does not go to GitHub.
           </p>
         </nav>
 

@@ -3,19 +3,28 @@
 /* The colors and the font of the whole app. Change them here, and every page
    changes. "--color-brand" becomes classes such as "bg-brand" and "text-brand". */
 @theme {
-  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-sans: var(--font-source), system-ui, sans-serif;
 
-  --color-page: #f3f4f7;
-  --color-ink: #14161f;
-  --color-muted: #586074;
-  --color-line: #dfe2ea;
+  --color-page: #fbf8f6;
+  --color-soft: #efeae6;
+  --color-ink: #1d1719;
+  --color-muted: #665c5b;
+  --color-line: #dcd4cf;
 
-  --color-brand: #2440e6;
-  --color-brand-dark: #1a2fb0;
-  --color-brand-soft: #e8ebff;
-  --color-accent: #ffd84d;
+  --color-brand: #c41230;
+  --color-brand-dark: #980d24;
+  --color-brand-soft: #fbebee;
+  /* Buttons and links are red already, so problems are brown with a sign. */
+  --color-problem: #8a4300;
+}
 
-  --shadow-card: 0 1px 2px rgb(20 22 31 / 0.06);
+/* A message about something that went wrong. The sign only shows when there is a text. */
+@utility problem {
+  color: var(--color-problem);
+  font-weight: 500;
+  &:not(:empty)::before {
+    content: "\26A0\FE0E\00A0" / "";
+  }
 }
 
 @layer base {

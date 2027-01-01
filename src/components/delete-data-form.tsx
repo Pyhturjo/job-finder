@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { deleteEverything } from "@/app/settings/actions";
+import { Icon } from "./icons";
 import { dangerButtonStyle, fieldStyle, labelStyle } from "./styles";
 
 export function DeleteDataForm() {
@@ -20,9 +21,10 @@ export function DeleteDataForm() {
         />
       </label>
       <button type="submit" disabled={isDeleting} className={dangerButtonStyle}>
+        <Icon name="bin" className="size-4" />
         {isDeleting ? "Deleting..." : "Delete everything"}
       </button>
-      <p role="status" className={state?.isError ? "text-red-700" : ""}>
+      <p role="status" className={state?.isError ? "problem" : ""}>
         {!isDeleting && state?.message}
       </p>
     </form>

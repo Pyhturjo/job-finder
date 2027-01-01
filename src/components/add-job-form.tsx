@@ -32,7 +32,7 @@ export function AddJobForm() {
   function errorFor(name: string) {
     const error = state?.errors[name]?.[0];
     return error && (
-      <span id={`${name}-error`} className="mt-1 block text-sm font-normal text-red-700">
+      <span id={`${name}-error`} className="mt-1 block text-sm font-normal problem">
         {error}
       </span>
     );
@@ -59,7 +59,7 @@ export function AddJobForm() {
         {errorFor("description")}
       </label>
       {isFilled && (
-        <p role="status" className="text-sm rounded-lg bg-brand-soft px-3 py-2 text-brand-dark">
+        <p role="status" className="text-sm rounded bg-soft px-3 py-2">
           The fields below were filled in from your text. Please check them.
         </p>
       )}
@@ -71,7 +71,7 @@ export function AddJobForm() {
         </label>
       ))}
       {state && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="problem">
           {state.message}
         </p>
       )}

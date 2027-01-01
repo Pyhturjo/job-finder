@@ -38,7 +38,7 @@ export default async function CitiesPage() {
   return (
     <PageFrame
       title="Cities"
-      intro="Where are the student software jobs? This page counts only the jobs saved in this app, from the job boards, the companies you follow and jobs you added. The real market is bigger."
+      intro="Where the student software jobs are. Only jobs saved in this app are counted, so the real market is bigger."
     >
       {total === 0 ? (
         <p>
@@ -67,9 +67,9 @@ export default async function CitiesPage() {
                     {stats.companies === 1 ? "1 company" : `${stats.companies} companies`}
                   </p>
                   {/* The bar compares this city with the one that has the most jobs. */}
-                  <div aria-hidden="true" className="mt-2 h-2 rounded-full bg-page">
+                  <div aria-hidden="true" className="mt-2 h-2 bg-page">
                     <div
-                      className="h-2 rounded-full bg-brand"
+                      className="h-2 bg-brand"
                       style={{ width: `${(stats.jobs / most) * 100}%` }}
                     />
                   </div>

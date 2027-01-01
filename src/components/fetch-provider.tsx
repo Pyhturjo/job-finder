@@ -65,7 +65,7 @@ export function FetchProvider({ children }: { children: ReactNode }) {
     <FetchContext value={{ status, start: () => void begin(fetchJobs) }}>
       <div role="status">
         {!isLoginPage && (isRunning || (isNewsOpen && status?.results)) && (
-          <p className="flex flex-wrap items-center justify-center gap-x-2 bg-accent px-4 py-2 text-center text-sm text-ink">
+          <p className="flex flex-wrap items-center justify-center gap-x-2 border-b border-line bg-brand-soft px-4 py-2 text-center text-sm text-ink">
             {isRunning ? (
               <>
                 <Icon name="refresh" className="size-4 motion-safe:animate-spin" />

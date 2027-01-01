@@ -18,10 +18,10 @@ export default async function BoardPage() {
   return (
     <PageFrame
       title="Application board"
-      intro="Drag a job to another column with the mouse, or use the menu on its card."
+      intro="Your saved jobs and applications. When something changes, drag the job to the next column or use the menu on its card."
     >
       {waiting > 0 && (
-        <p className="mb-4 max-w-2xl rounded-lg bg-rose-100 px-4 py-3 text-rose-900">
+        <p className="mb-4 max-w-2xl rounded-xl border border-brand bg-brand-soft px-4 py-3 text-ink">
           {waiting === 1 ? "One application has" : `${waiting} applications have`} no reply for{" "}
           {NO_REPLY_DAYS} days or more. Write to the company once, or move it to Rejected.
         </p>

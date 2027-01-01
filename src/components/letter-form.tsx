@@ -59,7 +59,7 @@ export function LetterForm({ jobId, language, draft, saved, known }: Props) {
         {problems.length > 0 ? (
           <div>
             <p className="font-medium">Before you send it</p>
-            <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-red-700">
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-problem">
               {problems.map((problem) => (
                 <li key={problem}>{problem}</li>
               ))}

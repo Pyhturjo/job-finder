@@ -10,7 +10,6 @@ vi.mock("@/components/database-status", () => ({
 }));
 vi.mock("@/components/home-lists", () => ({
   NewestJobs: () => <p>Newest jobs</p>,
-  MyApplications: () => <p>My applications</p>,
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }), usePathname: () => "/" }));
 vi.mock("@/server/auth", () => ({ requireLogin: async () => {} }));

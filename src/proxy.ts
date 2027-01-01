@@ -30,7 +30,10 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const isAction = request.method === "POST" && request.headers.has("next-action");
   if (isAllowed || pathname === "/login" || isAction) return response;
 
-  const isPage = request.method === "GET" && pathname !== "/fetch-status";
+  // Only a real visit goes to the login page. Next.js also loads pages in advance,
+  // and it would remember "go to the login" and repeat that after the login.
+  const isVisit = ["document", null].includes(request.headers.get("sec-fetch-dest"));
+  const isPage = request.method === "GET" && isVisit && pathname !== "/fetch-status";
   const refusal = isPage
     ? NextResponse.redirect(new URL(`/login?${new URLSearchParams({ next: pathname + search })}`, request.url))
     : new NextResponse("Please log in first.", { status: 401 });

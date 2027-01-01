@@ -78,7 +78,7 @@ export function JobText({
                 "Translated by your browser. Check important details in the original text.")}
           </p>
           {problem && (
-            <p role="alert" className="text-sm text-red-700">
+            <p role="alert" className="text-sm problem">
               {problem}
             </p>
           )}

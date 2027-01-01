@@ -29,7 +29,7 @@ export function FilterLinks({
             <Link
               href={jobsUrl({ ...filters, ...change, page: 1 })}
               aria-current={isOn ? "true" : undefined}
-              className={`flex min-h-10 items-center justify-between gap-3 rounded-lg px-2 text-sm lg:min-h-9 ${focusStyle} ${
+              className={`flex min-h-10 items-center justify-between gap-3 rounded px-2 text-sm lg:min-h-9 ${focusStyle} ${
                 isOn
                   ? "bg-brand-soft font-semibold text-brand-dark"
                   : `hover:bg-page ${total === 0 ? "text-muted" : ""}`

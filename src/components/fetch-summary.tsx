@@ -17,7 +17,7 @@ export function FetchSummary({ results }: { results: FetchResult[] }) {
   return (
     <div>
       {failed.length > 0 && (
-        <div role="alert" className="mb-3 text-red-700">
+        <div role="alert" className="mb-3 text-problem">
           <p>These sources had a problem. The others are not affected.</p>
           <ul className="mt-1 list-disc pl-5 text-sm">
             {failed.map((result) => (

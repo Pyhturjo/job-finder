@@ -21,7 +21,7 @@ export function SortMenu({ filters }: { filters: JobFilters }) {
           const sort = event.target.value as JobFilters["sort"];
           startLoading(() => router.push(jobsUrl({ ...filters, sort, page: 1 })));
         }}
-        className={`min-h-10 rounded-lg border border-slate-400 bg-white px-2 font-medium ${focusStyle}`}
+        className={`min-h-10 rounded border border-stone-400 bg-white px-2 font-medium ${focusStyle}`}
       >
         {sortOrders.map((sort) => (
           <option key={sort} value={sort}>

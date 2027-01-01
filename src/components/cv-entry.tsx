@@ -32,7 +32,7 @@ export function CvEntry({ item }: { item: CvInput & { kind: CvKind } }) {
           {item.skills.map((skill) => (
             <li
               key={skill}
-              className="rounded-md bg-brand-soft px-2 py-1 text-sm font-medium text-brand-dark"
+              className="rounded-sm bg-page px-2 py-0.5 text-sm"
             >
               {skill}
             </li>

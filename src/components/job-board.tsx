@@ -6,7 +6,6 @@ import { changeStatus } from "@/app/jobs/actions";
 import { boardColumns, endedStatuses, hasNoReply } from "@/lib/board";
 import { type JobStatus, statusLabels } from "@/lib/labels";
 import type { BoardJob } from "@/server/jobs";
-import { statusColors } from "./job-facts";
 import { StatusForm } from "./status-form";
 import { linkStyle } from "./styles";
 
@@ -17,7 +16,7 @@ const emptyTexts = {
   saved: "Press Save on a job you like, and it appears here.",
   applied: "Drag a job here when you have sent your application.",
   interviewing: "Good luck!",
-  offer: "It will come.",
+  offer: "Your offers go here.",
 } as const;
 
 function daysText(days: number | null): string {
@@ -62,7 +61,7 @@ export function JobBoard({ jobs }: { jobs: Job[] }) {
         event.dataTransfer.setData("text/plain", String(job.jobId));
         event.dataTransfer.effectAllowed = "move";
       }}
-      className="rounded-xl border border-line bg-white p-3 shadow-card lg:cursor-grab"
+      className="rounded-xl border border-b-4 border-ink bg-white p-3 lg:cursor-grab"
     >
       <Link
         href={`/jobs/${job.jobId}`}
@@ -75,7 +74,7 @@ export function JobBoard({ jobs }: { jobs: Job[] }) {
         {[job.companyName, job.city].filter(Boolean).join(", ")}
       </p>
       {hasNoReply(job.status, job.days) ? (
-        <p className="mt-2 w-fit rounded-md bg-rose-100 px-2 py-1 text-sm font-medium text-rose-900">
+        <p className="mt-2 w-fit rounded-md bg-brand-soft px-2 py-1 text-sm font-medium text-ink">
           No reply for {job.days} days
         </p>
       ) : (
@@ -83,7 +82,7 @@ export function JobBoard({ jobs }: { jobs: Job[] }) {
           {statusLabels[job.status]} {daysText(job.days)}
         </p>
       )}
-      {job.closedAt && <p className="mt-1 text-sm text-red-700">The post is closed.</p>}
+      {job.closedAt && <p className="mt-1 text-sm problem">The post is closed.</p>}
       <div className="mt-2">
         {/* The key gives the menu the new status after a drag. */}
         <StatusForm key={job.status} jobId={job.jobId} status={job.status} jobTitle={job.title} />
@@ -94,7 +93,7 @@ export function JobBoard({ jobs }: { jobs: Job[] }) {
   const ended = shown.filter((job) => endedStatuses.includes(job.status));
   return (
     <>
-      <p role="alert" className="text-red-700 not-empty:mb-4">
+      <p role="alert" className="problem not-empty:mb-4">
         {problem}
       </p>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 lg:items-start">
@@ -115,13 +114,13 @@ export function JobBoard({ jobs }: { jobs: Job[] }) {
                 event.preventDefault();
                 drop(Number(event.dataTransfer.getData("text/plain")), status);
               }}
-              className={`min-w-0 rounded-2xl border-2 p-3 lg:min-h-96 ${
-                over === status ? "border-brand bg-brand-soft" : "border-transparent bg-slate-200/50"
+              className={`min-w-0 rounded-2xl border p-3 lg:min-h-96 ${
+                over === status ? "border-brand bg-brand-soft" : "border-transparent bg-soft"
               }`}
             >
               <h2
                 id={`column-${status}`}
-                className={`w-fit rounded-full border px-3 py-1 text-sm font-semibold ${statusColors[status]}`}
+                className="px-1 text-lg font-bold"
               >
                 {statusLabels[status]} ({here.length})
               </h2>

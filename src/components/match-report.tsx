@@ -69,7 +69,7 @@ export function MatchReport({ match }: { match: Match }) {
         {heading}
         <MatchBadge score={score} />
       </div>
-      {cap && <p className="mt-2 font-medium text-red-700">{cap}</p>}
+      {cap && <p className="mt-2 font-medium problem">{cap}</p>}
 
       <div className="mt-4 grid gap-5 sm:grid-cols-3">
         <SkillGroup

@@ -37,7 +37,7 @@ export function CvUpload() {
             className={`${fieldStyle} file:mr-3 file:rounded-md file:border-0 file:bg-brand-soft file:px-3 file:py-1 file:text-sm file:font-medium file:text-brand-dark`}
           />
           <p id="file-hint" className={`mt-1 ${hintStyle}`}>
-            PDF or Word, up to {MAX_FILE_MB} MB. The file is read on this computer. It is not sent
+            PDF or Word, up to {MAX_FILE_MB} MB. The app reads the file itself. It is not sent
             to anyone, and the file itself is not saved.
           </p>
         </div>
@@ -45,7 +45,7 @@ export function CvUpload() {
           <button type="submit" disabled={isReading || tooBig} className={buttonStyle}>
             {isReading ? "Reading..." : "Read my CV"}
           </button>
-          <p role="status" className="text-red-700">
+          <p role="status" className="problem">
             {!isReading && error}
           </p>
         </div>

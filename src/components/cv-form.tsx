@@ -40,7 +40,7 @@ export function CvForm({ kind, item }: { kind: CvKind; item?: CvItem }) {
         <Link href={`/cv#${kind}`} className={linkStyle}>
           Cancel
         </Link>
-        <p role="status" className="text-red-700">
+        <p role="status" className="problem">
           {!isSaving && state?.message}
         </p>
       </div>

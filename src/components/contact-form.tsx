@@ -71,7 +71,7 @@ export function ContactForm({ profile }: { profile: Profile }) {
       <button type="submit" disabled={isSaving} className={buttonStyle}>
         {isSaving ? "Saving..." : "Save contact details"}
       </button>
-      <p role="status" className={state?.isError ? "text-red-700" : ""}>
+      <p role="status" className={state?.isError ? "problem" : ""}>
         {!isSaving && state?.message}
       </p>
     </form>

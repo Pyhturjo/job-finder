@@ -137,7 +137,7 @@ export function CvTailor({ jobId, job, items, language, start, saved, month, per
         className={fieldStyle}
       />
       {problems[text]?.map((problem) => (
-        <p key={problem} role="alert" className="mt-1 text-sm text-red-700">
+        <p key={problem} role="alert" className="mt-1 text-sm problem">
           {problem}
         </p>
       ))}
@@ -227,9 +227,9 @@ export function CvTailor({ jobId, job, items, language, start, saved, month, per
             {checkForGermany(content, person).map((point) => (
               <li key={point.name} className="flex items-start gap-2">
                 {point.isFine ? (
-                  <Icon name="check" className="mt-0.5 size-4 text-emerald-700" />
+                  <Icon name="check" className="mt-0.5 size-4 text-ink" />
                 ) : (
-                  <span aria-hidden="true" className="w-4 shrink-0 text-center font-semibold text-red-700">
+                  <span aria-hidden="true" className="w-4 shrink-0 text-center font-semibold text-problem">
                     !
                   </span>
                 )}
@@ -261,7 +261,7 @@ export function CvTailor({ jobId, job, items, language, start, saved, month, per
 
         {isSaved && pages !== null && pages > 1 && (
           <div className="text-sm">
-            <p className="font-medium text-red-700">This CV has {pages} pages. One is enough.</p>
+            <p className="font-medium problem">This CV has {pages} pages. One is enough.</p>
             <p className="text-muted">Leave something out, then save again:</p>
             <ul className="mt-2 space-y-2">
               {findCuts(
@@ -298,7 +298,7 @@ export function CvTailor({ jobId, job, items, language, start, saved, month, per
         >
           {isSaving ? "Saving..." : "Save and make the PDF"}
         </button>
-        <p role="status" className={`text-sm ${message?.isError ? "text-red-700" : ""}`}>
+        <p role="status" className={`text-sm ${message?.isError ? "problem" : ""}`}>
           {progress ?? message?.text}
         </p>
         {isSaved && !isBusy && (
@@ -308,7 +308,7 @@ export function CvTailor({ jobId, job, items, language, start, saved, month, per
           </a>
         )}
         {Object.keys(problems).length > 0 && (
-          <div className="text-sm text-red-700">
+          <div className="text-sm text-problem">
             <p className="font-medium">Correct these texts first</p>
             <ul className="mt-1 list-disc space-y-1 pl-5">
               {Object.entries(problems).map(([text, found]) => (
@@ -366,7 +366,7 @@ export function CvTailor({ jobId, job, items, language, start, saved, month, per
                 </label>
                 <dl className="mt-2 grid gap-3 text-sm sm:grid-cols-2 sm:pl-6">
                   {(["before", "after"] as const).map((side) => (
-                    <div key={side} className="min-w-0 rounded-lg bg-page p-3">
+                    <div key={side} className="min-w-0 rounded bg-page p-3">
                       <dt className="font-medium">{side === "before" ? "Now" : "With this change"}</dt>
                       <dd className="break-words whitespace-pre-line">{item[side]}</dd>
                     </div>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "./icons";
+import { Logo } from "./logo";
 import { focusStyle } from "./styles";
 
 const pages = [
@@ -23,18 +24,19 @@ const notOnPhone = ["/", "/cities"];
 export function SiteHeader() {
   const pathname = usePathname();
 
+  // The login page has its own logo and no menu.
+  if (pathname === "/login") return null;
+
   return (
-    <header className="bg-ink text-white">
+    <header className="border-b border-line bg-white">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-8 px-4">
-        <Link href="/" className={`flex items-center gap-2 text-lg font-semibold ${focusStyle}`}>
-          <span className="grid size-8 place-items-center rounded-lg bg-accent text-ink">
-            <Icon name="search" />
-          </span>
+        <Link href="/" className={`flex items-center gap-2.5 text-xl font-bold ${focusStyle}`}>
+          <Logo />
           Job Finder
         </Link>
-        {pathname !== "/login" && <nav
+        <nav
           aria-label="Main"
-          className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-6 bg-ink pb-[env(safe-area-inset-bottom)] md:static md:flex md:gap-1 md:pb-0"
+          className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-6 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:static md:flex md:h-full md:gap-5 md:border-0 md:pb-0"
         >
           {pages.map(({ href, name, icon }) => {
             const isHere =
@@ -44,16 +46,16 @@ export function SiteHeader() {
                 key={href}
                 href={href}
                 aria-current={isHere ? "page" : undefined}
-                className={`${notOnPhone.includes(href) ? "hidden md:flex" : "flex"} min-h-14 flex-col items-center justify-center gap-1 text-center text-[0.6875rem] leading-none md:min-h-10 md:flex-row md:gap-2 md:rounded-lg md:px-3 md:text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
-                  isHere ? "text-accent md:bg-white/10" : "text-slate-300 hover:text-white"
+                className={`${notOnPhone.includes(href) ? "hidden md:flex" : "flex"} min-h-14 flex-col items-center justify-center gap-1 text-center text-xs leading-none md:min-h-0 md:border-b-2 md:pt-0.5 md:text-base focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand ${
+                  isHere ? "border-brand font-semibold text-brand md:text-ink" : "border-transparent text-muted hover:text-ink"
                 }`}
               >
-                <Icon name={icon} className="size-5 md:size-4" />
+                <Icon name={icon} className="size-5 md:hidden" />
                 {name}
               </Link>
             );
           })}
-        </nav>}
+        </nav>
       </div>
     </header>
   );

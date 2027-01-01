@@ -18,7 +18,7 @@ export function OnlineForm({ canCopy }: { canCopy: boolean }) {
       )}
       <p
         role="status"
-        className={`mt-2 ${!state || isRunning ? hintStyle : state.isDone ? "font-medium text-emerald-800" : "text-red-700"}`}
+        className={`mt-2 ${!state || isRunning ? hintStyle : state.isDone ? "font-medium" : "problem"}`}
       >
         {isRunning ? "This can take a few minutes. Please keep this page open." : state?.message}
       </p>

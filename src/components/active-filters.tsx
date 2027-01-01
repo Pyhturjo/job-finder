@@ -47,7 +47,7 @@ export function ActiveFilters({ filters }: { filters: JobFilters }) {
             <Link
               href={jobsUrl({ ...filters, [key]: undefined, page: 1 })}
               aria-label={`Remove filter: ${label}`}
-              className={`flex min-h-9 items-center gap-2 rounded-full bg-brand px-3 text-sm font-medium text-white hover:bg-brand-dark ${focusStyle}`}
+              className={`flex min-h-9 items-center gap-2 rounded border border-line bg-white px-3 text-sm hover:border-brand ${focusStyle}`}
             >
               {label}
               <span aria-hidden="true">×</span>

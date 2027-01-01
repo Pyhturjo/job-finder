@@ -12,6 +12,7 @@ const paths = {
   cv: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6",
   letter: "M4 6h16v12H4zM4 7l8 6 8-6",
   up: "M12 19V5M6 11l6-6 6 6",
+  next: "M5 12h14M13 6l6 6-6 6",
   down: "M12 5v14M6 13l6 6 6-6",
   check: "M5 13l4 4L19 7",
   clock: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2",
@@ -20,6 +21,7 @@ const paths = {
   saved: "M6 4h12v16l-6-4-6 4z",
   out: "M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9",
   refresh: "M20 11a8 8 0 00-14-4L4 9M4 4v5h5M4 13a8 8 0 0014 4l2-2M20 20v-5h-5",
+  bin: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5",
   filter: "M4 6h16M7 12h10M10 18h4",
 } as const;
 

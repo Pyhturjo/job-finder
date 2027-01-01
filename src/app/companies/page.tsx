@@ -20,7 +20,7 @@ export default async function CompaniesPage() {
   return (
     <PageFrame
       title="Companies"
-      intro="Follow a company to get jobs from its own careers page. This works for pages on Personio, Recruitee, Greenhouse, Lever, Ashby and SmartRecruiters. From SmartRecruiters, only student software jobs are saved, because its companies are very big."
+      intro="Paste the link of a careers page, and its jobs come with the next search. It works for pages on Personio, Recruitee, Greenhouse, Lever, Ashby and SmartRecruiters."
     >
       <div className={cardStyle}>
         <FollowCompanyForm />
@@ -68,7 +68,7 @@ export default async function CompaniesPage() {
                   : "not checked yet"}
               </p>
               {company.lastError && (
-                <p className="text-sm text-red-700">Last try failed: {company.lastError}</p>
+                <p className="text-sm problem">Last try failed: {company.lastError}</p>
               )}
             </div>
             <div className="flex items-start gap-3">

@@ -7,7 +7,7 @@ const names = { en: "English", de: "German" } as const;
 // Switches a CV or a letter between its English and its German version.
 export function LanguageTabs({ path, current }: { path: string; current: DocumentLanguage }) {
   return (
-    <nav aria-label="Language" className="mb-5 inline-flex rounded-lg border border-line bg-white p-1">
+    <nav aria-label="Language" className="mb-5 inline-flex rounded border border-line bg-white p-1">
       {(["en", "de"] as const).map((language) => (
         <Link
           key={language}
