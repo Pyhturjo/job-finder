@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { languageLevels } from "@/db/schema";
+import { languageLevels, workPermits } from "@/db/schema";
 import { readCity } from "./parse/place";
 
 const optionalLine = z
@@ -76,4 +76,8 @@ export const contactSchema = z.object({
       "Each link must start with https://",
     ),
   availableFrom: optionalDate,
+  workPermit: z
+    .enum(["", ...workPermits])
+    .default("")
+    .transform((value) => value || null),
 });

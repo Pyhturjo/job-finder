@@ -3,6 +3,7 @@
 const paths = {
   home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z",
   jobs: "M4 8h16v11H4zM9 8V5h6v3M4 13h16",
+  board: "M4 5h16v14H4zM9.3 5v14M14.7 5v14",
   add: "M12 5v14M5 12h14",
   company: "M5 20V5h9v15M14 10h5v10M3 20h18M8 9h3M8 13h3",
   city: "M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11zM12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z",

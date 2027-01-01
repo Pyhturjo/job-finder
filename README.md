@@ -20,6 +20,8 @@ Student jobs in Germany have their own rules: weekly hours, German level, enrolm
 - Makes a CV for one job from the master CV: it suggests what to show first, you say yes or no to each change, and new skills, numbers, dates or language levels are refused
 - Saves that CV as a PDF with one column and real text, in English or as a German "tabellarischer Lebenslauf"
 - Writes a draft of the cover letter in English or German from your CV and the post, with gaps for what only you can know
+- Checks that the CV names what employers in Germany look for: work permit, hours, start date and German level
+- Shows all applications on a board, where you drag each job from "Saved" to "Offer", and marks those without a reply after 30 days
 - Explains a German post: the facts in English, the tasks, the requirements and the exact words about the German level
 
 All of this runs on your computer, without a paid service.

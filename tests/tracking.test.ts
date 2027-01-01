@@ -3,10 +3,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { openPglite, type OpenDatabase } from "@/db/client";
 import { companies, fetchRuns, jobs } from "@/db/schema";
 import { readFilters } from "@/lib/job-filters";
+import { hasNoReply } from "@/lib/board";
 import { type Http, HttpError } from "@/lib/sources/http";
 import { saveNotes, setHidden, setStatus } from "@/server/applications";
 import { type Company, fetchAll, fetchCompany } from "@/server/fetch-jobs";
-import { countChoices, countJobs, getJob, listFilterOptions, listJobs } from "@/server/jobs";
+import { countChoices, countJobs, getJob, listApplications, listFilterOptions, listJobs } from "@/server/jobs";
 import { linkDuplicates } from "@/server/link-duplicates";
 import { getProfile, saveProfile } from "@/server/profile";
 import arbeitnow from "./fixtures/arbeitnow-page.json";
@@ -324,5 +325,27 @@ describe("fetching from companies", () => {
     const [broken] = await database.db.select().from(companies).where(eq(companies.name, "Alt"));
     expect(broken.lastError).toContain("does not exist");
     expect(broken.lastCheckedAt).toBeNull();
+  });
+});
+
+describe("the application board", () => {
+  it("has every job with a status and the day of its last change", async () => {
+    const first = await addJob({ title: "First" });
+    const second = await addJob({ title: "Second" });
+    const hidden = await addJob();
+    await addJob();
+    await setStatus(database.db, first, "saved");
+    await setStatus(database.db, first, "applied");
+    await setStatus(database.db, second, "saved");
+    await setStatus(database.db, hidden, "saved");
+    await setHidden(database.db, hidden, true);
+    const rows = await listApplications(database.db);
+    expect(rows.map((row) => [row.title, row.status])).toEqual([["Second", "saved"], ["First", "applied"]]);
+    expect(rows[0].since).toBeInstanceOf(Date);
+  });
+  it("marks only applications that wait for 30 days", () => {
+    expect(hasNoReply("applied", 30)).toBe(true);
+    expect(hasNoReply("applied", 29)).toBe(false);
+    expect(hasNoReply("interviewing", 90)).toBe(false);
   });
 });

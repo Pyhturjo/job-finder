@@ -36,6 +36,8 @@
 - [x] Task 4 and 5: English CV and German "tabellarischer Lebenslauf" as PDF
 - [x] Task 6: cover letter draft in English and German
 - [x] Task 7: German post helper
+- [x] Extra: application board with drag and drop, and a mark for applications without a reply after 30 days
+- [x] Extra: Germany check for the CV (work permit, hours and start date, German level)
 
 ### "Done when" checks for Version 2
 - [ ] 20 real jobs rated by me (strong, maybe, no) and compared with the scores
@@ -67,6 +69,7 @@ I learn Python for the backend first, and JavaScript, TypeScript, React and Node
 ## Wishes for later
 
 - **Job alert emails (later):** read the LinkedIn and Indeed job alerts from a separate mailbox, made only for them. Not started.
+- **Version 3, after the app is online:** a save button for Chrome, so that one click saves the job page I have open.
 - **After the last version, lessons:** explain step by step how each part was built and why, so that every part of the project can be explained. The decisions below are the material for it.
 
 ## Decisions
@@ -130,6 +133,9 @@ I learn Python for the backend first, and JavaScript, TypeScript, React and Node
 - **2027-01-01:** German texts are saved with the last German CV and used again for the next job, so each text is translated once. The translation runs in Chrome or Edge on the computer.
 - **2027-01-01:** In the English CV, job titles and names can't be changed. In the German CV they can be translated. The app can't check if a translated title is right, so I have to read it.
 - **2027-01-01:** New library: @react-pdf/renderer (free, MIT license), as planned. It makes the PDF.
+- **2027-01-01:** The board uses the drag and drop of the browser, without a library. It doesn't work on phones, so each card also has the status menu.
+- **2027-01-01:** On a phone, the menu bar has room for six pages. The board took the place of Cities, which is now linked on the home page.
+- **2027-01-01:** The CV names a work permit only when I chose one that I have. "140 full or 280 half days" is the yearly rule for students from outside the EU ([official page](https://www.make-it-in-germany.com/en/study-vocational-training/studying-in-germany/work)).
 - **2027-01-01:** A photo and a birth date are not in the CV. They are optional in Germany.
 
 ## Problems

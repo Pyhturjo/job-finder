@@ -67,7 +67,7 @@ export default async function TailorPage({ params, searchParams }: PageProps<"/j
           start={choices}
           saved={version && { pages: version.pages, isOld }}
           month={new Date().toISOString().slice(0, 7)}
-          hasName={Boolean(profile.fullName)}
+          person={profile}
         />
       )}
     </PageFrame>

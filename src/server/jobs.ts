@@ -1,5 +1,5 @@
 import {
-  and, arrayContains, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, lte, ne, or, sql,
+  and, arrayContains, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, lte, max, ne, or, sql,
   type SQL,
 } from "drizzle-orm";
 import type { Database } from "@/db/client";
@@ -58,6 +58,29 @@ export async function countByStatus(db: Database): Promise<Partial<Record<JobSta
     .groupBy(applications.status);
   return Object.fromEntries(rows.map((row) => [row.status, row.total]));
 }
+
+// Every job with a status, for the application board. "since" is the day of the
+// last status change.
+export async function listApplications(db: Database) {
+  const since = max(applicationEvents.happenedAt);
+  return db
+    .select({
+      jobId: jobs.id,
+      title: jobs.title,
+      companyName: jobs.companyName,
+      city: jobs.city,
+      closedAt: jobs.closedAt,
+      status: applications.status,
+      since,
+    })
+    .from(applications)
+    .innerJoin(jobs, eq(jobs.id, applications.jobId))
+    .leftJoin(applicationEvents, eq(applicationEvents.applicationId, applications.id))
+    .where(and(isNull(jobs.mainJobId), eq(jobs.hidden, false), ne(applications.status, "new")))
+    .groupBy(jobs.id, applications.id)
+    .orderBy(desc(since));
+}
+export type BoardJob = Awaited<ReturnType<typeof listApplications>>[number];
 
 // "B1" keeps every job that needs B1 or less. Jobs that don't state a level
 // stay too, because they may fit.

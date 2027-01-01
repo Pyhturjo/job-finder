@@ -1,3 +1,4 @@
+import type { workPermits } from "@/db/schema";
 import { levelLabels } from "../cv";
 import type { DocumentLanguage } from "../tailor";
 
@@ -7,13 +8,13 @@ export const cvWords = {
     file: "CV", profile: "Profile", education: "Education", skills: "Skills", projects: "Projects",
     experience: "Experience", languages: "Languages", personal: "Personal details",
     address: "Address", phone: "Phone", email: "Email", links: "Links", available: "Available",
-    today: "today", native: "Native speaker",
+    permit: "Work permit", today: "today", native: "Native speaker",
   },
   de: {
     file: "Lebenslauf", profile: "Profil", education: "Ausbildung", skills: "Kenntnisse",
     projects: "Projekte", experience: "Berufserfahrung", languages: "Sprachen",
     personal: "Persönliche Daten", address: "Adresse", phone: "Telefon", email: "E-Mail",
-    links: "Links", available: "Verfügbar", today: "heute", native: "Muttersprache",
+    links: "Links", available: "Verfügbar", permit: "Arbeitserlaubnis", today: "heute", native: "Muttersprache",
   },
 } as const;
 
@@ -49,7 +50,20 @@ export function writeDay(day: string, language: DocumentLanguage): string {
 export type Person = {
   fullName: string | null; email: string | null; phone: string | null; address: string | null;
   links: string[]; availableFrom: string | null; maxHours: number;
+  workPermit: (typeof workPermits)[number] | null;
 };
+
+// The CV only names a permit that you have.
+const permitTexts = {
+  student: {
+    en: "residence permit for studies, 140 full or 280 half days of work a year",
+    de: "Aufenthaltserlaubnis zum Studium, 140 volle oder 280 halbe Arbeitstage im Jahr",
+  },
+  unrestricted: { en: "no limits on working in Germany", de: "unbeschränkt für Deutschland" },
+} as const;
+
+export const writePermit = ({ workPermit }: Pick<Person, "workPermit">, language: DocumentLanguage) =>
+  workPermit === null || workPermit === "not_yet" ? null : permitTexts[workPermit][language];
 
 // "from 1 March 2027, up to 20 hours a week"
 export function writeAvailability(person: Person, language: DocumentLanguage): string {

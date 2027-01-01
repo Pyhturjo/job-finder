@@ -8,6 +8,7 @@ import { focusStyle } from "./styles";
 const pages = [
   { href: "/", name: "Home", icon: "home" },
   { href: "/jobs", name: "Jobs", icon: "jobs" },
+  { href: "/board", name: "Board", icon: "board" },
   { href: "/add", name: "Add a job", icon: "add" },
   { href: "/cv", name: "My CV", icon: "cv" },
   { href: "/companies", name: "Companies", icon: "company" },
@@ -16,7 +17,9 @@ const pages = [
 ] as const;
 
 // On a computer the menu is at the top. On a phone it is a bar at the bottom,
-// where your thumb can reach it. The logo leads home there, to save space.
+// where your thumb can reach it. It has room for six pages: the logo leads home
+// there, and the home page leads to the cities.
+const notOnPhone = ["/", "/cities"];
 export function SiteHeader() {
   const pathname = usePathname();
 
@@ -41,7 +44,7 @@ export function SiteHeader() {
                 key={href}
                 href={href}
                 aria-current={isHere ? "page" : undefined}
-                className={`${href === "/" ? "hidden md:flex" : "flex"} min-h-14 flex-col items-center justify-center gap-1 text-center text-[0.6875rem] leading-none md:min-h-10 md:flex-row md:gap-2 md:rounded-lg md:px-3 md:text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+                className={`${notOnPhone.includes(href) ? "hidden md:flex" : "flex"} min-h-14 flex-col items-center justify-center gap-1 text-center text-[0.6875rem] leading-none md:min-h-10 md:flex-row md:gap-2 md:rounded-lg md:px-3 md:text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
                   isHere ? "text-accent md:bg-white/10" : "text-slate-300 hover:text-white"
                 }`}
               >

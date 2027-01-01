@@ -192,6 +192,9 @@ export const fetchRuns = pgTable("fetch_runs", {
 });
 
 // Your settings. The check at the end allows only one row, with id 1.
+// "student" has a yearly number of days, "unrestricted" has no limit.
+export const workPermits = ["not_yet", "student", "unrestricted"] as const;
+
 export const profile = pgTable(
   "profile",
   {
@@ -216,6 +219,7 @@ export const profile = pgTable(
     address: text("address"),
     links: text("links").array().notNull().default([]),
     availableFrom: date("available_from"),
+    workPermit: text("work_permit", { enum: workPermits }),
   },
   (table) => [check("profile_only_one_row", sql`${table.id} = 1`)],
 );

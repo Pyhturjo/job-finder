@@ -1,0 +1,1 @@
+ALTER TABLE "profile" ADD COLUMN "work_permit" text;

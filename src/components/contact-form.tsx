@@ -14,6 +14,7 @@ export function ContactForm({ profile }: { profile: Profile }) {
     address: profile.address ?? "",
     links: profile.links.join("\n"),
     availableFrom: profile.availableFrom ?? "",
+    workPermit: profile.workPermit ?? "",
   };
   const field = (name: string, label: string, extra = {}) => (
     <label className={labelStyle}>
@@ -36,6 +37,24 @@ export function ContactForm({ profile }: { profile: Profile }) {
         {field("availableFrom", "I can start on", { type: "date" })}
       </div>
       {field("address", "Address, or only your city", { autoComplete: "street-address" })}
+      <label className={labelStyle}>
+        Permission to work in Germany
+        <select
+          name="workPermit"
+          defaultValue={values.workPermit}
+          aria-describedby="permit-hint"
+          className={`${fieldStyle} font-normal`}
+        >
+          <option value="">Not set</option>
+          <option value="not_yet">I don&apos;t have it yet</option>
+          <option value="student">Student residence permit (140 full or 280 half days a year)</option>
+          <option value="unrestricted">No limits, for example as an EU citizen</option>
+        </select>
+      </label>
+      <p id="permit-hint" className={hintStyle}>
+        Choose only what your residence permit really says. Without a permit, the CV says nothing
+        about it.
+      </p>
       <label className={labelStyle}>
         Links, one on each line
         <textarea

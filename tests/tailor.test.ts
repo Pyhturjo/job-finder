@@ -3,7 +3,8 @@ import { extractText } from "unpdf";
 import { openPglite, type OpenDatabase } from "@/db/client";
 import { coverLetters, cvItems, cvVersions, jobs } from "@/db/schema";
 import { checkLetter, countWords, draftLetter } from "@/lib/documents/letter";
-import { writeAvailability, writePeriod } from "@/lib/documents/words";
+import { checkForGermany } from "@/lib/documents/germany-check";
+import { writeAvailability, writePeriod, writePermit } from "@/lib/documents/words";
 import { contactSchema } from "@/lib/forms";
 import { matchJob, readMe } from "@/lib/match";
 import { readPostParts } from "@/lib/parse/post-parts";
@@ -129,11 +130,12 @@ describe("times and dates", () => {
 const person = {
   fullName: "Jürgen Beispiel", email: "j@example.com", phone: null, address: "12345 Köln",
   links: ["https://github.com/example"], availableFrom: "2027-03-01", maxHours: 20,
+  workPermit: null,
 };
 
 describe("the PDF", () => {
-  const read = async (content: CvContent, language: "en" | "de") => {
-    const pdf = await renderCv({ content, person, language });
+  const read = async (content: CvContent, language: "en" | "de", change = {}) => {
+    const pdf = await renderCv({ content, person: { ...person, ...change }, language });
     const { text, totalPages } = await extractText(pdf, { mergePages: true });
     return { text, totalPages };
   };
@@ -158,6 +160,12 @@ describe("the PDF", () => {
     ]);
     expect(text).toContain(wording);
     expect(text).toContain("01/2024 – 06/2024");
+  });
+  it("names a work permit near the top, but only one that you have", async () => {
+    const student = await read(toContent(items), "de", { workPermit: "student" });
+    inOrder(student.text, ["Arbeitserlaubnis", "140 volle oder 280 halbe", "Profil\n"]);
+    const notYet = await read(toContent(items), "en", { workPermit: "not_yet" });
+    expect(notYet.text).not.toMatch(/permit/i);
   });
 });
 
@@ -217,10 +225,29 @@ describe("the German post helper", () => {
   });
 });
 
+describe("the Germany check", () => {
+  const check = (change: object, content = toContent(items)) =>
+    checkForGermany(content, { ...person, germanLevel: null, ...change }).map((point) => point.isFine);
+  it("looks for the permit, the start date and the German level", () => {
+    expect(check({})).toEqual([false, true, true]);
+    expect(check({ workPermit: "not_yet" })).toEqual([false, true, true]);
+    expect(check({ workPermit: "student", availableFrom: null })).toEqual([true, false, true]);
+    expect(check({}, { ...toContent(items), languages: [] })).toEqual([false, true, false]);
+  });
+  it("finds a German level that is different in Settings", () => {
+    expect(check({ germanLevel: "A2" })[2]).toBe(true);
+    expect(check({ germanLevel: "C1" })[2]).toBe(false);
+  });
+  it("writes no permit without one", () => {
+    expect(writePermit({ workPermit: null }, "en")).toBeNull();
+    expect(writePermit({ workPermit: "not_yet" }, "de")).toBeNull();
+  });
+});
+
 describe("contact details", () => {
   const values = { fullName: "Jürgen", email: "", phone: "", address: "", links: "", availableFrom: "" };
   it("only takes https links and real email addresses", () => {
-    expect(contactSchema.parse(values)).toMatchObject({ email: null, links: [], availableFrom: null });
+    expect(contactSchema.parse(values)).toMatchObject({ email: null, links: [], availableFrom: null, workPermit: null });
     expect(contactSchema.safeParse({ ...values, links: "javascript:alert(1)" }).success).toBe(false);
     expect(contactSchema.safeParse({ ...values, email: "me" }).success).toBe(false);
   });

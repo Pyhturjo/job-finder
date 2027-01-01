@@ -66,6 +66,14 @@ export async function MyApplications() {
           </li>
         ))}
       </ul>
+      <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+        <Link href="/board" className={linkStyle}>
+          Open the board
+        </Link>
+        <Link href="/cities" className={linkStyle}>
+          Compare cities
+        </Link>
+      </p>
     </section>
   );
 }

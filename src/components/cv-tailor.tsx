@@ -4,7 +4,8 @@ import Link from "next/link";
 import { type ReactNode, useMemo, useState, useTransition } from "react";
 import { saveCv } from "@/app/jobs/[id]/cv/actions";
 import { noTranslator, withTranslator } from "@/lib/browser-translator";
-import { writePeriod } from "@/lib/documents/words";
+import { checkForGermany } from "@/lib/documents/germany-check";
+import { type Person, writePeriod } from "@/lib/documents/words";
 import {
   applyChanges, checkTexts, countShown, type CvChoices, cvSkills, type DocumentLanguage,
   editableTexts, type Entry, findCuts, findGaps, type Item, itemKey, type JobForCv, makeCv,
@@ -34,10 +35,10 @@ type Props = {
   start: CvChoices;
   saved: { pages: number; isOld: boolean } | null;
   month: string; // today, such as "2027-01"
-  hasName: boolean;
+  person: Person & { germanLevel: string | null };
 };
 
-export function CvTailor({ jobId, job, items, language, start, saved, month, hasName }: Props) {
+export function CvTailor({ jobId, job, items, language, start, saved, month, person }: Props) {
   const [choices, setChoices] = useState(start);
   const [savedChoices, setSavedChoices] = useState(saved && !saved.isOld ? start : null);
   const [pages, setPages] = useState(saved?.pages ?? null);
@@ -53,6 +54,7 @@ export function CvTailor({ jobId, job, items, language, start, saved, month, has
   const shown = shownSkills(content, job);
   const mine = cvSkills(items);
   const gaps = findGaps(content, month);
+  const hasName = Boolean(person.fullName);
   const isSaved = savedChoices === choices;
   const isBusy = isSaving || progress !== null;
   // The German CV keeps its own wording, so here every text can be changed.
@@ -218,6 +220,32 @@ export function CvTailor({ jobId, job, items, language, start, saved, month, has
         ) : (
           <p>The post names no skill that the app knows, so read it and choose by hand.</p>
         )}
+
+        <div className="text-sm">
+          <p className="font-medium">Germany check</p>
+          <ul className="mt-1 space-y-2">
+            {checkForGermany(content, person).map((point) => (
+              <li key={point.name} className="flex items-start gap-2">
+                {point.isFine ? (
+                  <Icon name="check" className="mt-0.5 size-4 text-emerald-700" />
+                ) : (
+                  <span aria-hidden="true" className="w-4 shrink-0 text-center font-semibold text-red-700">
+                    !
+                  </span>
+                )}
+                <span>
+                  {point.name}:{" "}
+                  <span className="text-muted">{point.text}</span>{" "}
+                  {!point.isFine && (
+                    <Link href={point.href} className={linkStyle}>
+                      Change it
+                    </Link>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         {gaps.length > 0 && (
           <div className="text-sm">

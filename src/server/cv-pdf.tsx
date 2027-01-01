@@ -3,7 +3,7 @@ import { Document, Font, Link, Page, renderToBuffer, StyleSheet, Text, View } fr
 import type { ReactNode } from "react";
 import { getDocumentProxy } from "unpdf";
 import {
-  cvWords, type Person, writeAvailability, writeLevel, writePeriod,
+  cvWords, type Person, writeAvailability, writeLevel, writePeriod, writePermit,
 } from "@/lib/documents/words";
 import type { CvContent, DocumentLanguage, Entry } from "@/lib/tailor";
 
@@ -124,6 +124,7 @@ function CvDocument({ content, person, language }: CvInput) {
   const words = cvWords[language];
   const { address, phone, email, links } = person;
   const availability = writeAvailability(person, language);
+  const permit = writePermit(person, language);
 
   const profile = content.summary && (
     <Section key="profile" title={words.profile}><Text>{content.summary}</Text></Section>
@@ -168,6 +169,7 @@ function CvDocument({ content, person, language }: CvInput) {
             <Text style={styles.grey}>{[address, phone, email].filter(Boolean).join(" · ")}</Text>
             {links.length > 0 && <Text><Links links={links} /></Text>}
             <Text style={styles.grey}>{words.available} {availability}</Text>
+            {permit && <Text style={styles.grey}>{words.permit}: {permit}</Text>}
             {profile}
             {entries("education")}
             {skills}
@@ -187,6 +189,7 @@ function CvDocument({ content, person, language }: CvInput) {
                     [words.email, email],
                     [words.links, links.length > 0 && <Links links={links} />],
                     [words.available, availability],
+                    [words.permit, permit],
                   ] as [string, ReactNode][]
                 ).filter(([, value]) => value)}
               />
