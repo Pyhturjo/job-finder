@@ -40,7 +40,7 @@
 - [x] Extra: Germany check for the CV (work permit, hours and start date, German level)
 
 ### "Done when" checks for Version 2
-- [ ] 20 real jobs rated by me (strong, maybe, no) and compared with the scores
+- [ ] 20 real jobs rated by me (strong, maybe, no) and compared with the scores: stopped after 7, so this is open. I would apply to all 7. Their scores are 100, 100, 86, 84, 82, 72 and 70, so five agree with "strong match" (75 or more) and two are just below it. No job with a low score was rated, so nobody knows yet if the low scores are right.
 - [x] The same job and CV don't call the AI twice: there is no AI, so nothing costs money
 - [x] Tests prove that invented skills, numbers and language levels are refused
 - [x] Both PDFs pass the PDF test with a sample CV: text can be copied in the right order, ä ö ü ß are right, one page
@@ -48,7 +48,8 @@
 
 ## Next task
 
-- [ ] Rate 20 real jobs, make one real CV in each language, and say what is wrong. Version 3 starts after that.
+- [ ] Make one real CV in each language and check that it fits on one page.
+- [ ] Decide if Version 3 starts while the 20-job check is open.
 
 ## The 20-job check
 
