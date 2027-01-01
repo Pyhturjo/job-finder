@@ -29,14 +29,14 @@ export function SiteHeader() {
 
   return (
     <header className="border-b border-line bg-white">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-8 px-4">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 whitespace-nowrap lg:gap-8">
         <Link href="/" className={`flex items-center gap-2.5 text-xl font-bold ${focusStyle}`}>
           <Logo />
           Job Finder
         </Link>
         <nav
           aria-label="Main"
-          className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-6 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:static md:flex md:h-full md:gap-5 md:border-0 md:pb-0"
+          className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-6 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:static md:flex md:border-0 lg:gap-1 md:pb-0"
         >
           {pages.map(({ href, name, icon }) => {
             const isHere =
@@ -46,8 +46,10 @@ export function SiteHeader() {
                 key={href}
                 href={href}
                 aria-current={isHere ? "page" : undefined}
-                className={`${notOnPhone.includes(href) ? "hidden md:flex" : "flex"} min-h-14 flex-col items-center justify-center gap-1 text-center text-xs leading-none md:min-h-0 md:border-b-2 md:pt-0.5 md:text-base focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand ${
-                  isHere ? "border-brand font-semibold text-brand md:text-ink" : "border-transparent text-muted hover:text-ink"
+                className={`${notOnPhone.includes(href) ? "hidden md:flex" : "flex"} min-h-14 flex-col items-center justify-center gap-1 text-center text-xs leading-none md:min-h-10 md:rounded-lg md:border md:px-2 lg:px-3 md:text-base focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand ${
+                  isHere
+                    ? "border-ink font-semibold text-brand md:bg-ink md:text-white"
+                    : "border-transparent text-ink hover:bg-soft active:bg-line md:hover:border-ink"
                 }`}
               >
                 <Icon name={icon} className="size-5 md:hidden" />

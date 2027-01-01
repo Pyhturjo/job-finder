@@ -9,7 +9,7 @@ vi.mock("@/components/database-status", () => ({
   DatabaseStatus: () => <p>12 student software jobs</p>,
 }));
 vi.mock("@/components/home-lists", () => ({
-  NewestJobs: () => <p>Newest jobs</p>,
+  BestJobs: () => <p>Best jobs</p>,
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }), usePathname: () => "/" }));
 vi.mock("@/server/auth", () => ({ requireLogin: async () => {} }));
